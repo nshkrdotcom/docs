@@ -1,0 +1,19 @@
+{
+  "source_archives": [
+    {
+      "file": "snakepit_rebuild_skeleton.zip",
+      "bytes": 45751,
+      "sha256": "78e8ec978a61b6ea9c3b7cac93cb3e48474a0b3a36fa49b7a4eff683dd084b97",
+      "entries": 36,
+      "verified_against_source": true
+    },
+    {
+      "file": "snakebridge_rebuild_skeleton.zip",
+      "bytes": 27049,
+      "sha256": "6aea1e6902064a1c0b79f7d94c5148f3cd5bb4f652e81561c192971d5307b4d8",
+      "entries": 25,
+      "verified_against_source": true
+    }
+  ],
+  "note": "These are native source skeleton archives. They are not generated/qualified Weld outputs."
+}

@@ -1,0 +1,463 @@
+{
+  "schema": "snake.architecture.validation/1",
+  "started_utc": "2026-11-28T23:13:15.905152+00:00",
+  "tools": {
+    "python3": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "mix": null,
+    "elixir": null,
+    "erl": null
+  },
+  "gates": [
+    {
+      "gate": "static-boundaries",
+      "status": "pass",
+      "errors": [],
+      "limitation": "Lexical/Python AST checks; not BEAM compilation, xref or actual package closure"
+    },
+    {
+      "gate": "python-values",
+      "status": "pass",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "apps/snakepit/test/python",
+        "-v"
+      ],
+      "cwd": "/workspace/scratch/351f5c54aabf/work/snakepit",
+      "exit_code": 0,
+      "seconds": 0.067,
+      "log": "python-values.log"
+    },
+    {
+      "gate": "python-bridge",
+      "status": "pass",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "apps/snakebridge/test/python",
+        "-v"
+      ],
+      "cwd": "/workspace/scratch/351f5c54aabf/work/snakebridge",
+      "exit_code": 0,
+      "seconds": 0.094,
+      "log": "python-bridge.log"
+    },
+    {
+      "gate": "two-by-two-probes",
+      "status": "pass",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "apps/snakepit/test/probes/test_matrix.py"
+      ],
+      "cwd": "/workspace/scratch/351f5c54aabf/work/snakepit",
+      "exit_code": 0,
+      "seconds": 0.931,
+      "log": "two-by-two-probes.log"
+    },
+    {
+      "gate": "snakepit-source-deps",
+      "status": "blocked",
+      "command": [
+        "mix",
+        "deps.get"
+      ],
+      "reason": "executable absent: mix"
+    },
+    {
+      "gate": "snakepit-source-compile",
+      "status": "blocked",
+      "reason": "source dependency gate unavailable or failed"
+    },
+    {
+      "gate": "snakepit-source-tests",
+      "status": "blocked",
+      "reason": "source dependency gate unavailable or failed"
+    },
+    {
+      "gate": "snakepit-workspace-deps",
+      "status": "blocked",
+      "command": [
+        "mix",
+        "deps.get"
+      ],
+      "reason": "executable absent: mix"
+    },
+    {
+      "gate": "snakepit-blitz",
+      "status": "blocked",
+      "reason": "workspace dependency gate unavailable or failed"
+    },
+    {
+      "gate": "snakepit-weld-qualification",
+      "status": "blocked",
+      "reason": "workspace dependency gate unavailable or failed"
+    },
+    {
+      "gate": "snakebridge-source-deps",
+      "status": "blocked",
+      "command": [
+        "mix",
+        "deps.get"
+      ],
+      "reason": "executable absent: mix"
+    },
+    {
+      "gate": "snakebridge-source-compile",
+      "status": "blocked",
+      "reason": "source dependency gate unavailable or failed"
+    },
+    {
+      "gate": "snakebridge-source-tests",
+      "status": "blocked",
+      "reason": "source dependency gate unavailable or failed"
+    },
+    {
+      "gate": "snakebridge-workspace-deps",
+      "status": "blocked",
+      "command": [
+        "mix",
+        "deps.get"
+      ],
+      "reason": "executable absent: mix"
+    },
+    {
+      "gate": "snakebridge-blitz",
+      "status": "blocked",
+      "reason": "workspace dependency gate unavailable or failed"
+    },
+    {
+      "gate": "snakebridge-weld-qualification",
+      "status": "blocked",
+      "reason": "workspace dependency gate unavailable or failed"
+    },
+    {
+      "gate": "detached-path-consumer",
+      "status": "blocked",
+      "reason": "requires Mix and both actual Weld full artifact paths"
+    },
+    {
+      "gate": "production-grpc-os",
+      "status": "unimplemented",
+      "reason": "no production channel, durable journal or service-manager conformance execution"
+    }
+  ],
+  "source_inventory": [
+    {
+      "path": "snakepit/.formatter.exs",
+      "sha256": "f25a7ad598d38bb8dbb20883c098c2f420bf9ad3e82563f24bd7376e890c7209",
+      "bytes": 73
+    },
+    {
+      "path": "snakepit/.gitignore",
+      "sha256": "ee59921bc9ae0150a6a56f7cfc7d84b1d3f2c3d544bd25f3b695e879f6961ef9",
+      "bytes": 105
+    },
+    {
+      "path": "snakepit/LICENSE",
+      "sha256": "b8562570252dc24db5734c0def800ff5f5ac8b3f80a5b607f13b970ccd44b74d",
+      "bytes": 1061
+    },
+    {
+      "path": "snakepit/README.md",
+      "sha256": "9cfb48da7c47af3ef827be19e2015220d3e9700b174f98b6cf63a0f4276a9a4c",
+      "bytes": 2406
+    },
+    {
+      "path": "snakepit/apps/snakepit/.formatter.exs",
+      "sha256": "42bf753df3dbf8bd44556472867ca7c2691fe6a33551ed464e00380c064ffb02",
+      "bytes": 50
+    },
+    {
+      "path": "snakepit/apps/snakepit/LICENSE",
+      "sha256": "b8562570252dc24db5734c0def800ff5f5ac8b3f80a5b607f13b970ccd44b74d",
+      "bytes": 1061
+    },
+    {
+      "path": "snakepit/apps/snakepit/README.md",
+      "sha256": "b4f47d35974a722664396ce0ea1959c6c3bae179ecdd557dc28b53cbe5ef478b",
+      "bytes": 2636
+    },
+    {
+      "path": "snakepit/apps/snakepit/VERSION",
+      "sha256": "89633fceac586e83a8873c9a53d892975ff7ae5ae50e7abf8350e95bcf95cfd6",
+      "bytes": 12
+    },
+    {
+      "path": "snakepit/apps/snakepit/lib/snakepit/contract.ex",
+      "sha256": "7f7dbbdf2b801805857b8a3ea07cfd63f2698a4bbe84b57a035f52e13458cdde",
+      "bytes": 5678
+    },
+    {
+      "path": "snakepit/apps/snakepit/lib/snakepit/flow.ex",
+      "sha256": "f92027bd52793c6d43aa35900366755b018ae5b13f6ff7be3d32c5f9b334e138",
+      "bytes": 5482
+    },
+    {
+      "path": "snakepit/apps/snakepit/lib/snakepit/pool/coordinator.ex",
+      "sha256": "0e9f002a06b22cf24da89f7ce04e88a68243490898b6bb3d3652c63f8fdf5587",
+      "bytes": 4080
+    },
+    {
+      "path": "snakepit/apps/snakepit/lib/snakepit/pool/model.ex",
+      "sha256": "0fe64286baf13c40d82da2417559a93c0f8740518683efa3863c1e304bd54f1a",
+      "bytes": 15469
+    },
+    {
+      "path": "snakepit/apps/snakepit/lib/snakepit/profiles/local.ex",
+      "sha256": "d4737d4c6ce386a30c1a6d45264d701d933f356bae5cc0137c09891f28db605c",
+      "bytes": 4117
+    },
+    {
+      "path": "snakepit/apps/snakepit/lib/snakepit/runtime.ex",
+      "sha256": "efb64a35cb44b44750a78f778c183c6e5aafdae3dcf1108cd6cc9b19bb26c3c2",
+      "bytes": 3922
+    },
+    {
+      "path": "snakepit/apps/snakepit/lib/snakepit/value/wire.ex",
+      "sha256": "a718cf52d345b77eafdb82239dcf4dec931c20668ce48f70d729090c2db38c96",
+      "bytes": 4615
+    },
+    {
+      "path": "snakepit/apps/snakepit/lib/snakepit/value.ex",
+      "sha256": "be5b9d289f82beba6b834fdd230e4707451e3ecbc28b0872c838e755f342647b",
+      "bytes": 4280
+    },
+    {
+      "path": "snakepit/apps/snakepit/lib/snakepit.ex",
+      "sha256": "934afda9d43f50c901b5e2310ca61e9a8534ba2fcba2aceae5da89ce0056f800",
+      "bytes": 4602
+    },
+    {
+      "path": "snakepit/apps/snakepit/mix.exs",
+      "sha256": "96e622eee848e7596143de7459568199aa64b65a03444f784375948c5fdc3422",
+      "bytes": 1017
+    },
+    {
+      "path": "snakepit/apps/snakepit/priv/contract/values-v1.json",
+      "sha256": "acaa5565e6e01a4e7df418007d27dc881ef250a1c8b6eecda2d0e7eef1d63896",
+      "bytes": 920
+    },
+    {
+      "path": "snakepit/apps/snakepit/priv/proto/README.md",
+      "sha256": "8aacb8efbd20899babfdd3f386bfce6cc3d5aaa6b73e08ba901e7110af68745e",
+      "bytes": 4364
+    },
+    {
+      "path": "snakepit/apps/snakepit/priv/proto/snakepit_v1.proto",
+      "sha256": "356870fb372d0937c93e399b49d8f60c01160ff69b04c3e0973618786cfbe1bc",
+      "bytes": 3481
+    },
+    {
+      "path": "snakepit/apps/snakepit/priv/python/snakepit_guest/__init__.py",
+      "sha256": "8021ff474b06a372858dc15e12f2eb65cd809039d19694ad84c426799abbd3c8",
+      "bytes": 6656
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/flow_test.exs",
+      "sha256": "90fd48ee3699eb1e2eb388ec71d5dfff7d64bc1e7fb96c94ec67f95b035e9510",
+      "bytes": 3504
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/model_test.exs",
+      "sha256": "c56b4c4dc5ab74994cc7001b216aba859dbc9f590229cfcd7d0092ca804149ec",
+      "bytes": 8918
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/probes/README.md",
+      "sha256": "1064e329fdd5337082baa108bdf6499bbb090c1f6c3fb5fd5b60214fcd628069",
+      "bytes": 1705
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/probes/framing.py",
+      "sha256": "0d2b7b2ed84f951e70aabdff83ebaf65101fe5311fdcc48f88fff973022b6835",
+      "bytes": 1242
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/probes/guest.mjs",
+      "sha256": "3317376f4bcf6d50bc59324b6d42a7ddaf3d98b19b3aaf6eba0126a264799965",
+      "bytes": 4673
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/probes/guest.py",
+      "sha256": "9a5faefffbca9d8aaef95b145089ac8a63ffa6d47eafcf25d4853e29d0fef1b2",
+      "bytes": 3348
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/probes/test_matrix.py",
+      "sha256": "36a8d67e101d57f23284791db8256fe6e3283ce87554eb7f4a6c698e22d38b16",
+      "bytes": 7283
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/probes/vectors.json",
+      "sha256": "35b53adb12c508358cf6bc65e11b629a27b1a0632a1c362cf798dceaf21a5169",
+      "bytes": 914
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/python/test_values.py",
+      "sha256": "39b5efd9495812eda21e1956fe5f9c2c3fbd8e03feaf440915ac627e6a85cc9e",
+      "bytes": 1426
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/runtime_test.exs",
+      "sha256": "03fa79930cf0f95a9453ac1bfda8189a16bbd5e2aad98794efd0450545a4dfac",
+      "bytes": 3836
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/test_helper.exs",
+      "sha256": "b086ec47f0c6c7aaeb4cffca5ae5243dd05e0dc96ab761ced93325d5315f4b12",
+      "bytes": 15
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/wire_test.exs",
+      "sha256": "1e7932cf78d3ae57c2e8e1595adeaec9dbd96abeb2efcb726035b6a14891e082",
+      "bytes": 538
+    },
+    {
+      "path": "snakepit/build_support/weld.exs",
+      "sha256": "e258e2427b9376386e3d612bd635d65d4978aec701e17913e457af0f508f350b",
+      "bytes": 937
+    },
+    {
+      "path": "snakepit/mix.exs",
+      "sha256": "7a5faf9a84f2131c4e9880f42d2127994d79ecf1ac22be7c51510dae71fac17b",
+      "bytes": 862
+    },
+    {
+      "path": "snakebridge/.formatter.exs",
+      "sha256": "f25a7ad598d38bb8dbb20883c098c2f420bf9ad3e82563f24bd7376e890c7209",
+      "bytes": 73
+    },
+    {
+      "path": "snakebridge/.gitignore",
+      "sha256": "ee59921bc9ae0150a6a56f7cfc7d84b1d3f2c3d544bd25f3b695e879f6961ef9",
+      "bytes": 105
+    },
+    {
+      "path": "snakebridge/LICENSE",
+      "sha256": "7427781166429cbaf9f7baeddff06e1a4ba7b98907a25d0b103debd215b8081f",
+      "bytes": 1068
+    },
+    {
+      "path": "snakebridge/README.md",
+      "sha256": "a336c7115f9fc9f9b147692f7bc494dfb9eef337345277a3e49e16c5df80d161",
+      "bytes": 2202
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/.formatter.exs",
+      "sha256": "42bf753df3dbf8bd44556472867ca7c2691fe6a33551ed464e00380c064ffb02",
+      "bytes": 50
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/LICENSE",
+      "sha256": "7427781166429cbaf9f7baeddff06e1a4ba7b98907a25d0b103debd215b8081f",
+      "bytes": 1068
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/README.md",
+      "sha256": "d24cdc6495f4a886e4a1ad4c1b215e77cfc1af65a441f301e089845ec3efc0a0",
+      "bytes": 2413
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/VERSION",
+      "sha256": "89633fceac586e83a8873c9a53d892975ff7ae5ae50e7abf8350e95bcf95cfd6",
+      "bytes": 12
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/lib/mix/tasks/snakebridge.check.ex",
+      "sha256": "a6a12dd76c4eb655816e3f25b92609d625277923bea9c5a288e760046e51428b",
+      "bytes": 1314
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/lib/snakebridge/compiler/frontend.ex",
+      "sha256": "38e1cf42bc7bc249080e98a1635f40f2f0014c524109c5b62ce8c93a894e1597",
+      "bytes": 741
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/lib/snakebridge/compiler/ir.ex",
+      "sha256": "9f77e17f2e328239fe689d77af7d68970c95255de6a4fea4acf77d25e4aac382",
+      "bytes": 8646
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/lib/snakebridge/compiler/python.ex",
+      "sha256": "e50437b823d2b97890a60c7694b02172043be525241c16c49d434de7e4007555",
+      "bytes": 3975
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/lib/snakebridge/compiler.ex",
+      "sha256": "ae0a8380b5030cf20db1b867b281724e1d44a58960d28e85b868c0ce1f9a4bde",
+      "bytes": 4944
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/lib/snakebridge/python.ex",
+      "sha256": "cedabfced6b1771425b5bad1b58f43c7b6e122b6326099740967fc51861effb0",
+      "bytes": 1984
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/lib/snakebridge.ex",
+      "sha256": "6c9b01f4d4638e0db6153adc3bacee9adaecea8c27d5b352e6e6c864e1073586",
+      "bytes": 2856
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/mix.exs",
+      "sha256": "8e3017f8766d70bf0f33cf643d431f3e642f8fcad5dabec9df7c719da7d713f5",
+      "bytes": 1018
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/snakebridge/python/snakebridge_guest/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/snakebridge/python/snakebridge_guest/adapter.py",
+      "sha256": "4878ca676521a282447c7655c14eed95f43167e4d454bec0f78772a765587b28",
+      "bytes": 12468
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/snakebridge/python/snakebridge_guest/observe.py",
+      "sha256": "e93d8d8276c9319d49799cb4231a832100666f461e2821e1da4ad5cd9631ece3",
+      "bytes": 1920
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/test/compiler_test.exs",
+      "sha256": "ae9e1459577a71c398548fd6a5b545e02c69c05810e39a12b5d09f95df0864de",
+      "bytes": 5542
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/test/python/test_guest.py",
+      "sha256": "1958d96b1d17408b981f38621e2c10ae65f01ae709fc1b3393e21e6305e6a0b4",
+      "bytes": 8835
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/test/scope_test.exs",
+      "sha256": "c17815afe02d4effb8b9088a98c2af2ebb565966e611c5d4520fafedadbc265a",
+      "bytes": 818
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/test/test_helper.exs",
+      "sha256": "b086ec47f0c6c7aaeb4cffca5ae5243dd05e0dc96ab761ced93325d5315f4b12",
+      "bytes": 15
+    },
+    {
+      "path": "snakebridge/build_support/weld.exs",
+      "sha256": "93d90c5180a670fe45115d44e9104470586ebf9f593da95d4c62b356f7dbf9d1",
+      "bytes": 1021
+    },
+    {
+      "path": "snakebridge/mix.exs",
+      "sha256": "a8f082a9b8d97755fd1cebd1fdf7d302313c69b2f6c79980fae00a4eb62a46ed",
+      "bytes": 868
+    }
+  ],
+  "finished_utc": "2026-11-28T23:13:17.023414+00:00",
+  "fully_qualified": false
+}
