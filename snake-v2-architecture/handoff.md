@@ -10,7 +10,7 @@ I’ve produced the two greenfield skeletons and one reconciled architectural de
 | [snakebridge_rebuild_skeleton.zip](https://chatgpt.com/library?file_id=libfile_91c29f1069c8819191d9ea658fe6b431&account_id=ee913be8-7518-44d7-b4aa-3f2fac799ab7) | Complete source skeleton: root Blitz/Weld project, product Mix project, typed semantic IR, frontend contract, planner/emitter, dynamic API, Python guest resource kernel and tests. |
 | [snake_architecture_design.zip](https://chatgpt.com/library?file_id=libfile_9094754994008191b369bd3a62aa2d1e&account_id=ee913be8-7518-44d7-b4aa-3f2fac799ab7) | Overview, boundary and ownership design, execution contracts, compiler/resource semantics, requirements dispositions, audit falsification matrix, decision rationale, module map, review records and verification harness. |
 
-Start with the overview in README.md[README.md](sandbox:/workspace/scratch/351f5c54aabf/deliverables/design/README.md). The detailed evidence and limitations are in 07_validation.md[07_validation.md](sandbox:/workspace/scratch/351f5c54aabf/deliverables/design/07_validation.md).
+Start with the overview in [README.md](README.md). The detailed evidence and limitations are in [07_validation.md](07_validation.md).
 
 Extract the archives together so that `snakepit/`, `snakebridge/` and `design/` are siblings.
 
@@ -38,7 +38,7 @@ The four architectural views are explicit:
 | **Runtime/supervision** | Host-owned Runtime; per-pool ownership and recovery domains; no Bridge supervisor or session/ref manager. |
 | **Deployment** | One initial BEAM application composing both products and its local guest services. Distributed meanings are preserved, while remote execution remains unsupported. |
 
-Weld changes the packaging and qualification context. It does not create a state owner, erase a dependency, or change the lifetime of a handle. The reasoning and dependency costs are detailed in 01_boundaries.md[01_boundaries.md](sandbox:/workspace/scratch/351f5c54aabf/deliverables/design/01_boundaries.md).
+Weld changes the packaging and qualification context. It does not create a state owner, erase a dependency, or change the lifetime of a handle. The reasoning and dependency costs are detailed in [01_boundaries.md](01_boundaries.md).
 
 ### One pool authority, with external lifetime separated from scheduling
 
@@ -85,7 +85,7 @@ That means:
 
 This loses warm objects on that worker, which can be expensive. It also eliminates a large amount of cancellation/reuse/rebinding machinery and makes the safety argument much easier to assess. Retirement protects subsequent execution; it does not undo a file write, remote API call or other earlier side effect.
 
-The full ownership, deadline, close, recovery and resource-bound semantics are in 02_runtime.md[02_runtime.md](sandbox:/workspace/scratch/351f5c54aabf/deliverables/design/02_runtime.md).
+The full ownership, deadline, close, recovery and resource-bound semantics are in [02_runtime.md](02_runtime.md).
 
 ### Scope and handle identity are explicit
 
@@ -145,7 +145,7 @@ All nested handles are preflighted before materializing containers or invoking d
 - Exhaustion, error and close have explicit finalization semantics.
 - Failed finalization retains an obligation.
 
-These details are specified in 04_bridge.md[04_bridge.md](sandbox:/workspace/scratch/351f5c54aabf/deliverables/design/04_bridge.md).
+These details are specified in [04_bridge.md](04_bridge.md).
 
 ## The initial production profile is intentionally narrow
 
@@ -202,4 +202,4 @@ For your critique, the most consequential decisions are:
 4. **Owner-only explicit scopes and local asynchronous tickets**—clear authority without implicit sharing.
 5. **Uniform generated `/3` bindings**—argument fidelity and one export truth, with native positional sugar deferred.
 
-Those tradeoffs are recorded in 08_decisions.md[08_decisions.md](sandbox:/workspace/scratch/351f5c54aabf/deliverables/design/08_decisions.md), and 09_code_map.md[09_code_map.md](sandbox:/workspace/scratch/351f5c54aabf/deliverables/design/09_code_map.md) explains why every declared module exists.
+Those tradeoffs are recorded in [08_decisions.md](08_decisions.md), and [09_code_map.md](09_code_map.md) explains why every declared module exists.
