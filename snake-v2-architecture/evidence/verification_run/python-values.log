@@ -1,0 +1,10 @@
+test_bounds_apply_to_tree_before_recursing_unboundedly (test_values.ValueTests.test_bounds_apply_to_tree_before_recursing_unboundedly) ... ok
+test_foreign_objects_cannot_select_a_decoder (test_values.ValueTests.test_foreign_objects_cannot_select_a_decoder) ... ok
+test_nested_handle_identity (test_values.ValueTests.test_nested_handle_identity) ... ok
+test_reserved_user_map_keys_are_ordinary_data (test_values.ValueTests.test_reserved_user_map_keys_are_ordinary_data) ... ok
+test_shared_golden_vectors (test_values.ValueTests.test_shared_golden_vectors) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
