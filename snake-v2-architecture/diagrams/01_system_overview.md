@@ -1,8 +1,6 @@
 # 01 — System overview
 
-**Reading guide:** functional and state diagrams specify target contracts; the source alignment note identifies the current implementation subset and proof limits.
-
-[Architecture index](../README.md) · [Decisions](../decisions.md)
+[Architecture index](../README.md) · [Architecture contracts](../decisions.md)
 
 ## 1. One system, independent execution and language semantics
 
@@ -78,9 +76,9 @@ flowchart LR
     EP3 <-->|TLS| L3
 ```
 
-All three logical targets can be used now. An attached local process has the same ownership boundary as an attached remote process. A remote worker's network endpoint is binding configuration; it is not the `Target.node` field. An owned provider is selected explicitly and must prove its containment guarantees. Do not infer custody from locality, use a bare Port as a containment proof, or automatically fall back to a weaker provider on another OS.
+Direct, pooled and custom targets use the same authority contract. An attached local process has the same ownership boundary as an attached remote process. A remote worker's network endpoint is binding configuration; it is not the `Target.node` field. An owned provider is selected explicitly and must prove its containment guarantees. Do not infer custody from locality, use a bare Port as a containment proof, or automatically fall back to a weaker provider on another OS.
 
-## 3. Three orthogonal axes
+## 3. Independent configuration dimensions
 
 | Choice | Alternatives | Independent of |
 | --- | --- | --- |
@@ -94,14 +92,12 @@ A configured workload may require warmup before it is eligible. Negotiated capab
 ## 4. Deliberate extension boundary
 
 ```text
-Today: local Executor -> local Service -> Binding -> local or remote Guest
-Later: placement-aware Executor -> authenticated owner service -> same contract
+Initial profile: local Executor -> local Service -> Binding -> local or remote Guest
+Distributed profile: placement-aware Executor -> authenticated owner service -> same contract
 ```
 
 Future BEAM authority placement, alternate bindings, asynchronous/concurrent execution profiles, callbacks, streams or new data planes require explicit negotiated semantics and their own evidence. The neutral identity and outcome contract remains stable; no hidden distributed registry, generic task resurrection or speculative extra Mix project is introduced.
 
+See [Snakepit functional core](12_functional_core.md) and [distributed execution](../future/05-distributed-execution.md) for the exact neutral/effect boundary and the multi-BEAM profile.
+
 Next: [Source graph and Weld](02_source_graph_and_weld.md).
-
-### Current skeleton alignment
-
-The ten source components remain unchanged. The actual remediated path uses Python ABI 2 through the neutral request/settlement model and body contract 2 over the existing frame envelope. `Core.Publication` is a local effect envelope within existing owners, not another application or scheduler. Observer is the single tooling source owner; launch and runtime remain distinct. This diagram describes the selected architecture, not a qualified deployment. See [current interfaces](../current-interfaces.md) and [implementation status](../implementation-status.md).

@@ -1,8 +1,6 @@
 # 07 — Guest semantics, trust and resources
 
-**Reading guide:** functional and state diagrams specify target contracts; the source alignment note identifies the current implementation subset and proof limits.
-
-[Architecture index](../README.md) · [Decisions](../decisions.md)
+[Architecture index](../README.md) · [Architecture contracts](../decisions.md)
 
 ## 1. One semantic transaction and one resource authority
 
@@ -89,7 +87,3 @@ Guest records irreversible advancement in the transaction. A failed value encode
 A scope has one guest resource authority and one endpoint owner association. Direct and pool calls share routing and release/close settlement. Healthy pre-dispatch close rejection leaves a scope accessible to its original owner. Confirmed close removes it. Unknown or dispatched failed cleanup quarantines the incarnation until positively resolved; a later successful explicit recovery preserves failure history. Session loss revokes local access but does not establish remote cleanup. Ownerless obligations are retained in bounded cleanup diagnostics rather than restored to a nonexistent caller. No duplicate registry, per-scope host resource mirror, automatic replay or invisible finalizer authority is introduced.
 
 See [ownership](04_runtime_ownership_and_supervision.md), [failure boundaries](05_distribution_and_failure_boundaries.md), and the repository Python semantics and protocol guides for source-level details.
-
-### Current semantic ABI and cleanup mechanisms
-
-ABI 2 encodes Python dicts and ordered kwargs as `python/dict` extension pairs; an unordered map convenience cannot recover missing order. Unsupported awaitables, async iterables and futures are rejected, including within supported exact builtin containers. Managed iterator handles cannot bypass cursor operations through ordinary reflection or nested argument use. Cleanup revokes before finalizer, retains unresolved failures and prevents implicit arbitrary replay. The current serial profile is not proof that arbitrary trusted Python code lacks detached activity or side effects. Explicit raw FFI, retry-safe cleanup and additional semantic domains require their own supported contracts and tests. See [current interfaces](../current-interfaces.md#5-python-semantic-abi-2-and-supported-values) and [R06–R08](../remediation-plan/02-guest-runtime-custody.md).

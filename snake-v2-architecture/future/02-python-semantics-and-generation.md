@@ -1,12 +1,13 @@
-# Python interoperability and binding-generation implementation
+# Python semantics and generation capabilities
 
-**Post-remediation entry conditions.** Current Python ABI 2 preserves ordered dict/keyword pair data, rejects unsupported managed activity and blocks ordinary managed cursor bypass. Compiler/Build now record explicit Plan and manifest identities. Complete R06–R08, R12–R14 and R16 before expanding generated APIs or managed activity profiles. The feature backlog below is not evidence that those mechanisms are qualified. See [implementation status](../implementation-status.md) and the [remediation plan](../remediation-plan/README.md).
+[Architecture](../README.md) · [Future capabilities](README.md) · [Requirements](../requirements.md)
 
-These are implementation-phase requirements; the repository guides govern the settled skeleton contracts. Confidence is confidence in including the capability, not a completion score.
+This chapter specifies future functionality. Existing execution and ownership contracts are constraints on these capabilities, not claims that the functionality is already available.
+
 
 ## P01 — Native descriptors and a complete callable/attribute taxonomy
 
-**Include | Confidence: 99% | Owner: Bridge observation, Compiler IR and Runtime**
+**Owner: Bridge observation, Compiler IR and Runtime**
 
 Scientific and ML libraries rely heavily on native/C-extension descriptors. Observe native method descriptors, wrapper descriptors, classmethod descriptors, member/getset descriptors, callable objects, Python functions and properties. For example, `list.append` is an instance-method descriptor, `dict.fromkeys` a class method, and `int.real` a data descriptor. A bound receiver is not an arbitrary positional argument.
 
@@ -16,15 +17,15 @@ Record binding and unknown signatures even when a native callable cannot be safe
 
 ## P02 — Awaitable and async convenience
 
-**98% | Runtime/Guest**. The initial managed synchronous policy refuses identifiable unsupported activity (ordinary awaitables, async generators/iterators and futures, including nested results); never return one as an ordinary successful managed handle. Complete ownership-aware diagnostics for created versus external awaitables. An opt-in asyncio profile is conditional: explicit event loop/task ownership, budget, cancellation, task-group cleanup and cessation; it need not permit parallel endpoint admission. Raw awaitable handles and async iterators require explicit activity lifetime contracts; do not enable by default.
+**Owner: Runtime/Guest**. The initial managed synchronous policy refuses identifiable unsupported activity (ordinary awaitables, async generators/iterators and futures, including nested results); never return one as an ordinary successful managed handle. Complete ownership-aware diagnostics for created versus external awaitables. An opt-in asyncio profile is conditional: explicit event loop/task ownership, budget, cancellation, task-group cleanup and cessation; it need not permit parallel endpoint admission. Raw awaitable handles and async iterators require explicit activity lifetime contracts; do not enable by default.
 
 ## P03 — Cursor convenience and failure handling
 
-**98% | Runtime/Guest**. Retain terminal invalidation after post-advancement encoding/frame failure, distinguish exhaustion, iterator exception, invalidation and uncertain delivery, and preserve unresolved cleanup evidence. Build bounded batch pull and optional Enumerable/lexical iteration helpers that close on early halt/error, preserve caller ownership, propagate deadlines and report individual results. No replay of next or silent skip; no push-stream emulation by an unbounded queue.
+**Owner: Runtime/Guest**. Retain terminal invalidation after post-advancement encoding/frame failure, distinguish exhaustion, iterator exception, invalidation and uncertain delivery, and preserve unresolved cleanup evidence. Build bounded batch pull and optional Enumerable/lexical iteration helpers that close on early halt/error, preserve caller ownership, propagate deadlines and report individual results. No replay of next or silent skip; no push-stream emulation by an unbounded queue.
 
 ## P04 — Practical copied-value coverage
 
-**Include | Confidence: 97% | Owner: Bridge value extensions**
+**Owner: Bridge value extensions**
 
 Support complex numbers, bytearray, dates/times and datetimes in addition to neutral copied values, tuples, sets, non-string-key dictionaries, bytes and nonfinite floats. Ordinary data should not unexpectedly require remote ownership because the value vocabulary is incomplete.
 
@@ -32,11 +33,11 @@ Use versioned Python extension kinds and explicit conversion rules, with precisi
 
 ## P05 — Result-policy ergonomics and bounds
 
-**94% | Runtime/Guest**. Context selects copy (mixed scoped references), strict copy or root reference; materialization is explicit and does not release. Add user-facing controls, optional tightened traversal/materialization limits (never exceed negotiated bounds), convenience policies for large values and documented bounded conversion errors. Preserve pure Python kwargs, transactional exports and fixed generated ABI. F05 covers separate bulk/zero-copy profiles.
+**Owner: Runtime/Guest**. Context selects copy (mixed scoped references), strict copy or root reference; materialization is explicit and does not release. Provide user-facing controls, optional tightened traversal/materialization limits (never exceed negotiated bounds), convenience policies for large values and documented bounded conversion errors. Preserve pure Python kwargs, transactional exports and fixed generated ABI. F05 covers separate bulk/zero-copy profiles.
 
 ## P06 — Lexical resource scopes and explicit owner patterns
 
-**Include | Confidence: 96% | Owner: Bridge Runtime convenience layer over Executor**
+**Owner: Bridge Runtime convenience layer over Executor**
 
 Provide a lexical helper that opens a scope under the intended owner, supplies a scoped Context to the body and attempts bounded close on normal return or exception. Preserve both the original failure and any cleanup uncertainty. Owner monitoring remains an endpoint responsibility; lexical cleanup is not proof of remote finalization.
 
@@ -44,7 +45,7 @@ Also document the long-lived stateful pattern: an application GenServer owns a s
 
 ## P07 — Python context-manager semantics
 
-**Include | Confidence: 92% | Owner: Bridge Runtime and guest semantic resources**
+**Owner: Bridge Runtime and guest semantic resources**
 
 Python context managers implement enter/exit behavior distinct from generic scope release. Files, locks, transactions, inference modes and temporary configuration may require deterministic exit behavior while other scoped values remain live.
 
@@ -52,7 +53,7 @@ Provide explicit enter/exit or a lexical context-manager API layered on scoped i
 
 ## P08 — Structured foreign exceptions and ergonomic result handling
 
-**Include | Confidence: 96% | Owner: Bridge guest error evidence and Elixir presentation**
+**Owner: Bridge guest error evidence and Elixir presentation**
 
 A completed Python exception is an ordinary settled foreign result, not evidence that no side effects occurred. Provide bounded qualified exception type/module, phase (import/lookup/argument binding/body/serialization/finalization where known), optional sanitized traceback/cause and trusted adapter metadata. Redact by default; arbitrary exception stringification can itself execute Python code.
 
@@ -60,27 +61,27 @@ Bridge may expose result/raise adapters that retain the original Outcome and tra
 
 ## P09 — Explicit Python object protocol operations, not hidden RPCs
 
-**Include | Confidence: 91% | Owner: Bridge Runtime**
+**Owner: Bridge Runtime**
 
 Offer explicit bounded representation, length, item access, membership and iteration over remote Python objects through the normal Context and receiver path. Local Inspect and string interpolation of handles remain inert/redacted; implicit RPCs can execute Python, block or require ownership. Optional protocol adapters must be scoped and documented.
 
-Also retain explicit mutation and attribute access as first-class dynamic operations, including Python item operations when needed. Avoid synthesizing property access through unrelated method signatures. A small set of semantic helpers is sufficient; dynamic dispatch is the fallback for arbitrary Python special methods. This restores useful ergonomics without reintroducing hidden I/O or a host-side object mirror.
+Also retain explicit mutation and attribute access as first-class dynamic operations, including Python item operations when needed. Avoid synthesizing property access through unrelated method signatures. A small set of semantic helpers is sufficient; dynamic dispatch is the fallback for arbitrary Python special methods. These conveniences use explicit calls and do not maintain a host-side object mirror.
 
 ## P10 — Application Python helper modules and packaged helper functions
 
-**Include | Confidence: 95% | Owner: Bridge explicit build tooling and Runtime**
+**Owner: Bridge explicit build tooling and Runtime**
 
 Application-owned Python helper modules are a practical way to package glue, composite operations and stable library adapters without building a whole guest SDK. They are distinct from a restricted guest named-operation service.
 
-Specify application-owned helper modules as declared Python artifacts with version/content identity, import namespace, dependency/environment requirements and optional public-function selection. Package them with the guest environment for both local and remote deployment. Expose them through normal dynamic calls or generated bindings using the same runtime ABI, scope ownership, value extensions and outcomes; allow a named helper convenience only as an explicit projection of those operations. A constrained service profile may expose an approved helper without granting arbitrary reflection. Discovery is explicit and bounded; helper changes invalidate the relevant observation/generation inputs. Do not restore global helper registration, arbitrary host filesystem path injection into remote workers, or request-supplied Python source evaluation as a default. A reusable, reviewed helper package is enough for the intended capability; inline evaluation is a separate trust decision.
+Specify application-owned helper modules as declared Python artifacts with version/content identity, import namespace, dependency/environment requirements and optional public-function selection. Package them with the guest environment for both local and remote deployment. Expose them through normal dynamic calls or generated bindings using the same runtime ABI, scope ownership, value extensions and outcomes; allow a named helper convenience only as an explicit projection of those operations. A constrained service profile may expose an approved helper without granting arbitrary reflection. Discovery is explicit and bounded; helper changes invalidate the relevant observation/generation inputs. Do not introduce global helper registration, arbitrary host filesystem path injection into remote workers, or request-supplied Python source evaluation as a default. A reusable, reviewed helper package is enough for the intended capability; inline evaluation is a separate trust decision.
 
 ## G01 — Availability and optional-symbol workflows
 
-**98% | Observer/Compiler**. Extend first-class observed/stub-only/missing/import/inspection failure facts into richer discovery and reports. Required missing symbols fail by default; explicitly optional symbols can be omitted; unverified stub-only binding requires opt-in. Diagnostic stubs are subsequent feature work only when export shape is explicitly known. Preserve evidence separately from shape and do not fabricate descriptor kind or claim runtime availability.
+**Owner: Observer/Compiler**. Use observed/stub-only/missing/import/inspection failure facts into richer discovery and reports. Required missing symbols fail by default; explicitly optional symbols can be omitted; unverified stub-only binding requires opt-in. Diagnostic stubs require explicitly known export shape. Preserve evidence separately from shape and do not fabricate descriptor kind or claim runtime availability.
 
 ## G02 — Multi-source signature and type evidence
 
-**Include | Confidence: 98% | Owner: snakebridge_observer acquisition; Compiler evidence model**
+**Owner: snakebridge_observer acquisition; Compiler evidence model**
 
 `inspect.signature` alone is insufficient for native extensions, wrappers, overloads and incomplete annotations. Multiple acquisition sources should retain distinct provenance rather than select an unjustifiably precise signature.
 
@@ -90,7 +91,7 @@ Preserve runtime, native text signatures, `.pyi` stubs and documentation evidenc
 
 ## G03 — Practical public-surface selection and coverage reporting
 
-**Include | Confidence: 97% | Owner: snakebridge_observer discovery; Compiler plan**
+**Owner: snakebridge_observer discovery; Compiler plan**
 
 Manual symbol selection is useful but not a complete library wrapping workflow. Provide reviewable explicit public-surface discovery and selection with bounded coverage.
 
@@ -100,7 +101,7 @@ Support declaration-based used/all/docs-like workflows via explicit selection in
 
 ## G04 — Idiomatic generated bindings over a faithful base ABI
 
-**Include | Confidence: 96% | Owner: pure binding Plan**
+**Owner: pure binding Plan**
 
 The container-based `/3` and `/4` calling ABI preserves legal Python positionals, kwargs, Context and receiver. Ordinary Elixir functions, constructors and optional arguments are convenience projections of that ABI.
 
@@ -108,24 +109,20 @@ Specify optional signature-shaped convenience clauses as projections of the same
 
 ## G05 — Documentation, discovery metadata and honest Elixir typespecs
 
-**Include | Confidence: 96% | Owner: pure Plan projections; explicit docs acquisition**
+**Owner: pure Plan projections; explicit docs acquisition**
 
 Generated bindings also need readable documentation, signature quality, discovery and ExDoc integration. Raw escaped documentation is a faithful base; richer conversion must remain bounded and evidence-driven.
 
 Produce conservative `@spec` declarations and docs from the same binding Plan, with known parameter kinds, overloads, omission/default information, return/handle possibilities, availability and provenance. The base ABI's typespec should reflect its actual context/argument/outcome interface. Use precise convenience specs only when evidenced; unknown return values must remain unknown or appropriately broad. Present origin/re-export path, unknown signatures, optional dependencies and the dynamic escape hatch. Provide a static generated index or ordinary generated metadata functions for discovery; no mutable runtime Agent/registry. Preserve safe docstring literal escaping, RST/Markdown conversion, equations and source-link sanitization as bounded pure transformations or explicit acquisition steps. External documentation is evidence, not proof of runtime availability. Preserve large-library docs manifests separately from runtime package discovery.
 
-## G06 — Generation tooling polish
+## G06 — Generation tooling
 
-**96% | Compiler/Observer**. The canonical non-circular plan/generation identity, manifest-last immutable outputs, explicit ABI, namespace checks and independent integrity/reproducibility operations are selected. Add usable namespace/host/other-generation inventories, generation diff and provenance reports, CLI options and optional externally supplied authenticity/signature checks. No mutable current pointer, auto-deletion or compile hook. Distinguish identity from content integrity and deployment approval.
+**Owner: Compiler/Observer**. The non-circular plan/generation identity, manifest-last immutable outputs, explicit ABI, namespace checks and independent integrity/reproducibility operations are the policy. Provide usable namespace/host/other-generation inventories, generation diff and provenance reports, CLI options and optional externally supplied authenticity/signature checks. No mutable current pointer, auto-deletion or compile hook. Distinguish identity from content integrity and deployment approval.
 
-## G07 — Observer workflow buildout
+## G07 — Observation workflows
 
-**Selected component boundary | Owner: Observer**. `SnakeBridge.Build` retains its public module name inside `snakebridge_observer`, which depends only on Env and Compiler. Add explicit acquisition, discover/plan, stubs/docs, reproducibility and generation commands; relocate ancillary tasks/tests with their owning component. Observer-only consumers must remain independent of Runtime/Pit. Build tools never import Python during ordinary compilation.
+**Owner: Observer**. `SnakeBridge.Build` is owned by `snakebridge_observer`, which depends only on Env and Compiler. Provide explicit acquisition, discover/plan, stubs/docs, reproducibility and generation commands; keep ancillary tasks and tests within their owning component. Observer-only consumers must remain independent of Runtime/Pit. Build tools never import Python during ordinary compilation.
 
 ## G08 — ABI conformance evolution
 
-**95% | Compiler/Runtime**. Keep versioned data descriptors (ABI 2), namespace and context/args/kwargs/receiver ABI, immutable generation ID and explicit rejection of unsupported versions. Extend shared conformance fixtures across dynamic and generated paths, value/activity profiles and version evolution. No separate ABI Mix project. ABI, protocol, observation schema and environment compatibility are independent.
-
-## Remediation prerequisites
-
-Complete C03, C06, C08, C11 and C12 before broad wrapper and library expansion. Preserve ordered values and kwargs, define copied versus reference semantics, explicitly refuse unsupported managed activities and prevent managed cursor bypass. Cleanup history is monotonic; explicitly retry-safe operations only. Establish native-Python differential fixtures and verify both generated and dynamic paths. Semantic plan, generation artifact, provenance and approval are distinct; Observer solely owns Build/tasks/assets.
+**Owner: Compiler/Runtime**. Use versioned data descriptors (ABI 2), namespace and context/args/kwargs/receiver ABI, immutable generation ID and explicit rejection of unsupported versions. Use shared conformance fixtures across dynamic and generated paths, value/activity profiles and version evolution. No separate ABI Mix project. ABI, protocol, observation schema and environment compatibility are independent.

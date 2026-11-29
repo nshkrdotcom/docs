@@ -1,8 +1,9 @@
-# Operations, developer experience and feature recovery
+# Operational capabilities
 
-**Post-remediation entry conditions.** The current source retains Endpoint publication state, guest unsafe-incarnation evidence and versioned custody records. Complete source and native fault obligations under R09–R11/R15 before exposing operational recovery, replacement or upgrade as supported. The feature recovery ledger below remains the destination map, not a current implementation checklist. See [implementation status](../implementation-status.md) and the [remediation plan](../remediation-plan/README.md).
+[Architecture](../README.md) · [Future capabilities](README.md) · [Requirements](../requirements.md)
 
-Recover the useful capabilities of the working legacy systems as requirements, not their duplicated state or accidental implementation coupling. Port isolated algorithms, functions, Python helpers and test cases where their semantics fit the designated owner. Redesign code that conflicts with endpoint admission, resource ownership, one compiler plan or uncertain outcomes. The architecture is greenfield: no legacy wire protocol, compatibility alias family, implicit installer or migration facade is required.
+This chapter specifies future functionality. Existing execution and ownership contracts are constraints on these capabilities, not claims that the functionality is already available.
+
 
 ## Operational requirements
 
@@ -23,7 +24,7 @@ Endpoint / Pool / Binding / Custodian / Guest / Observer
 
 ## O01 — Derived telemetry, diagnostics and a usable status surface
 
-**Include | Confidence: 97% | Owner: authoritative effect components and host-selected instrumentation**
+**Owner: authoritative effect components and host-selected instrumentation**
 
 Expose useful derived worker/pool statistics, status, telemetry, logs and causal traces while keeping observations separate from execution and custody authority.
 
@@ -31,7 +32,7 @@ Define events/snapshots for queue/admission, rejected/completed/unknown outcomes
 
 ## O02 — Causal spans, workflow contexts and timeout profiles
 
-**Include | Confidence: 93% | Owner: Core trace contract and Bridge/host convenience layer**
+**Owner: Core trace contract and Bridge/host convenience layer**
 
 A multi-step workflow may share one deadline and trace tree instead of starting a new full timeout and unrelated span for each call.
 
@@ -39,17 +40,17 @@ Specify trace root, child span creation and parent relation across logical call,
 
 ## O03 — Recovery-store authority and operator recovery workflow
 
-**Include | Confidence: 90% | Owner: owned lifecycle provider and host composition**
+**Owner: owned lifecycle provider and host composition**
 
 Expose read-only recovery inventory, explicit authorized reconciliation/reclamation and actionable reports of unresolved containment identity, permissions and state. Operators must not need to edit a ledger by hand or blindly kill Python processes. Records retire only on positive evidence. Deployment-enforced lifetime store exclusivity prevents concurrent owners; store-namespaced containment identities prevent accidental cross-store collisions. Loss of authority withdraws admission and quarantines locally; never reclaim without current authority. Stronger claim providers are optional, not assumed native BEAM locks. Durable obligations survive removal from desired topology.
 
 ## O04 — Composition and lifecycle helpers for scripts and application tests
 
-**Include | Confidence: 90% | Owner: public composition convenience layer**
+**Owner: public composition convenience layer**
 
 Provide script runners, temporary topologies, readiness helpers and ExUnit fixtures using the same owned/attached configuration and invocation contracts. Wait for declared readiness, provide a Context, and return cleanup evidence. Do not install packages implicitly, start unrelated OTP applications, halt the VM or treat attached workers as owned. These are optional consumer tools, not new runtime processes.
 
-## Features to recover by destination
+## Operational and functional ownership
 
 | Destination | Functional inventory |
 |---|---|
@@ -57,16 +58,16 @@ Provide script runners, temporary topologies, readiness helpers and ExUnit fixtu
 | Pool | Named pools, per-pool settings, affinity, selection strategies, bounded queues, backpressure, batching, circuit breakers, safe retry/backoff |
 | gRPC | Heartbeat/lease monitoring, connection diagnostics, Python logging/telemetry forwarding, negotiated sessions |
 | Pit composition | Worker/pool statistics, status, operator recovery/reclamation, explicit topology and script/test lifecycle helpers |
-| Env | Interpreter discovery, virtualenv/provider integration, dependency and package-version evidence, hardware/wheel selection, setup/doctor/check |
+| Env | Explicit interpreter resolution, virtualenv/provider integration, dependency and package-version evidence, hardware/wheel selection, setup/doctor/check |
 | Observer | Runtime introspection, native signatures, stub acquisition, documentation extraction, bounded public API discovery, explicit build orchestration |
 | Compiler | Public-surface selection, coverage reports, idiomatic function/class wrappers, constructor/method names, overloads, typespecs, converted docstrings, generation identity |
 | Runtime and guest | Native descriptors, copied value extensions, resource scopes, context managers, structured Python exceptions, explicit object operations, iterators, application helper modules |
 
-## Capability disposition ledger
+## Capability map
 
-The following ledger records where the useful feature surface belongs. `F` items are retained as explicit extension prerequisites rather than first-profile implementation requirements.
+The capability map identifies the contracts and owners for user-facing functionality. F-series capabilities require separately qualified profiles.
 
-| Capability area | Design disposition / recommendation |
+| Capability area | Contract and owner |
 |---|---|
 | Direct command execution and Python FFI | Neutral invocation + Bridge dynamic/generated ABI; N03 custom operations. |
 | Several named pools and independent settings | Composition; W01/W03/W06/W07 policy provisions. |
@@ -77,7 +78,7 @@ The following ledger records where the useful feature surface belongs. `F` items
 | Worker TTL, request-count/memory recycling, cleanup | W05, O03; positive owned containment proof retained. |
 | Heartbeat and health monitoring | W02, O01; no separate health authority. |
 | Circuit breaker, backoff, timeout and bounded batch | W06, W08, O02; no uncertain replay. |
-| Process/thread worker profiles | Process isolation/serial profile retained; F03 concurrent profile conditional. |
+| Process/thread worker profiles | Process isolation and serial admission; F03 concurrent profile conditional. |
 | Python setup, package versions, wheel choice and hardware detection | E01/E03/E05, W03; provider/tool layer, not neutral Core. |
 | Script startup, temporary runtime and test helpers | E02, O04. |
 | Remote/externally managed workers | Core architecture; E04, N01/N02/N03 operational/semantic provisions. |
@@ -96,10 +97,9 @@ The following ledger records where the useful feature surface belongs. `F` items
 | Strict/offline generation, regeneration, manifests/locks | Immutable selected generations plus G06/G08 identity contract. |
 | Python/Elixir telemetry, logging, correlation and GPU metrics | O01/O02 and W03; optional derived exporters. |
 | Zero-copy/large ML arrays and embedded runtime alternatives | F04/F05 explicit future profiles; no false locality or lifetime guarantee. |
-| Durable jobs, distributed control plane and automatic failover | F06; later independent contract, not synchronous call retries. |
-| Compatibility facades, implicit installers, duplicated registries/serializers, old compiler hooks | Rejected mechanisms; their useful user-facing motivations are addressed by the corresponding features above. |
+| Durable jobs, distributed control plane and automatic failover | F06; independent conditional contract, not synchronous call retries. |
 
-## Additional or substantially redesigned mechanisms
+## Cross-component operational contracts
 
 | Mechanism | Required contract |
 |---|---|
@@ -112,23 +112,3 @@ The following ledger records where the useful feature surface belongs. `F` items
 | Binary data-plane semantics | F05: bounded bulk copy, separate future zero-copy and locality/lifetime contract |
 
 Porting a feature is not permission to restore duplicated registries, independent pool/session authorities, global process-kill sweeps, arbitrary unsafe codecs or compile-time implicit installs. In particular, retain error translation as presentation over Outcome, retry policy as bounded selection only with safe evidence, and telemetry as derived state.
-
-
-## Porting starting points in the source trees
-
-The following are concrete implementation areas from the working codebases that may supply reusable algorithms, tests and helpers. The requirements above govern their new behavior; these are not instructions to copy whole subsystems. No historical design document is needed.
-
-| Feature family | Snakepit legacy implementation areas | SnakeBridge legacy implementation areas |
-|---|---|---|
-| Environment and diagnostics | `lib/snakepit/python_runtime.ex`, `python_packages.ex`, `python_version.ex`, `env_doctor.ex` | `lib/snakebridge/python_env.ex`, `env.ex`, `wheel_selector.ex` |
-| Scheduling and safe policies | `lib/snakepit/pool/`, `retry_policy.ex`, `circuit_breaker.ex`, `executor.ex` | Runtime timeout/profile convenience, not a second scheduler |
-| Adapter and helper behavior | `priv/python/snakepit_bridge/base_adapter.py` | `lib/snakebridge/helpers.ex`, `helper_generator.ex` |
-| Values, errors and resources | Adapter/worker isolation and cleanup examples | `priv/python/snakebridge_types.py`, `lib/snakebridge/types/`, `error_translator.ex`, `with_context.ex`, `stream_ref.ex` |
-| Generation and documentation | — | `lib/snakebridge/generator/`, `docs/`, `coverage_report.ex`, `scanner.ex` |
-| Operations | `lib/snakepit/telemetry/`, `telemetry_metrics.ex`, `runtime_cleanup.ex` | `lib/snakebridge/telemetry/`, `test_case.ex`, `runtime_context.ex` |
-
-Use actual code behavior and semantic test cases as migration inputs, not the old registries, lifecycle bookkeeping or mutable generation state.
-
-## Remediation prerequisites
-
-Complete C04, C05, C07, C09–C12 before broad operations tooling. Versioned durable records retain original custody identity across compatible updates; positive proof alone permits retirement. Operator commands distinguish volatile admission actions from durable desired topology. Qualify real Systemd, native supervision and independent artifacts; keep proof and unknowns visible, not masked by a retry or successful subsequent start.

@@ -1,6 +1,0 @@
-[PY-01 dictionary order] before=['z', 'a'] after=['a', 'z']; equality=True
-[PY-01 kwargs order] direct=['z', 'a'] wire_roundtrip=['a', 'z']
-[PY-03 async generator] awaitable=False status=completed handle_kind=object
-[PY-04 raw iterator method] first=completed/cyclic_value second={'state': 'item', 'value': 'second'}
-[PY-02 finalizer replay and re-lease] status=completed error=python_exception cleanup=failed close_calls=2 replacement=True same_incarnation=True
-All four counterexamples reproduced (these assertions describe current defects, not desired behavior).

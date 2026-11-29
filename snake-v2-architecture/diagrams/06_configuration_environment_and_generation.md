@@ -1,8 +1,6 @@
 # 06 — Explicit configuration, environment compatibility and generation
 
-**Reading guide:** functional and state diagrams specify target contracts; the source alignment note identifies the current implementation subset and proof limits.
-
-[Architecture index](../README.md) · [Decisions](../decisions.md)
+[Architecture index](../README.md) · [Architecture contracts](../decisions.md)
 
 ## 1. Configuration architecture
 
@@ -33,7 +31,7 @@ Both products follow the [configuration standard](../configuration.md): one owni
 | Observation environment | Compiler data schema | Interpreter/observer/API facts actually recorded |
 | Compatibility approval | Env host policy | Specific generation and current worker fence approved for execution |
 
-Current provider names: `:existing`, `:venv`, `:uv`. `resolve` selects an explicitly given interpreter; `preparation_plan` describes explicit effects without running an installer. Existing interpreter path may be selected by absolute path or explicit PATH name. Rich provisioning, lock/hardware selection and diagnostics are implementation features behind this boundary.
+Provider names: `:existing`, `:venv`, `:uv`. `resolve` selects an explicitly given interpreter; `preparation_plan` describes explicit effects without running an installer. Existing interpreter path may be selected by absolute path or explicit PATH name. Rich provisioning, lock/hardware selection and diagnostics are implementation features behind this boundary.
 
 Illustrative host configuration (source APIs):
 
@@ -71,7 +69,7 @@ flowchart LR
 
 Generated code does not embed mandatory observation-machine paths, platform, GPU labels or Python patch version. It carries ABI 2, exact semantic lowering information and generation identity. Host policy may approve the same generation on several environments. `Env.Compatibility.approve/4` uses the generation, current endpoint fence and evidence; `approvals/1` builds generation-to-fences data. A Context with `generation_approvals:` enforces the generation match, and Runtime intersects with any explicit approved fences. If policy is omitted, structural-only execution is permitted; that is not evidence of compatibility. Host refreshes approvals when evidence/policy changes. Current fence includes authority, epoch, worker, incarnation and session; stale approval cannot select a new incarnation silently. Scoped calls remain pinned, and cleanup is not blocked by ordinary suitability constraints.
 
-The source implements bounded exact/nested-map matching rather than arbitrary package-version logic in Core. Host/Env decides policy; Endpoint verifies local admission, Guest enforces remote trust. Claims are not remote credentials or cryptographic attestation.
+Core uses bounded exact/nested-map matching rather than arbitrary package-version logic in Core. Host/Env decides policy; Endpoint verifies local admission, Guest enforces remote trust. Claims are not remote credentials or cryptographic attestation.
 
 ## 4. Pure compiler and immutable generation
 
@@ -108,8 +106,4 @@ flowchart LR
     Wheel --> Deploy[Explicitly prepared Python environment]
 ```
 
-Assembly copies canonical source into a generated stage, not a second maintained implementation. It includes schema identity, dependency declaration and entry point. Actual wheel/sdist build remains a separate qualification step. Observer, Compiler and BEAM tooling are not included in this Python artifact. Runtime guest paths remain independently resolved in source and projected forms. See [source graph](02_source_graph_and_weld.md) for asset owners and [validation](../validation.md) for execution evidence.
-
-### Current generation and deployment mechanisms
-
-The source uses `snakebridge.compiler/2`, `snakebridge.abi/2`, `snakebridge.plan.etf/1` and `snakebridge.generation/2`. Build requires explicit namespace and reserved-module inventory, publishes a new generation directory with manifest last, and provides structural/pinned-context and reproducibility checks. Env resolves an explicit interpreter or accepts an explicit Resolution; operator-attested facts are not actual import/approval evidence. Bundled and installed guest paths are isolated; independent artifact assembly compares canonical protobuf descriptor and service mapping. The complete configuration inventory, immutable approval policy identity and revocation, canonical generation coverage and detached distribution qualification remain open. See [configuration](../configuration.md), [current interfaces](../current-interfaces.md#6-generation-environments-and-release-artifacts) and [R12–R14](../remediation-plan/03-generation-deployment-qualification.md).
+Assembly copies canonical source into a generated stage, not a second maintained implementation. It includes schema identity, dependency declaration and entry point. Actual wheel/sdist build remains a separate qualification step. Observer, Compiler and BEAM tooling are not included in this Python artifact. Runtime guest paths remain independently resolved in source and projected forms. See [source graph](02_source_graph_and_weld.md) for asset owners and [validation](../qualification.md) for execution evidence.

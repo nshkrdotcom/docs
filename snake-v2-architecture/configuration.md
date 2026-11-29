@@ -1,14 +1,14 @@
 # Configuration standard — Snakepit and SnakeBridge
 
-**Normative configuration standard.** The current working trees contain selected resolver and validation improvements, but the complete ownership inventory and resolution model remain open. The current values below are source observations, not new defaults selected by this edition. See [implementation status](implementation-status.md#2-contract-by-contract-reconciliation).
+Both products use the configuration ownership, resolution and lifetime rules in this document.
 
-[Architecture](README.md) · [D-03](decisions.md#d-03-explicit-configuration-as-a-subtractive-rule)
+[Architecture](README.md) · [D-03](decisions.md#d-03-centralized-explicit-configuration)
 
-## 1. Selected contract
+## 1. Configuration contract
 
 Both products use one configuration convention: **explicit inputs → owning definition/default → validated immutable resolved configuration → effects**. Each product has a canonical configuration entry surface and reference guide. Internally, the component that owns a setting owns its pure definition, validation and default. The public composition gathers those definitions without copying their defaults or making leaf projects depend on composition. A leaf used directly goes through the same owning resolver. This is centralized policy, not a central state process.
 
-Use ordinary Elixir structs, types and pure functions; existing `Runtime.Ref`, `Context`, `Env.Spec`, `Env.Resolution`, provider and compiler options remain useful. A small product-level `Config` entry point/index is a recommended implementation convention, not a requirement to add a new Mix project or replace every existing struct. Both products expose consistent discoverability and validation semantics, with names suited to their domains. Python CLI/guest config is the same convention implemented in Python, not an Elixir-specific dependency. Do not introduce a general schema DSL, a configuration server, dynamic global mutable defaults, or a second configuration framework.
+Use ordinary Elixir structs, types and pure functions; `Runtime.Ref`, `Context`, `Env.Spec`, `Env.Resolution`, provider and compiler options remain useful. A small product-level `Config` entry point/index is a recommended implementation convention, not a requirement to add a new Mix project or replace every existing struct. Both products expose consistent discoverability and validation semantics, with names suited to their domains. Python CLI/guest config is the same convention implemented in Python, not an Elixir-specific dependency. Do not introduce a general schema DSL, a configuration server, dynamic global mutable defaults, or a second configuration framework.
 
 ## 2. Resolution and precedence
 
@@ -42,22 +42,22 @@ A setting with a host and guest counterpart is not two independently chosen defa
 
 ## 4. Default and alternative policy
 
-These are normative defaults, not an inventory of implemented option names. Add a selectable option only when that alternate behavior is actually supported and tested.
+The following policy defaults govern the initial profile. Alternative policies are exposed only by a supporting qualified profile.
 
 | Concern | Default | Allowed alternative and guard |
 |---|---|---|
 | Unresolved incarnation | Verified replacement | Positively verified same-incarnation recovery; clean handoff when proven. No unchecked reconnect mode. |
-| Unresolved resource publication | Retire affected session | Future recover/abandon or durable acceptance when implemented. No ledger switch today. |
+| Unresolved resource publication | Retire affected session | Future recover/abandon or durable acceptance when implemented. A recovery ledger is outside the initial profile. |
 | Arbitrary user finalizer | No implicit replay | Explicitly retry-safe cleanup type with bounded retry and positive resolution. Not a global retry-any-Python flag. |
 | Owned readiness | Mandatory launch-to-peer proof | Equivalent provider/binding proof; never an off switch. |
 | Durable records | Current supported version; compatible reader support | Qualified pinned contract or explicit migration, not permissive unknown-record reading. |
 | Python results/activity | Faithful managed copied values/refs; serial, reject unsupported managed activity | Strict copy, reference, explicit raw trusted FFI; other qualified activity profiles independently. |
-| Pool sharing | Disjoint | Explicit existing sharing opt-in; Endpoint still authoritative. |
-| Scope drain | Wait with finite budget | Existing close/invalidate policies, preserving cleanup truth. |
+| Pool sharing | Disjoint | Explicit sharing opt-in; Endpoint still authoritative. |
+| Scope drain | Wait with finite budget | Explicit close/invalidate policies, preserving cleanup truth. |
 | Environment and security | Explicit interpreter/provider, TLS for remote, no implicit install | Explicit bundled/installed distribution; explicit development loopback exception; approved alternative environments. |
 | Build | Strict required selection and namespace validation | Explicit optional omission / unverified stub policy. |
 
-Do not conflate defaults at different APIs. The remediated Pit `Request` owns the shared invocation default of 5,000 ms and maximum of 86,400,000 ms. Bridge Context uses 30,000 ms; distinct product conveniences are legitimate when Bridge forwards the explicit remaining duration rather than resetting it. Existing numeric defaults are source facts, not performance claims. Inventory all remaining scope, queue, active, command, frame, lease, timeout and observation defaults, units and authoritative ceiling relationships. Require positive bounded integers where appropriate; no magic `0`/`nil`/infinity without explicit semantics.
+Do not conflate defaults at different APIs. Pit `Request` owns the shared invocation default of 5,000 ms and maximum of 86,400,000 ms. Bridge Context uses 30,000 ms; distinct product conveniences are legitimate when Bridge forwards the explicit remaining duration rather than resetting it. Numeric defaults are policy values, not performance claims. Every public setting has a documented owner, unit, type, range, precedence, lifetime, redaction rule and ceiling relationship. Require positive bounded integers where appropriate; no magic `0`/`nil`/infinity without explicit semantics.
 
 ## 5. Lifetimes and secrets
 
@@ -70,22 +70,28 @@ Do not conflate defaults at different APIs. The remediated Pit `Request` owns th
 
 The owner-specific resolver tests cover missing/unknown/duplicate keys, type/units, nil versus absent, defaults versus explicit values, nested replacement, hard bounds, invalid cross-field combinations and redaction. A leaf and the product composition resolve identical options to identical semantic config. Host and Python standalone launch use documented equivalent effective policy, enforce negotiated bounds and fail on unsupported combinations. Test two distinct runtime instances, reconfiguration/restart, Context and Env/Compiler input isolation, and absence of custom env/global reads. Audit all remaining `Keyword.get`, struct defaults, Python CLI defaults and direct entry paths: local derived fallback is acceptable only if it delegates to the owning definition or is demonstrably unrelated to policy.
 
-The remediation plan owns the inventory/refactor and tests; this contract does not require an abstract configuration platform.
+The owning definitions and conformance cases establish this contract without an abstract configuration platform.
 
-## 7. Current resolved-input inventory (selected source anchors; incomplete)
+## 7. Initial parameter defaults and constraints
 
-| Setting | Current source location / value | Remaining resolution work |
-|---|---|---|
-| Pit request duration | `Core.Request`: default 5,000 ms; maximum 86,400,000 ms | Verify budget consumption at every queue, forwarding, admission and RPC boundary. |
-| Bridge invocation duration | `Context`: 30,000 ms convenience | Keep distinct from transport readiness and lease; avoid reset on forwarding. |
-| Pool reservations / queue | `Pool.Model.new`: max_active defaults to member count; max_queue 128 | Document override, hard bounds, zero queue and direct-vs-observed eligibility semantics. |
-| Pit gRPC readiness | `GRPC.Config`: default 5,000 ms; accepted 1–30,000 ms | Distinguish readiness budget from call and cleanup duration. |
-| Leased session | Pit gRPC and Bridge guest/channel: default 30,000 ms, range 300–300,000 ms | Current Hello requires exact equality. Consolidate repeated definitions and independent launch configuration; never reset unsafe state from a TTL change. |
-| Frame bound | Pit Codec and Python channel: 8,388,608 bytes hard/default; config range 4,096–8,388,608 | Includes protobuf frame and 5-byte gRPC prefix; current host driver is explicitly configured, not silently overridden. |
-| Host gRPC driver | `Application.fetch_env(:grpc, :max_message_length)`; effective bound at least frame maximum minus 5, at most 67,108,864 | Genuine dependency-wide config; per-channel semantic ceiling remains independent. |
-| Guest RPC ingress | `Guest.profile`: default 32; accepted 2–128 | Reconcile standalone Python CLI and server enforcement with explicit host launch. |
-| Guest distribution/trust | `Guest.profile`: bundled and trusted FFI defaults; explicit installed and constrained profiles | Validate external import and security evidence; no implicit interpreter fallback or package installation. |
-| Environment | Explicit interpreter or Resolution, child environment overrides | Actual imported dependency/interpreter evidence; policy identity and approval lifetime; forbid import-affecting overrides unless explicitly supported. |
-| Compiler/Build | Explicit publication namespace and reserved module inventory | Pure canonical options; do not use ambient host scans or implicit publication selection. |
+| Setting / owner | Default or required input | Bound and lifetime |
+| --- | --- | --- |
+| Core invocation duration | 5,000 ms | Positive; at most 86,400,000 ms. One consumed budget for the complete invocation. |
+| Bridge Context invocation duration | 30,000 ms | Explicitly forwarded into Core; does not restart at a lower layer. |
+| Endpoint scope count | 1,024 | Per endpoint; refuse additional creation when full; no live eviction. |
+| Endpoint warmup and drain | 30,000 ms each | Separate finite administrative budgets, not new call budgets. |
+| Pool active reservations | Member count | Local accounting only; endpoint remains physical admission authority. |
+| Pool queue | 128 | Bounded waiting; explicit queue policy may refuse work. |
+| gRPC readiness | 5,000 ms | 1–30,000 ms; separate from invocation and lease. |
+| Session lease | 30,000 ms | 300–300,000 ms; host and guest must agree on effective value. |
+| Frame bytes | 8,388,608 | 4,096–8,388,608 including five-byte gRPC prefix; hard ceiling. |
+| Host gRPC driver | Explicit host-wide setting | Driver supports frame minus prefix; no greater than 67,108,864 bytes in the selected profile. |
+| Guest RPC concurrency | 32 | 2–128; ingress capacity, not concurrent semantic admission. |
+| Systemd recovery inventory | 1,024 records | Active unresolved intents bounded; only positively retired records removed. |
+| Systemd reconciliation | 60,000 ms | Separate bounded provider command/reconciliation policy. |
+| Observer acquisition | 10,000 ms; 1,048,576 output bytes | Bounded child process and recorded output; distinct from execution budget. |
+| Guest distribution / trust | Bundled / trusted FFI | Installed and constrained service profiles explicitly selected; remote TLS mandatory. |
+| Environment | Explicit interpreter or Resolution | Child-only overrides; no ambient import-affecting fallback. |
+| Compiler / Build | Explicit namespace and reserved module inventory | Immutable per generation; no ambient application scan. |
 
-This is a starting inventory, not an exhaustive canonical resolver. Source-level duplicated Guest defaults and CLI counterparts are still to be consolidated at owning definitions. See [R02/R03](remediation-plan/01-baseline-configuration-contracts.md) for exhaustive inventory and validation work, and [R13](remediation-plan/03-generation-deployment-qualification.md) for environment/approval lifetime. No shared state process is required.
+These parameter definitions establish the starting profile; implementation-specific public options must declare any additional constraints at their owning boundary. No independent host/guest defaults may disagree on one negotiated fact. See [wire protocol](diagrams/10_wire_and_compatibility.md) for effective bounds and [conformance](qualification.md) for required validation.

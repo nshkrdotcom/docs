@@ -1,82 +1,98 @@
-# Snakepit and SnakeBridge — Architecture
+# Snakepit and SnakeBridge
 
-**Architecture specification | Elixir/OTP and foreign execution | November 28, 2026 — post-remediation reconciliation**
+## System architecture specification
 
-Snakepit owns **language-neutral execution**: target resolution, endpoint admission, attempt settlement, resource routing, lifecycle authority and optional scheduling. SnakeBridge owns **Python meaning**: invocation lowering, guest semantics, environment compatibility, observation and reproducible binding generation. Neither a pool nor a compiler is required to make a direct call. Python over authenticated gRPC is the first concrete integration, not a definition of the neutral architecture.
+Snakepit is the language-neutral execution and lifecycle substrate for foreign workloads. SnakeBridge defines Python interoperability, environments, guest semantics and reproducible binding generation on that substrate. The host application owns its topology and supervision. A direct worker invocation requires neither a pool nor a compiler.
 
-This edition reconciles the supplied `snake-v2-architecture(4).zip`, the subsequent owner-adjudicated architecture, the remediation work packages and both remediated repository working trees. It retains the selected architecture as the normative target; implementation choices and gaps are recorded separately. The delivered source contains substantial corrections, but neither complete skeleton conformance nor runtime qualification is established. Read [implementation status](implementation-status.md), [current interfaces](current-interfaces.md) and [validation](validation.md) for the exact boundary. The complete remediation backlog is included in this bundle, followed by the original feature plan. [Change log](CHANGELOG.md) records edition changes.
-
-## Architecture at a glance
+The architecture supports local and remote Python guests, independently operated services, explicitly owned workers, direct invocation, optional scheduling and scoped foreign objects. The initial execution profile uses authenticated unary gRPC, exclusive leased sessions, serial semantic execution and pull cursors. Additional languages, transports and execution profiles use the neutral interfaces subject to their own negotiated guarantees.
 
 ```mermaid
 flowchart LR
-    Host[Host application] --> API[SnakeBridge Runtime]
-    API --> Exec[Core Executor port]
-    Exec --> Direct[Worker Endpoint]
-    Exec --> Pool[Optional Pool]
-    Pool --> Direct
-    Direct --> Binding[Core Binding port / gRPC]
-    Binding --> Guest[Python Guest / registered adapters]
-    Owner[Owned custodian or external operator] -. lifecycle .-> Guest
-    Env[Env resolution and host compatibility] --> Host
-    Env --> Observe[Observer]
-    Observe --> Compiler[Pure Compiler]
-    Compiler --> Generated[Immutable generated bindings]
-    Generated --> API
+    App[Host application] --> RT[SnakeBridge Runtime]
+    RT --> X[Core Executor]
+    X -->|direct| EP[Worker Endpoint]
+    X -->|pooled| P[Pool]
+    P --> EP
+    EP --> B[Binding]
+    B <-->|authenticated gRPC| G[Python Guest]
+    Cust[Lifecycle or external operator] -. containment .-> G
+    Env[Environment resolution] --> Obs[Observer]
+    Obs --> Comp[Pure Compiler]
+    Comp --> Gen[Immutable generated bindings]
+    Gen --> App
+    Env -. host approval .-> RT
 ```
 
-The solid arrows are a functional flow, not a Mix dependency graph. Runtime never imports Pool or gRPC; Observer never imports Runtime or Snakepit. Environment compatibility is chosen by host policy, not by the machine that happened to generate bindings.
+Functional arrows describe invocation, deployment and build flows, not source dependencies. The source graph and publication graph are specified separately.
 
-## Read the architecture
+## 1. Component model
 
-| Document | Focus |
-| --- | --- |
-| [01 System overview](diagrams/01_system_overview.md) | Execution, tooling, local and remote deployment |
-| [02 Source graph and Weld](diagrams/02_source_graph_and_weld.md) | Ten component projects, fourteen Mix files, two public Hex artifacts |
-| [03 Execution paths](diagrams/03_execution_paths.md) | Direct, pooled, scoped and remote paths; readiness and safe reselection |
-| [04 Runtime ownership and supervision](diagrams/04_runtime_ownership_and_supervision.md) | OTP topology, restart-stable references, custody, drain and resource truth |
-| [05 Distribution and failure boundaries](diagrams/05_distribution_and_failure_boundaries.md) | Portable identity, wire session fences, uncertainty and future placement |
-| [06 Configuration, environments and generation](diagrams/06_configuration_environment_and_generation.md) | Explicit inputs, compatibility approvals, guest packaging and generation identity |
-| [07 Guest semantics and trust](diagrams/07_guest_semantics_and_trust.md) | One execution transaction, adapters, result policy, cursor and activity lifetime |
-| [Configuration standard](configuration.md) | Shared configuration conventions, defaults, ownership and precedence |
-| [Evolution contracts](evolution-contracts.md) | Recovery, publication, cleanup, custody and compatibility rules |
-| [Decisions](decisions.md) | Final contracts, tradeoffs, rejected mechanisms and adjudication history |
-| [Requirements](requirements.md) | Requirement traceability and historical falsification criteria |
-| [Validation](validation.md) | Current archive evidence, historical checks and unexecuted qualification |
-| [Implementation status](implementation-status.md) | C01–C12 and R00–R16 disposition; remaining source work and deferrals |
-| [Current interfaces](current-interfaces.md) | Concrete source identities, publication, wire, custody and ABI |
-| [Remediation plan](remediation-plan/README.md) | Complete execution backlog, original acceptance matrix and closure rules |
-| [Feature implementation plan](implementation-plan/README.md) | Subsequent feature and legacy recovery work |
-
-## Composition
-
-| Repository | Source component | Responsibility |
+| Repository | Component | Responsibility |
 | --- | --- | --- |
-| Snakepit | `core/snakepit_core` | Pure portable types, attempt model, eligibility and requirements, effect ports |
-| | `core/snakepit_worker` | Physical admission, scopes, readiness, custody interface and owned lifecycle |
-| | `core/snakepit_pool` | Bounded logical reservations, selection and queueing; derived eligibility |
-| | `extensions/snakepit_grpc` | Authenticated transport, leased sessions, framing and fenced loss events |
-| | `core/snakepit` | Host topology, explicit runtime resolution, management, standard Telemetry |
-| SnakeBridge | `core/snakebridge_runtime` | Context, semantic invocation ABI, Python guest and resource semantics |
-| | `core/snakebridge_compiler` | Pure recorded-data normalization, Plan, emission and export comparison |
-| | `tools/snakebridge_env` | Environment declaration, interpreter resolution, preparation plans, compatibility |
-| | `tools/snakebridge_observer` | Effectful acquisition, `SnakeBridge.Build`, publication of generated bindings |
-| | `apps/snakebridge` | Guest launch, public API and product composition |
+| Snakepit | `core/snakepit_core` | Portable data, execution ports, request/outcome contracts, eligibility and requirements |
+| Snakepit | `core/snakepit_worker` | Endpoint admission, settlement, scope routes, readiness, drain, owned lifecycle and custody |
+| Snakepit | `core/snakepit_pool` | Logical reservations, bounded waiting, selection and derived eligibility |
+| Snakepit | `extensions/snakepit_grpc` | Authenticated transport, protocol framing, leased sessions and fenced loss events |
+| Snakepit | `core/snakepit` | Host composition, symbolic resolution, supervision, management and Telemetry |
+| SnakeBridge | `core/snakebridge_runtime` | Context, semantic ABI, invocation lowering, Python guest and resources |
+| SnakeBridge | `core/snakebridge_compiler` | Pure observation normalization, binding Plan, source emission and export comparison |
+| SnakeBridge | `tools/snakebridge_env` | Environment declarations, interpreter resolution, preparation and compatibility policy |
+| SnakeBridge | `tools/snakebridge_observer` | Effectful acquisition, Build, generation tasks and immutable artifact publication |
+| SnakeBridge | `apps/snakebridge` | Public product composition, guest launch and Python channel assets |
 
-Each repository has a tooling-only root. Bridge also has two integration fixtures. Internal projects are not separate public packages. Real Weld projection is intended to produce one `:snakepit` and one `:snakebridge` OTP application, with Bridge depending on the public Pit product. The independently installable Python guest is a third distribution artifact, not a third Hex package or Mix project.
+Ten component projects form two flat public Hex products, `:snakepit` and `:snakebridge`. The two repositories also contain tooling-only roots and SnakeBridge contains two integration fixtures. An independently installable Python guest wheel/sdist is a separate deployment artifact, not a Hex product or Mix project.
 
-## Non-negotiable boundaries
+## 2. Skeleton design
 
-- **Explicit centralized configuration:** the same owning-schema and resolution conventions in both products; immutable per-instance values, one source of defaults, no hidden global lookups or product-specific OS control variables. Use host OTP configuration only for genuine host-wide settings; child-scoped external environment and standard tooling remain separate.
-- **Admission:** Endpoint alone decides whether work can execute. Pool reservations and structural eligibility are advisory/accounting state. Reselect only a positively rejected, unscoped invocation within the original budget. Never replay uncertain work or migrate a live scope.
-- **Authority:** local Runtime references are symbolic and restart-stable; portable Targets and Scopes contain no local PID or Registry address. Guest objects have one strong-reference authority. A lost session revokes local access but does not prove remote cleanup.
-- **Custody:** owned workloads require atomically published versioned intent, exclusive recovery-store authority, peer-to-launch proof before readiness and positive containment evidence before replacement. Compatible upgrades preserve existing custody identities. Attachment grants no OS kill rights. A best-effort process group is not an owned provider. Loss of custody authority never authorizes reclamation.
-- **Meaning:** a completed result, a rejected request and unknown execution are distinct from caller delivery and cleanup. Default to replacement after unresolved incarnation uncertainty and session retirement after unresolved publication; verified alternatives fit the same contracts. Initial Python profile is serial, with lossless supported values, explicit scopes, handles and pull cursors; unsupported activity is refused. Failed cleanup is monotonic; arbitrary finalizers are not implicitly replayed. An advanced item that cannot be published invalidates the managed cursor.
-- **Security:** trusted reflective Python and constrained named-operation services are distinct profiles; the guest enforces its own surface even when clients bypass the Elixir executor.
-- **Generation:** one pure Plan, explicit ABI, immutable output and non-circular generation identity. Deployment policy may approve the same generation across different Python/platform environments; observation provenance alone never proves compatibility.
+The skeleton defines the complete structural and behavioral foundation of both products: component dependencies, public boundaries, process topology, request and resource authority, transport and lifecycle, Python ABI, environment resolution, and generation. These contracts specify the design, not a certification of runtime behavior. The following documents define the skeleton; future functional expansion is specified separately in section 5.
 
-## Scope and review
+| Document | Scope |
+| --- | --- |
+| [Architecture contracts](decisions.md) | D-01–D-15: decomposition, configuration, authority, execution, trust and generation |
+| [System requirements](requirements.md) | Capability requirements and C01–C12 safety invariants |
+| [Interfaces and contract identities](interfaces.md) | Neutral request, publication, wire, custody, Python ABI and generation identities |
+| [Configuration standard](configuration.md) | Owning definitions, validation, precedence, immutable per-instance values, defaults and secrets |
+| [Lifetime, recovery and compatibility](evolution-contracts.md) | Recovery, publication, finalization, durable records and release compatibility |
+| [Conformance and qualification](qualification.md) | Acceptance matrix, real deployment checks and differential Python interoperability |
 
-Initially one BEAM node hosts local authority resolution. Its workers may be on other machines now. Distributed BEAM authority, callbacks, push/bidirectional streams, concurrent or embedded execution, bulk/zero-copy data planes and durable jobs are separately gated extensions, not hidden promises of the initial contracts. Detailed feature recovery and conditional profile work are retained in `implementation-plan/`; the integrated [skeleton remediation plan](remediation-plan/README.md) comes first. Its updated status ledger distinguishes authored corrections, remaining source obligations and evidence gates.
+## 3. Diagram atlas
 
-The ten-component/two-product structure and owner-adjudicated decisions remain intact. Architect for legitimate alternatives; build simple ones now, defer complex ones without fake switches or generic frameworks. [Decisions](decisions.md) and [requirements](requirements.md) retain the normative contracts. `sources.json` and `evidence/current-source-inventory.json` identify the exact current archives, original working trees and changed paths. Earlier source inventories and audit logs are retained as historical evidence, not passing results for the current code. Source citations are repository-relative. The bundle is self-contained for architecture, planning and evidence review; repository guides remain the operational entry points.
+| Diagram chapter | Design coverage |
+| --- | --- |
+| [01 System overview](diagrams/01_system_overview.md) | Functional layers, deployment and independent configuration dimensions |
+| [02 Source graph and Weld](diagrams/02_source_graph_and_weld.md) | Component dependencies, public artifacts and asset ownership |
+| [03 Execution paths](diagrams/03_execution_paths.md) | Direct, pool and scoped selection; final admission and readiness |
+| [04 Runtime ownership and supervision](diagrams/04_runtime_ownership_and_supervision.md) | OTP topology, symbolic references and single state owners |
+| [05 Distribution and failure boundaries](diagrams/05_distribution_and_failure_boundaries.md) | Identity, outcomes, transport loss, failure domains and distributed placement |
+| [06 Configuration, environments and generation](diagrams/06_configuration_environment_and_generation.md) | Explicit resolution, evidence, host approval, pure compiler and guest packaging |
+| [07 Guest semantics and trust](diagrams/07_guest_semantics_and_trust.md) | Semantic transaction, authorization, Python values, activities and cursor lifetime |
+| [08 Publication and incarnation recovery](diagrams/08_publication_and_recovery.md) | Original-owner confirmation, settlement and delivery, lease loss, cleanup and safe handoff |
+| [09 Owned custody](diagrams/09_owned_custody.md) | Launch-to-peer proof, persistent intent, recovery and retirement |
+| [10 Wire protocol and compatibility](diagrams/10_wire_and_compatibility.md) | Frame and body contract, tagged values, capability negotiation, independent release contracts |
+| [11 Configuration and deployment lifecycle](diagrams/11_configuration_and_deployment.md) | Resolved inputs, environment approval lifetime, rolling member update and release qualification |
+| [12 Snakepit functional core](diagrams/12_functional_core.md) | Neutral data, pure reducers, effects, routing and the distributed extension boundary |
+
+## 4. Fundamental guarantees
+
+- **One physical admission owner.** Endpoint is authoritative. Pool reservations and structural suitability are not physical admission. Only positively rejected unscoped selection may be retried within its original budget.
+- **Separate authority and placement.** Portable targets and resource fences do not contain local process references. The guest may run on another host; one BEAM authority owns initial routing.
+- **Independent execution, delivery and cleanup truth.** Unknown execution is never safe replay. Unknown resource publication retires the affected session by default. Loss of a lease or local process is not proof of remote cessation.
+- **One foreign resource authority.** Guest owns objects and managed activities; Endpoint owns caller and scope association. Revocation precedes finalization; arbitrary finalizers are not implicitly replayed.
+- **Verified custody.** Owned readiness binds authenticated executing peer to exact controlled launch. Atomic durable intent and exclusive authority precede launch; positive reclamation precedes record retirement. Attachment never grants OS kill rights.
+- **Faithful and authorized Python semantics.** Ordered dictionary and keyword inputs, explicit omission, exact supported values and scoped references; unsupported domains are rejected. Trusted reflection and constrained named services are distinct.
+- **Explicit configuration.** Each setting has one owning definition and immutable resolved instance value. No ambient product-specific OS configuration, hidden interpreter discovery or implicit installation.
+- **Deterministic generation.** Observation and compilation are separate. One Plan determines immutable output; semantic ABI, artifact identity, observation provenance and deployment approval are independent.
+
+## 5. Future functional expansion
+
+The skeleton execution profile is one local BEAM routing authority with local or networked guests, serial managed execution, bounded values, scoped references and pull cursors. Future capabilities extend its functional surface. Each uses the existing component boundaries, and profiles with different execution guarantees declare those guarantees separately.
+
+| Future capability | Specification |
+| --- | --- |
+| Environment preparation, worker/pool policies and services | [Environment, workers and services](future/01-environment-workers-and-services.md) |
+| Rich Python semantics, resource conveniences and binding generation | [Python semantics and generation](future/02-python-semantics-and-generation.md) |
+| Operational tools, diagnostics and application conveniences | [Operations](future/03-operations.md) |
+| Streaming, callbacks, concurrency, embedded runtimes and bulk data | [Additional execution profiles](future/04-conditional-extension-profiles.md) |
+| Multi-BEAM execution, placement, failover and durable jobs | [Distributed execution](future/05-distributed-execution.md) |
+
+The distributed execution profile extends the effectful Executor/composition boundary. The pure functional core, local Endpoint admission, Pool selection, guest ownership and custody invariants are retained. No live-handle migration, automatic uncertain replay or arbitrary foreign-code cancellation is implied.

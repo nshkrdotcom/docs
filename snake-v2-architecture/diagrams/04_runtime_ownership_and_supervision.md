@@ -1,8 +1,6 @@
 # 04 — Runtime ownership and supervision
 
-**Reading guide:** functional and state diagrams specify target contracts; the source alignment note identifies the current implementation subset and proof limits.
-
-[Architecture index](../README.md) · [Decisions](../decisions.md)
+[Architecture index](../README.md) · [Architecture contracts](../decisions.md)
 
 ## 1. OTP composition and stable references
 
@@ -100,8 +98,6 @@ Owner death initiates cleanup through the endpoint; an ownerless scope is not re
 
 Observability is synchronous, injected and best-effort; leaves do not depend on Telemetry. Standard composition emits ordinary telemetry events and retains causal context. Handlers must be fast; diagnostics must not grant permission or alter settlement.
 
+See [owned custody](09_owned_custody.md) for launch proof, durable intent and reclamation sequencing.
+
 Next: [Distribution and failure boundaries](05_distribution_and_failure_boundaries.md).
-
-### Current implementation and proof boundary
-
-The source now has Endpoint-owned pending `Publication`, the original-owner confirmation path, guest unsafe-incarnation retention, and a launch-specific Lifecycle secret. Owned gRPC Hello authenticates possession of the unit credential and fences identity before readiness. Systemd intent publication uses a private synced pending file, non-overwriting link and directory sync; records carry explicit format/algorithm and original unit/cgroup identity. This is the concrete initial subset of the ownership diagram, not a proof of actual manager isolation or compatible-release recovery. Native restart/drain and Systemd tests remain unexecuted; alternate binding abandonment and record reconstruction need review. See [current interfaces](../current-interfaces.md) and [R09–R11](../remediation-plan/02-guest-runtime-custody.md).
