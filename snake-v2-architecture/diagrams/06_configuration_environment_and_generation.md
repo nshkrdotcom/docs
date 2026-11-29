@@ -52,7 +52,7 @@ The named insecure loopback option is a local test exception; use TLS for remote
 ## 3. Portable generation, explicit deployment approval
 
 ```mermaid
-flowchart LR
+flowchart TD
     OE[Observation evidence] --> P[Compiler Plan]
     P --> G[Generated descriptor: ABI + generation ID]
     OE --> H[Host Env.Compatibility policy]

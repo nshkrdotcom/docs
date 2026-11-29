@@ -7,7 +7,7 @@
 Snakepit separates logical execution identity, BEAM authority placement, foreign transport and operating-system custody. A foreign guest may reside on a different host without moving the BEAM authority that admits and settles its work.
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph Host[Local BEAM authority]
         T[Portable Target] --> X[Executor]
         Ref[Explicit Runtime.Ref] --> X
@@ -217,7 +217,7 @@ The skeleton gRPC profile requires frame protocol 1, `snakepit.body/2` and suppo
 ## 7. Future distributed BEAM authority
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph A[BEAM A: caller authority]
         C[Application or Bridge Runtime] --> X[Placement-aware Executor]
         X --> O[Caller-side owner-session adapter]

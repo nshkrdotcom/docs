@@ -7,7 +7,7 @@
 Snakepit provides a single neutral execution contract for direct, pooled and custom services. SnakeBridge lowers a dynamic Python call or generated descriptor into that contract. Service selection is independent of Python semantics, guest network placement and operating-system custody.
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph Bridge[SnakeBridge]
         F[Dynamic call or generated binding] --> R[Context and Runtime]
         R --> L[Validate descriptor and lower Python operation]
@@ -198,7 +198,7 @@ The reselection reasons are `busy`, `worker_busy`, `draining`, `quarantined`, `t
 ## 5. Budgets, caller delivery and physical settlement
 
 ```mermaid
-flowchart LR
+flowchart TD
     C[Original caller deadline] --> Q[Pool queue if selected]
     Q --> E[Endpoint admission and physical attempt]
     E --> B[Binding execution]
