@@ -1,239 +1,100 @@
-# Runtime ownership and supervision
+# 04 — Runtime ownership and supervision
 
-This document explains where state lives, who owns it, and how the first monolith supervises its moving parts.
+[Architecture index](../README.md) · [Decisions](../decisions.md)
 
-The most important rule in this architecture is:
-
-> **Ownership and selection are not the same thing.**
-
-A pool may select a worker. That does not mean the pool owns the worker’s resources, connection state, or process lifecycle.
-
----
-
-## 1. High-level supervision view
+## 1. OTP composition and stable references
 
 ```mermaid
-flowchart TB
-    Host["Host application supervisor"]
-
-    Runtime["Snakepit runtime supervisor"]
-
-    EndpointSup["Endpoint supervisors"]
-    PoolSup["Pool supervisors"]
-    BridgeApp["SnakeBridge composition app"]
-
-    Host --> Runtime
-    Host --> BridgeApp
-
-    Runtime --> EndpointSup
-    Runtime --> PoolSup
-
-    EndpointSup --> LocalOwned["Local owned endpoint"]
-    EndpointSup --> Attached["Attached endpoint"]
-    EndpointSup --> Remote["Remote endpoint"]
-
-    PoolSup --> PoolA["Pool A"]
-    PoolSup --> PoolB["Pool B"]
+flowchart TD
+    Host[Host supervisor] --> RT[Snakepit.Runtime: rest_for_one]
+    RT --> REG[Runtime-specific Registry]
+    RT --> CHILD[Runtime.Children: one_for_one]
+    REG -. symbolic via name .-> CHILD
+    CHILD --> ATT[Attached Endpoint]
+    CHILD --> OWN[Owned pair: one_for_all]
+    OWN --> C[Lifecycle custodian]
+    OWN --> E[Owned Endpoint]
+    CHILD --> P1[Pool A]
+    CHILD --> P2[Pool B]
+    ATT --> AT[Endpoint task supervisor]
+    E --> ET[Endpoint task supervisor]
+    P1 --> PT[Pool task supervisor]
+    C -. durable records .-> Store[Exclusive declared recovery store]
 ```
 
-This is intentionally a **composition** view. It shows the major supervised roles without overloading the diagram with every helper process.
+The monitored gRPC Session belongs to its endpoint connection and independently renews its lease while an invocation is active. It is not a second endpoint authority. Guest may be external to this tree. The diagram separates supervision edges from ownership/registration. Explicitly named Runtime/Registry instances allow isolated tests, scripts or host topologies. `Runtime.Ref{authority_id, registry}` is symbolic; `Runtime.Children` is registered as `{:via, Registry, {registry, :runtime_children}}`. Re-resolve current processes rather than cache a child-supervisor PID across `rest_for_one` restarts. No dynamic atom creation from user IDs. `Context.executor_options` and local management options select the resolver.
 
----
+Loss of Registry restarts dependent children. Loss of one pool does not invalidate all workers. Loss of either half of an owned pair invalidates their joint authority; durable recovery obligations survive the process tree. A supervisor exit is not containment evidence. No extra telemetry GenServer, scope process, session mirror or object registry is needed.
 
-## 2. Endpoint ownership model
+## 2. Owned versus attached: lifecycle boundary
 
 ```mermaid
 flowchart LR
-    subgraph Endpoint["One worker endpoint"]
-        Conn["connection state"]
-        Inc["worker incarnation identity"]
-        Scopes["scope ownership / handle routing"]
-        Invoke["direct invocation path"]
-        Cleanup["cleanup / close / release path"]
+    subgraph Owned[Owned verified containment]
+        LC[Lifecycle custodian] --> PR[Lifecycle.Provider]
+        PR --> Int[Persist immutable intent]
+        Int --> Unit[Launch exact Systemd containment]
+        Unit --> E[Inspect / reclaim with evidence]
+        E --> Proof{Positive absence / gone?}
+        Proof -->|yes| Retire[Resolve obligation]
+        Proof -->|no| Hold[Retain record; quarantine]
     end
-
-    Endpoint --> Conn
-    Endpoint --> Inc
-    Endpoint --> Scopes
-    Endpoint --> Invoke
-    Endpoint --> Cleanup
+    subgraph Attached[External ownership]
+        OP[External operator] --> GP[Guest process]
+        EP[Endpoint] <-->|session only| GP
+        EP --> Local[Disconnect / revoke / quarantine]
+    end
 ```
 
-A worker endpoint owns the state for one guest incarnation.
+An attached endpoint has no OS kill authority, regardless of whether its guest is on loopback or across the network. A Systemd-owned workload is identified by durable intent and manager-domain containment identity. The current provider targets the Systemd system manager (254+, unified cgroup v2, controller rights and supported account). Resource limits and positive no-job/empty-cgroup or absence evidence are required. An optional user manager or future provider is viable only with equivalent proof. Bare Ports and process groups cannot prove absence of escaped descendants and must not implement the owned `:gone` contract.
 
-That includes:
-
-- its current connection/channel state,
-- the identity of the worker incarnation it believes it is talking to,
-- routing for scope-bound resources,
-- and direct invocation plus cleanup against that worker.
-
----
-
-## 3. Owned worker vs. attached worker
+## 3. Recovery-store authority
 
 ```mermaid
-flowchart TB
-    subgraph Owned["Owned worker"]
-        Host1["Elixir authority"]
-        Custodian["lifecycle custodian"]
-        Endpoint1["worker endpoint"]
-        Proc["Python process"]
-        Host1 --> Custodian
-        Host1 --> Endpoint1
-        Custodian --> Proc
-        Endpoint1 --> Proc
-    end
-
-    subgraph Attached["Attached worker"]
-        Host2["Elixir authority"]
-        Endpoint2["worker endpoint"]
-        External["external operator"]
-        Proc2["Python process"]
-        Host2 --> Endpoint2
-        External --> Proc2
-        Endpoint2 --> Proc2
-    end
+flowchart TD
+    Start[Explicit lifecycle store declaration] --> Exclusive[Deployment guarantees exclusive custody]
+    Exclusive --> Rec[Reconcile every declared store before workers]
+    Rec --> Launch[Persist intent, launch, inspect]
+    Launch --> Active[Retain custody through workload lifetime]
+    Active --> Loss{Authority still valid?}
+    Loss -->|yes| Ret[Authorized retirement / recovery]
+    Loss -->|no| Q[Withdraw admission; quarantine; retain record]
+    Q --> Next[Recovery only by authorized holder]
+    Ret --> Done[Positive reclamation resolves obligation]
 ```
 
-### Why this distinction matters
+Stores outlive desired worker lists. Declare empty stores until recorded workloads are positively retired. Unit identity derives from a hash of `{store_namespace, intent.id}`; distinct stores within a manager domain need distinct stable namespaces and canonical recovery locations. The composition detects local duplicates, not arbitrary external aliases. `authority_check` is an optional deployment predicate, not an atomic lock. Explicit authority loss stops unilateral reclamation. A provider may implement a stronger lifetime claim without changing the worker interface, but no native BEAM flock or distributed lease is assumed. Already accepted OS actions cannot be undone by a local notification.
 
-For an **owned** worker, the Elixir side may:
+`inventory/1` is read-only. Recovery and ordinary status must not implicitly stop workloads. A missing record, stopped BEAM task or missing launch receipt is not proof of descendant absence.
 
-- launch the worker,
-- supervise the endpoint,
-- keep durable launch/recovery records,
-- and reclaim or replace the worker.
-
-For an **attached** worker, the Elixir side may:
-
-- connect,
-- invoke,
-- close the connection,
-- quarantine the endpoint,
-- and reject stale resources,
-
-but it may **not** assume authority to terminate the OS process.
-
----
-
-## 4. Pool ownership model
+## 4. Local scope routes and cleanup truth
 
 ```mermaid
 flowchart LR
-    subgraph Pool["Pool coordinator"]
-        Admission["admission limits"]
-        Queue["pending requests"]
-        Select["selection policy"]
-        Affinity["scope affinity"]
-    end
-
-    Pool --> Admission
-    Pool --> Queue
-    Pool --> Select
-    Pool --> Affinity
-
-    Pool -. invokes .-> E1["endpoint A"]
-    Pool -. invokes .-> E2["endpoint B"]
-    Pool -. invokes .-> E3["endpoint C"]
+    Caller[Original caller monitor] --> EP[Endpoint scope association]
+    EP --> ID[Portable scope / handle fences]
+    ID --> Guest[Guest-owned strong references]
+    Pool[Pool affinity] -. route only .-> EP
+    Sess[Binding session] -. loss event .-> EP
+    EP -->|confirmed close| Done[Remove local scope]
+    EP -->|healthy pre-dispatch rejection| Keep[Preserve live owner and scope]
+    EP -->|unknown / dispatched cleanup failure| Q[Quarantine incarnation]
+    Q --> Unresolved[Bounded unresolved cleanup diagnostics]
 ```
 
-A pool owns **selection state**, not **worker reality**.
+Owner death initiates cleanup through the endpoint; an ownerless scope is not restored as an ordinary live route. Quarantine or idle session loss revokes local access while retaining unresolved cleanup diagnostics (`cleanup_status`, `unresolved_cleanup_count`). Count is not a remote-resource census or proof of collection. The guest is the only object authority. There is no duplicated pool scope table or per-handle host mirror. Session loss while active withdraws future eligibility immediately but does not overwrite a separately established completion. Resource lifetime and outcome certainty are independent.
 
-That means a pool restart may lose:
+## 5. Process and state ownership at a glance
 
-- pending queue contents,
-- temporary admission reservations,
-- and some derived affinity state,
+| Owner | State | Restart/loss effect |
+| --- | --- | --- |
+| Runtime composition | Registry and configured topology | Local resolution uses symbolic name; old scope epochs do not revive |
+| Endpoint | Binding identity, active attempt, owner monitors, scope routes, structural subscribers, drain state | Revoke lost session routes, quarantine uncertain incarnation |
+| Pool | Derived eligibility, queue, reservations, local dispatch tasks | Lose only pool accounting; active outcome may become unknown |
+| Session | Channel, lease fence, renewal | Notify Endpoint; no independent resource claims |
+| Lifecycle | Original intent/receipt and recovery status | Recover via explicit authorized store and positive proof |
+| Guest | Serial execution, scopes, objects, pending export transaction | No automatic restoration after replacement |
 
-without implying:
+Observability is synchronous, injected and best-effort; leaves do not depend on Telemetry. Standard composition emits ordinary telemetry events and retains causal context. Handlers must be fast; diagnostics must not grant permission or alter settlement.
 
-- Python workers are dead,
-- connections are dead,
-- or guest objects are gone.
-
-That separation is one of the most important architectural properties in the design.
-
----
-
-## 5. Suggested detailed supervision tree
-
-```mermaid
-flowchart TB
-    Root["Top-level app supervisor"]
-    Root --> Pit["Snakepit supervisor"]
-    Root --> Bridge["SnakeBridge supervisor"]
-
-    Pit --> Registry["runtime registry / naming"]
-    Pit --> Config["validated runtime configuration"]
-
-    Pit --> Endpoints["endpoint supervisor"]
-    Pit --> Pools["pool supervisor"]
-
-    Endpoints --> OwnedPair["owned endpoint pair supervisor"]
-    Endpoints --> AttachedEndpoint["attached endpoint supervisor"]
-
-    OwnedPair --> Endpoint["worker endpoint process"]
-    OwnedPair --> Custodian["lifecycle custodian process"]
-
-    Pools --> Pool1["pool coordinator"]
-    Pools --> Pool2["pool coordinator"]
-
-    Bridge --> BuildTools["compiler / build tools"]
-    Bridge --> GuestProfile["Python profile config"]
-```
-
-### Notes
-
-- A **worker endpoint** is the state owner for one guest incarnation.
-- A **custodian** owns durable lifecycle obligations for an owned worker.
-- A **pool coordinator** owns queueing and selection.
-- SnakeBridge does not need to own the execution topology.
-
----
-
-## 6. State ownership summary
-
-```mermaid
-flowchart TB
-    A["Snakepit.Core<br/>pure contracts and transition rules"]
-    B["Worker endpoint<br/>connection, incarnation, scopes"]
-    C["Pool coordinator<br/>admission, queue, affinity"]
-    D["Custodian<br/>launch / reclaim obligations"]
-    E["SnakeBridge runtime<br/>language lowering and handle semantics"]
-    F["Python guest<br/>actual foreign objects and execution"]
-
-    A --> B
-    A --> C
-    B --> D
-    E --> B
-    B --> F
-```
-
-### Read this carefully
-
-- **Core** owns no live runtime state.
-- **Endpoint** owns worker-facing runtime state.
-- **Pool** owns only scheduling state.
-- **Custodian** owns lifecycle obligations for owned workers.
-- **SnakeBridge runtime** owns language semantics on the Elixir side.
-- **Python guest** owns actual foreign objects.
-
----
-
-## 7. Why this matters for later distribution
-
-The cleanest later distributed design is not “ship today’s supervisor tree over BEAM distribution.” It is “move some authorities across node boundaries without changing what they mean.”
-
-That only works if ownership is already explicit now.
-
----
-
-## 8. What this document should let a reviewer answer
-
-After reading this file, a reviewer should be able to answer:
-
-- which process owns what,
-- whether pools are wrongly claiming worker state,
-- how local vs. externally managed workers differ,
-- and whether the supervision layout makes sense for the first monolith.
+Next: [Distribution and failure boundaries](05_distribution_and_failure_boundaries.md).

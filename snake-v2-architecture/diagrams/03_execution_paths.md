@@ -1,226 +1,125 @@
-# Execution paths
+# 03 — Execution paths
 
-This document shows how the same SnakeBridge binding can target three different execution arrangements:
+[Architecture index](../README.md) · [Decisions](../decisions.md)
 
-1. one explicit worker directly,
-2. one worker chosen by a pool,
-3. one remote or externally managed worker over the network.
-
-The core architectural requirement is that these are three ways to use the same execution contract, not three unrelated systems.
-
----
-
-## 1. One call, three target forms
-
-```mermaid
-flowchart TB
-    Binding["Generated or dynamic SnakeBridge binding"]
-    Lower["Bridge runtime lowering<br/>arguments -> neutral operation"]
-    Target{"Execution target kind"}
-
-    Direct["Direct target<br/>one explicit worker endpoint"]
-    Pool["Pool target<br/>named selector over workers"]
-    Custom["Custom target<br/>application-defined selection / routing"]
-
-    Binding --> Lower
-    Lower --> Target
-    Target --> Direct
-    Target --> Pool
-    Target --> Custom
-```
-
-### Key idea
-
-The public API is built around an **explicit target**, not a local GenServer name.
-
-That target represents invocation and resource authority. A local adapter may internally use a GenServer or supervisor-managed process, but the caller-facing contract cannot require that.
-
----
-
-## 2. Direct call to one worker
-
-```mermaid
-sequenceDiagram
-    participant App as BEAM app
-    participant Bridge as SnakeBridge runtime
-    participant Endpoint as Snakepit.Worker endpoint
-    participant Channel as Snakepit.GRPC
-    participant Guest as Python worker
-
-    App->>Bridge: generated_binding(target, args, opts)
-    Bridge->>Bridge: lower to neutral operation
-    Bridge->>Endpoint: invoke(target, request)
-    Endpoint->>Channel: send request
-    Channel->>Guest: gRPC request
-    Guest-->>Channel: response / error / unknown boundary
-    Channel-->>Endpoint: mapped outcome
-    Endpoint-->>Bridge: outcome
-    Bridge-->>App: value / resource / error
-```
-
-### What this path proves
-
-- No pool is required.
-- A direct endpoint is a first-class execution path.
-- The endpoint owns per-worker serialization/concurrency and state for its guest incarnation.
-
----
-
-## 3. Application-managed set of explicit workers
+## 1. Same invocation contract, three target choices
 
 ```mermaid
 flowchart LR
-    App["Application code"]
-    W1["Worker endpoint A"]
-    W2["Worker endpoint B"]
-    W3["Worker endpoint C"]
-
-    App --> W1
-    App --> W2
-    App --> W3
+    F[Dynamic call or generated binding] --> C[Context + explicit ABI]
+    C --> L[Runtime / Python.lower]
+    L --> Q[Core.Request]
+    Q --> X[Configured Executor]
+    X -->|worker| E[Endpoint]
+    X -->|pool| P[Pool Service]
+    X -->|custom| S[Custom Service]
+    P --> E
+    S --> E
+    E --> B[Binding]
+    B --> G[Guest]
 ```
 
-This is intentionally simple. An application may:
+A copied-value direct call needs no pool and no scope. Explicitly managed sets of workers are several direct targets, not a mandatory scheduler. Local resolver options remain effect-local; `Target` names a logical authority/selector and optional placement, not a PID or network address.
 
-- start several worker endpoints,
-- supervise them however it wants,
-- and choose among them without using any pool at all.
-
-That matters because it proves the architecture supports “many workers” without making “the built-in pool” the only way to get them.
-
----
-
-## 4. Pool-selected call
+## 2. Direct invocation
 
 ```mermaid
 sequenceDiagram
-    participant App as BEAM app
-    participant Bridge as SnakeBridge runtime
-    participant Pool as Snakepit.Pool
-    participant Endpoint as Snakepit.Worker endpoint
-    participant Guest as Python worker
-
-    App->>Bridge: generated_binding(pool_target, args, opts)
-    Bridge->>Bridge: lower to neutral operation
-    Bridge->>Pool: submit(request)
-    Pool->>Pool: admission + selection + affinity
-    Pool->>Endpoint: invoke(request)
-    Endpoint->>Guest: execute via configured binding
-    Guest-->>Endpoint: reply
-    Endpoint-->>Pool: settled outcome
-    Pool-->>Bridge: settled outcome
-    Bridge-->>App: result
+    participant A as Caller
+    participant R as Bridge Runtime
+    participant X as Local Executor
+    participant E as Endpoint
+    participant B as Binding / Session
+    participant G as Guest
+    A->>R: context, descriptor, args, kwargs
+    R->>R: ABI, generation approvals, lower and validate
+    R->>X: target, request, local options
+    X->>E: resolve current service; original caller
+    E->>E: capability, suitability, scope and serial admission
+    alt rejected before dispatch
+        E-->>R: matching rejected outcome
+    else accepted
+        E->>B: supervised bounded execute
+        B->>G: authenticated session-fenced request
+        G->>G: authorize, execute, encode and commit
+        G-->>B: terminal response
+        B-->>E: correlated outcome or transport evidence
+        E-->>R: completed or unknown
+    end
+    R-->>A: Outcome
 ```
 
-### What the pool actually owns
+The endpoint's supervised task protects its OTP mailbox from blocking transport I/O, not from arbitrary foreign effects. Budget remaining is recalculated at effect boundaries; no cross-machine absolute monotonic clock. A timeout after possible dispatch is unknown, not permission to retry. If the call produces a live resource, the caller must have an authorized scope and the result may be unusable after a later session loss.
 
-A pool owns:
+## 3. Eligibility and workload readiness
 
-- admission,
-- queueing,
-- selection,
-- optional affinity for scoped work,
-- and its own OTP coordination state.
+```mermaid
+stateDiagram-v2
+    [*] --> Unready
+    Unready --> ProtocolReady: validated binding hello
+    ProtocolReady --> WorkloadReady: no warmup or successful admitted warmup
+    ProtocolReady --> Unavailable: required warmup fails
+    ProtocolReady --> Quarantined: uncertain warmup
+    WorkloadReady --> Draining: explicit drain
+    WorkloadReady --> Unavailable: idle session loss
+    WorkloadReady --> Quarantined: unknown execution or failed cleanup
+    Draining --> Unavailable: drain completes or invalidates
+    Draining --> Quarantined: uncertain execution or cleanup failure
+    Unavailable --> ProtocolReady: valid replacement connection
+    Quarantined --> ProtocolReady: approved replacement incarnation
+```
 
-A pool does **not** own:
+This is the logical state model; the source represents readiness/admission/transport as derived dimensions. `:available` versus `:busy` is a point-in-time admission fact, not a structural event stream. Busy flicker stays out of the subscription. A configured warmup runs through ordinary bounded attempt machinery while new workloads are refused; no auxiliary scheduler. Versioned namespace support, host-local `Requirements`, current caller/scope and request limits are enforced at Endpoint, not trusted solely because a Pool selected a candidate.
 
-- Python process semantics,
-- transport wire format,
-- or the meaning of the foreign-language operation.
-
----
-
-## 5. Remote or externally managed worker
+## 4. Pool path: selection without physical reservation
 
 ```mermaid
 sequenceDiagram
-    participant App as BEAM app
-    participant Bridge as SnakeBridge runtime
-    participant Endpoint as Snakepit.Worker endpoint
-    participant Channel as Snakepit.GRPC client
-    participant Remote as Remote Python worker
-    participant Ext as External operator
-
-    Ext->>Remote: start / supervise / replace
-    App->>Bridge: generated_binding(target, args, opts)
-    Bridge->>Endpoint: invoke(request)
-    Endpoint->>Channel: send request over network
-    Channel->>Remote: gRPC request
-    Remote-->>Channel: reply or connection loss
-    Channel-->>Endpoint: mapped transport outcome
-    Endpoint-->>Bridge: outcome
-    Bridge-->>App: value / error / unknown
+    participant P as Pool
+    participant X as Executor
+    participant E as Endpoint A
+    participant F as Endpoint B
+    P->>X: subscribe(A), subscribe(B)
+    X->>E: monitored subscription
+    E-->>P: token, initial eligibility
+    X->>F: monitored subscription
+    F-->>P: token, initial eligibility
+    E-->>P: structural eligibility change (if any)
+    Note over P: queue bounds, local reservations, requirements, rank
+    P->>X: invoke A, remaining budget
+    X->>E: final atomic admission
+    E-->>P: matching rejected busy
+    alt unscoped, retryable non-dispatch, time and untried B
+        P->>X: select B; same request and attempt correlation
+        X->>F: final atomic admission
+        F-->>P: matching completed / rejected / unknown
+    else no safe alternate
+        Note over P: settle without replay
+    end
 ```
 
-### What changes in this path
+Pool owns only its queue and in-flight accounting. Snapshots carry identity and sequence; source death removes the cached view and resubscription obtains a fresh source/token. Structural updates do not reserve physical capacity and do not require acknowledgement credit. `Policy.select/4` ranks suitable candidates supplied by the pure Model; invalid policy results cannot add a member or bypass affinity. A stale observation may cause a safe rejection, never authorize a stale endpoint. A custom executor without observation support can handle basic direct selection but cannot claim unsupported suitability evidence.
 
-The Elixir application may have **no authority to kill or reclaim** the worker process.
+Automatic reselection is limited to validated matching unscoped invocation rejections with positive non-dispatch evidence, recognized reason, live caller, remaining budget, and an untried member. It is not automatic replay of a completed/error/unknown foreign effect, and scope creation is not included. No new attempt ID is allocated simply for candidate selection.
 
-That means the design must separate:
-
-- request settlement,
-- connection state,
-- worker identity,
-- and OS/process ownership.
-
----
-
-## 6. Common vs. path-specific concerns
+## 5. Scoped calls and drain
 
 ```mermaid
-flowchart TB
-    subgraph Common["Common to all execution paths"]
-        C1["request identity"]
-        C2["trace identity"]
-        C3["deadline budget"]
-        C4["neutral outcome semantics"]
-        C5["resource / scope identity"]
-    end
-
-    subgraph PoolOnly["Pool-only concerns"]
-        P1["admission"]
-        P2["queueing"]
-        P3["worker selection"]
-        P4["affinity"]
-    end
-
-    subgraph BindingOnly["Binding-only concerns"]
-        B1["gRPC channel"]
-        B2["peer auth"]
-        B3["wire framing"]
-        B4["transport errors"]
-    end
-
-    subgraph LanguageOnly["Language-only concerns"]
-        L1["Python argument semantics"]
-        L2["object handles"]
-        L3["reflection / descriptors"]
-        L4["runtime lowering"]
-    end
+flowchart TD
+    Open[Confirmed scope creation on worker A] --> S[Scope: authority / epoch / worker / incarnation / owner]
+    S --> Calls[Later invoke, release or close]
+    Calls --> P[Pool affinity or direct target]
+    P --> E[Original endpoint A]
+    E --> G[Original Guest resource authority]
+    Ex[Exclude A from new work] -. does not remove affinity .-> P
+    Drain[Endpoint drain] -. restrict new workload .-> E
+    E -. session loss or quarantine .-> Rev[Local access revoked; cleanup truth separate]
 ```
 
-This distinction is the whole reason the decomposition exists.
+New work can exclude A while cleanup routing remains. `:wait` permits existing scoped work; `:close_scopes` closes owned scopes after admitted work; `:invalidate` revokes local access. Draining does not itself prove cleanup or cessation. Cleanup controls ignore ordinary deployment suitability restrictions but still validate owner/scope and trust profile. Existing resource obligations are not moved to B.
 
----
+## 6. Attached remote and alternative service paths
 
-## 7. Distributed tie-off point
+A remote worker changes Binding configuration and external lifecycle ownership, not generated binding semantics or portable target placement. Local direct, local attached, local verified owned and remote attached workers use the same call contract. Authentication is required; named loopback insecure mode is an explicit local test exception. The initial gRPC schema has four unary RPCs and pull cursors, not a push stream. A future binding or language guest must enforce the corresponding fences and advertise its actual profile.
 
-The target contract should already carry enough identity to support later distribution. At minimum, that means a target can include:
-
-- authority identity,
-- optional node identity,
-- endpoint or selector identity,
-- and trace identity.
-
-In the initial monolith, the optional node field defaults to local. That keeps current use clean while making the boundary explicit.
-
----
-
-## 8. What this document should let a reviewer answer
-
-After reading this file, a reviewer should be able to answer:
-
-- Can the same binding reach a standalone worker, a pooled worker, and a remote worker?
-- Is a pool optional rather than mandatory?
-- Are worker ownership and invocation separate?
-- Is there a clear contract that can later cross node boundaries?
+Next: [Runtime ownership and supervision](04_runtime_ownership_and_supervision.md).

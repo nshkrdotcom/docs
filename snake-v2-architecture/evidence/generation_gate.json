@@ -12,17 +12,15 @@
     "mix",
     "protoc",
     "protoc-gen-elixir",
-    "grpc",
-    "google.protobuf",
     "grpc_tools"
   ],
   "modules": {
-    "google.protobuf": false,
-    "grpc": false,
+    "google.protobuf": true,
+    "grpc": true,
     "grpc_tools": false
   },
   "profile": "generate",
-  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+  "python": "/opt/pyvenv/bin/python3",
   "qualification": "not run",
   "status": "blocked"
 }

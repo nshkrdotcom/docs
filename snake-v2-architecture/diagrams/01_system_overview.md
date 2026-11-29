@@ -1,144 +1,101 @@
-# System overview
+# 01 — System overview
 
-This document gives the fastest complete mental model of the rebuild.
+[Architecture index](../README.md) · [Decisions](../decisions.md)
 
-The architecture has four distinct views that must not be collapsed into one another:
-
-1. **Logical architecture** — what the major responsibilities are.
-2. **Source architecture** — how responsibilities become Mix project boundaries.
-3. **Runtime architecture** — which OTP processes own which state and resources.
-4. **Deployment architecture** — how the initial monolith is tied off now, and where later distributed BEAM composition would attach.
-
-The first release is one BEAM application that can call Python workers:
-
-- on the same machine,
-- on another machine over gRPC,
-- or under some external operator’s control.
-
-That is still a **monolith** in the sense that the Elixir side is shipped and supervised as one welded application. It does **not** mean workers are local-only.
-
----
-
-## 1. Big-picture architecture
-
-```mermaid
-flowchart LR
-    App["BEAM application"]
-    Bridge["SnakeBridge<br/>language semantics,<br/>binding generation,<br/>runtime lowering"]
-    Core["Snakepit.Core<br/>canonical execution contracts"]
-    Worker["Snakepit.Worker<br/>one worker endpoint"]
-    Pool["Snakepit.Pool<br/>optional pool selection,<br/>queueing, affinity"]
-    Grpc["Snakepit.GRPC<br/>network binding"]
-    Py["Python guest<br/>runtime + objects + execution"]
-
-    App --> Bridge
-    Bridge --> Core
-
-    Core --> Worker
-    Core --> Pool
-
-    Pool --> Worker
-    Worker --> Grpc
-    Grpc --> Py
-```
-
-### Reading this diagram
-
-- **SnakeBridge** owns foreign-language meaning.
-- **Snakepit.Core** owns the neutral execution contract.
-- **Snakepit.Worker** owns one concrete worker endpoint.
-- **Snakepit.Pool** is optional and sits *above* worker endpoints.
-- **Snakepit.GRPC** is a communication binding, not the execution contract itself.
-- **Python** is the first language integration, not the model for the whole architecture.
-
-This split is meant to preserve one key rule:
-
-> **Snakepit understands execution. SnakeBridge understands meaning.**
-
----
-
-## 2. Initial monolith vs. future distributed system
+## 1. One system, independent execution and language semantics
 
 ```mermaid
 flowchart TB
-    subgraph Initial["Initial release: one BEAM monolith"]
-        Host["Elixir composition app<br/>Snakepit + SnakeBridge"]
-        Local1["Local Python worker"]
-        Local2["Local Python worker"]
-        Remote1["Remote Python worker"]
-        Remote2["Externally managed Python worker"]
-        Host --> Local1
-        Host --> Local2
-        Host --> Remote1
-        Host --> Remote2
+    subgraph Host[One BEAM host application]
+        C[Caller / generated binding] --> R[SnakeBridge Runtime]
+        R --> X[Core Executor]
+        X -->|direct target| E1[Endpoint A]
+        X -->|pool target| P[Optional Pool]
+        P --> E1
+        P --> E2[Endpoint B]
+        E1 --> B1[Binding A]
+        E2 --> B2[Binding B]
+        Config[Explicit host configuration] --> X
+        Config --> E1
+        Config --> P
+        Telemetry[Standard Telemetry integration]
+        E1 -. observations .-> Telemetry
+        P -. observations .-> Telemetry
     end
-
-    subgraph Future["Future release: distributed Elixir authorities"]
-        NodeA["BEAM authority A"]
-        NodeB["BEAM authority B"]
-        NodeC["BEAM authority C"]
-        W1["Python workers"]
-        W2["Python workers"]
-        W3["Python workers"]
-        NodeA --> W1
-        NodeB --> W2
-        NodeC --> W3
-        NodeA -. placement / routing / ownership protocol .- NodeB
-        NodeB -. placement / routing / ownership protocol .- NodeC
+    B1 <-->|gRPC| G1[Python Guest: local attached or owned]
+    B2 <-->|authenticated gRPC / TLS| G2[Python Guest: remote attached]
+    O[Custodian, if owned] -. containment and reclamation .-> G1
+    EX[External operator] -. lifecycle .-> G2
+    subgraph Tooling[Explicit build / environment tooling]
+        ENV[Env resolution and evidence] --> OBS[Observer acquisition]
+        OBS --> IR[Recorded observation data]
+        IR --> COMP[Pure Compiler]
+        COMP --> GEN[Immutable generated sources and manifest]
     end
+    GEN -. ordinary compiled source .-> C
+    ENV -. explicit host compatibility policy .-> Config
 ```
 
-### What is already decided
+This is a functional map. It does not imply every box is a process, Mix project or deployable service. Python meaning never moves into Pit. A generated function has no knowledge of endpoint PIDs, gRPC channels or a pool's queue. Environment preparation and observation are explicit development/deployment activities, not part of every invocation.
 
-The first release supports:
+### Ownership summary
 
-- direct calls to a worker endpoint,
-- pooled calls across endpoints,
-- local workers,
-- remote workers,
-- and attached externally managed workers.
+| Layer | Owns | Does not own |
+| --- | --- | --- |
+| Host composition | Local topology, target resolution, store declarations, compatibility choices | Python object state, remote OS authority by default |
+| Core | Portable contract, validation, attempt transitions | Mutable state or transport effects |
+| Pool | Bounded queued work and local reservations, derived structural eligibility | Physical admission, scopes, process reclamation |
+| Endpoint | Current binding and guest incarnation, serial admission, scope routes and caller monitors | Python objects, OS evidence |
+| Binding/session | Transport/authentication/session lease and framing | Semantic execution or cleanup truth |
+| Custodian | Owned physical containment and recovery obligation | Foreign object semantics |
+| Guest | Serial semantic execution, authorization, resources, outcomes | Host topology or scheduling |
+| Env/Observer/Compiler | Explicit resolution and acquisition; deterministic binding plan | Runtime process ownership |
 
-### What is deliberately left open
+## 2. Initial deployment is one BEAM authority, not one host
 
-The first release does **not** commit to:
+```mermaid
+flowchart LR
+    subgraph A[BEAM host A]
+        App[Host / Runtime]
+        App --> EP1[Direct endpoint]
+        App --> P[Pool]
+        P --> EP2[Endpoint]
+        P --> EP3[Endpoint]
+        Cust[Owned custodian] -.-> EP2
+    end
+    subgraph Local[Same machine]
+        L1[Externally launched Python]
+        L2[Systemd-contained Python]
+    end
+    subgraph Remote[Another host or container]
+        L3[Independently operated Python]
+    end
+    EP1 <-->|loopback or TLS| L1
+    EP2 <-->|gRPC| L2
+    Cust -. verified custody .-> L2
+    EP3 <-->|TLS| L3
+```
 
-- BEAM cluster membership strategy,
-- distributed registry design,
-- consensus for scheduler placement,
-- or which Elixir node becomes the authority for remote resources.
+All three logical targets can be used now. An attached local process has the same ownership boundary as an attached remote process. A remote worker's network endpoint is binding configuration; it is not the `Target.node` field. An owned provider is selected explicitly and must prove its containment guarantees. Do not infer custody from locality, use a bare Port as a containment proof, or automatically fall back to a weaker provider on another OS.
 
-Those are deferred **after** the initial local-or-remote worker execution model is made coherent.
+## 3. Three orthogonal axes
 
----
+| Choice | Alternatives | Independent of |
+| --- | --- | --- |
+| Target | Direct, pool, custom selector | Guest location and language |
+| Ownership | Attached, verified owned | Selection policy |
+| Semantic profile | Trusted reflective Python, constrained named operations | Physical placement and transport |
+| Build/deploy path | Bundled or independently installed guest; explicit offline generation | Per-call admission |
 
-## 3. Architecture in one sentence
+A configured workload may require warmup before it is eligible. Negotiated capabilities and explicit host compatibility constraints participate in selection and final admission. They are not authorization credentials on the wire. The guest validates its own profile even for a client that never uses the default BEAM resolver.
 
-**SnakeBridge lowers foreign-language calls into a neutral execution contract; Snakepit executes those calls against explicit worker targets, optionally through pools, using a transport binding that can reach local or remote workers.**
+## 4. Deliberate extension boundary
 
----
+```text
+Today: local Executor -> local Service -> Binding -> local or remote Guest
+Later: placement-aware Executor -> authenticated owner service -> same contract
+```
 
-## 4. The key architectural commitments
+Future BEAM authority placement, alternate bindings, asynchronous/concurrent execution profiles, callbacks, streams or new data planes require explicit negotiated semantics and their own evidence. The neutral identity and outcome contract remains stable; no hidden distributed registry, generic task resurrection or speculative extra Mix project is introduced.
 
-### A. Direct execution is first-class
-A call does not need to pass through a pool.
-
-### B. Pools are optional policy components
-A pool does admission, queueing, selection, and affinity. It is not the definition of execution.
-
-### C. Worker ownership is separate from invocation
-The same call path must work whether the Elixir side owns the worker process or not.
-
-### D. Distribution is tied off at the core contract
-The core contract must not assume a local GenServer target. It must carry explicit identity and authority information that can later cross node boundaries cleanly.
-
-### E. Trace identity persists end to end
-Trace identity belongs in the contract now, even in the initial monolith, so later distribution does not require a semantic redesign.
-
----
-
-## 5. What to read next
-
-- [Source graph and Weld composition](02_source_graph_and_weld.md)
-- [Execution paths](03_execution_paths.md)
-- [Runtime ownership and supervision](04_runtime_ownership_and_supervision.md)
-- [Distribution and failure boundaries](05_distribution_and_failure_boundaries.md)
+Next: [Source graph and Weld](02_source_graph_and_weld.md).

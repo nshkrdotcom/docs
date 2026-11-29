@@ -1,74 +1,76 @@
 # Snakepit and SnakeBridge — Architecture
 
-**Greenfield architecture RFC · Elixir/OTP · foreign execution and semantic interoperability**
+**Architecture specification | Elixir/OTP and foreign execution | November 28, 2026**
 
-Snakepit and SnakeBridge separate **execution** from **language meaning**. Snakepit defines a language- and transport-neutral execution contract, manages worker endpoints and their resources, and optionally schedules calls through pools. SnakeBridge interprets foreign-language semantics, generates Elixir bindings, and lowers calls into that contract. Python and gRPC are the first integrations; neither defines the architecture.
+Snakepit owns **language-neutral execution**: target resolution, endpoint admission, attempt settlement, resource routing, lifecycle authority and optional scheduling. SnakeBridge owns **Python meaning**: invocation lowering, guest semantics, environment compatibility, observation and reproducible binding generation. Neither a pool nor a compiler is required to make a direct call. Python over authenticated gRPC is the first concrete integration, not a definition of the neutral architecture.
 
-The initial deployment is **one BEAM node**: a host application composes the two welded Hex products and can use local Python workers, remote Python workers, or workers operated by someone else. A monolithic Elixir deployment is *not* a local-only worker deployment. Distributing Elixir-side authorities across multiple BEAM nodes is a separate, later decision.
+This specification describes the selected pre-implementation architecture and the revised source skeletons, not a finished product. A selected contract is normative even where a skeleton exposes only a minimal implementation. [Validation](validation.md) distinguishes observed behavior, static source evidence and unexecuted gates. The implementation-phase docset is maintained separately and may be placed alongside this bundle; it is not required to understand these contracts.
 
-## Architectural tour
-
-The diagrams are the fastest way to review the design. Each document pairs a GitHub-rendered diagram with the corresponding contracts, tradeoffs, and failure semantics.
-
-| Read | Explains |
-| --- | --- |
-| **[1. System overview](diagrams/01_system_overview.md)** | The logical architecture; what is inside the first BEAM composition and what can run elsewhere. |
-| **[2. Mix boundaries and Weld](diagrams/02_source_graph_and_weld.md)** | Why the eight Mix projects exist; their dependency graph; how they become two published products. |
-| **[3. Execution paths](diagrams/03_execution_paths.md)** | The same binding reaching a direct worker, a pool-selected worker, or a remotely hosted worker. |
-| **[4. OTP ownership and supervision](diagrams/04_runtime_ownership_and_supervision.md)** | The initial supervision tree; endpoint, pool, and custodian state; owned versus attached workers. |
-| **[5. Distribution and failures](diagrams/05_distribution_and_failure_boundaries.md)** | Authority and trace identities, unknown outcomes, resource fencing, and the future multi-node boundary. |
-
-The supporting design records are **[Decisions](decisions.md)** (the tradeoffs), **[Requirements](requirements.md)** (the reconciled requirements), and **[Validation](validation.md)** (what the design and skeletons actually demonstrate).
-
-## The system in one view
+## Architecture at a glance
 
 ```mermaid
 flowchart LR
-    Call["Elixir caller"] --> Bind["SnakeBridge<br/>binding / lowering"]
-    Bind --> Contract["Snakepit.Core<br/>request + target + trace"]
-    Contract -->|direct| Endpoint["Worker endpoint"]
-    Contract -->|pooled| Pool["Optional pool<br/>admission + selection"]
-    Pool --> Endpoint
-    Endpoint --> Transport["Communication binding<br/>gRPC first"]
-    Transport --> Guest["Guest runtime<br/>local or remote Python"]
-    Operator["Worker operator<br/>host or external"] -. "owns lifecycle" .-> Guest
+    Host[Host application] --> API[SnakeBridge Runtime]
+    API --> Exec[Core Executor port]
+    Exec --> Direct[Worker Endpoint]
+    Exec --> Pool[Optional Pool]
+    Pool --> Direct
+    Direct --> Binding[Core Binding port / gRPC]
+    Binding --> Guest[Python Guest / registered adapters]
+    Owner[Owned custodian or external operator] -. lifecycle .-> Guest
+    Env[Env resolution and host compatibility] --> Host
+    Env --> Observe[Observer]
+    Observe --> Compiler[Pure Compiler]
+    Compiler --> Generated[Immutable generated bindings]
+    Generated --> API
 ```
 
-This is a **call and responsibility map**, not a dependency or supervision graph. Those are deliberately shown separately in the diagram guides. Selection does not confer process ownership: the same endpoint can be invoked directly or selected by a pool, and the operator controlling the guest may be external to the Elixir application.
+The solid arrows are a functional flow, not a Mix dependency graph. Runtime never imports Pool or gRPC; Observer never imports Runtime or Snakepit. Environment compatibility is chosen by host policy, not by the machine that happened to generate bindings.
 
-## Source composition and publication
+## Read the architecture
 
-| Repository | Mix project | Boundary it establishes |
+| Document | Focus |
+| --- | --- |
+| [01 System overview](diagrams/01_system_overview.md) | Execution, tooling, local and remote deployment |
+| [02 Source graph and Weld](diagrams/02_source_graph_and_weld.md) | Ten component projects, fourteen Mix files, two public Hex artifacts |
+| [03 Execution paths](diagrams/03_execution_paths.md) | Direct, pooled, scoped and remote paths; readiness and safe reselection |
+| [04 Runtime ownership and supervision](diagrams/04_runtime_ownership_and_supervision.md) | OTP topology, restart-stable references, custody, drain and resource truth |
+| [05 Distribution and failure boundaries](diagrams/05_distribution_and_failure_boundaries.md) | Portable identity, wire session fences, uncertainty and future placement |
+| [06 Configuration, environments and generation](diagrams/06_configuration_environment_and_generation.md) | Explicit inputs, compatibility approvals, guest packaging and generation identity |
+| [07 Guest semantics and trust](diagrams/07_guest_semantics_and_trust.md) | One execution transaction, adapters, result policy, cursor and activity lifetime |
+| [Decisions](decisions.md) | Final contracts, tradeoffs, rejected mechanisms and adjudication history |
+| [Requirements](requirements.md) | Requirement traceability and historical falsification criteria |
+| [Validation](validation.md) | Reproducible checks and the exact status of the delivered skeletons |
+
+## Composition
+
+| Repository | Source component | Responsibility |
 | --- | --- | --- |
-| [Snakepit](https://github.com/nshkrdotcom/snakepit) | `snakepit_core` | Pure portable requests, targets, identity, traces, outcomes, resource contracts, and attempt transitions. |
-| | `snakepit_worker` | Independently usable endpoint, per-incarnation execution state, scopes, connection and lifecycle interaction. |
-| | `snakepit_grpc` | Network transport, authenticated sessions, negotiation, framing, and wire mapping. |
-| | `snakepit_pool` | Optional queueing, bounded admission, selection and scope affinity; no guest lifecycle authority. |
-| | `snakepit` | Initial topology validation, target resolution and OTP composition. |
-| [SnakeBridge](https://github.com/nshkrdotcom/snakebridge) | `snakebridge_runtime` | Language-aware lowering, public invocation entry points and Python guest semantics. |
-| | `snakebridge_compiler` | Dependency-free offline observation, semantic IR, planning, emission and verification. |
-| | `snakebridge` | Python integration profile, explicit development tools and product composition. |
+| Snakepit | `core/snakepit_core` | Pure portable types, attempt model, eligibility and requirements, effect ports |
+| | `core/snakepit_worker` | Physical admission, scopes, readiness, custody interface and owned lifecycle |
+| | `core/snakepit_pool` | Bounded logical reservations, selection and queueing; derived eligibility |
+| | `extensions/snakepit_grpc` | Authenticated transport, leased sessions, framing and fenced loss events |
+| | `core/snakepit` | Host topology, explicit runtime resolution, management, standard Telemetry |
+| SnakeBridge | `core/snakebridge_runtime` | Context, semantic invocation ABI, Python guest and resource semantics |
+| | `core/snakebridge_compiler` | Pure recorded-data normalization, Plan, emission and export comparison |
+| | `tools/snakebridge_env` | Environment declaration, interpreter resolution, preparation plans, compatibility |
+| | `tools/snakebridge_observer` | Effectful acquisition, `SnakeBridge.Build`, publication of generated bindings |
+| | `apps/snakebridge` | Guest launch, public API and product composition |
 
-The repository roots contain build tooling, not additional product applications. **The Weld publication design has two Hex products, `snakepit` and `snakebridge`**; the latter depends on the former. A Mix boundary is a source/dependency boundary, not automatically a process, deployment unit, or third Hex package. [The composition guide](diagrams/02_source_graph_and_weld.md) shows both graphs and the tradeoffs of this split.
+Each repository has a tooling-only root. Bridge also has two integration fixtures. Internal projects are not separate public packages. Real Weld projection is intended to produce one `:snakepit` and one `:snakebridge` OTP application, with Bridge depending on the public Pit product. The independently installable Python guest is a third distribution artifact, not a third Hex package or Mix project.
 
-## Execution, authority and failure guarantees
+## Non-negotiable boundaries
 
-A **direct target** names one endpoint and needs no pool. A **pool target** chooses among endpoints and owns only admission, queueing, reservations and selection. Endpoints own their connection and guest-incarnation state, execution gate and scope routing. A pool restart cannot, by itself, establish that its underlying workers or their objects disappeared.
+- **Explicit configuration:** zero required project-specific OS environment variables. Configure functions by arguments and processes by startup options; use host OTP configuration only for genuine host-wide settings. Standard tooling variables and essential, child-scoped external process overrides are exceptions, not an alternative configuration plane.
+- **Admission:** Endpoint alone decides whether work can execute. Pool reservations and structural eligibility are advisory/accounting state. Reselect only a positively rejected, unscoped invocation within the original budget. Never replay uncertain work or migrate a live scope.
+- **Authority:** local Runtime references are symbolic and restart-stable; portable Targets and Scopes contain no local PID or Registry address. Guest objects have one strong-reference authority. A lost session revokes local access but does not prove remote cleanup.
+- **Custody:** owned workloads require durable intent, exclusive recovery-store authority and positive containment evidence before replacement. Attachment grants no OS kill rights. A best-effort process group is not an owned provider. Loss of custody authority never authorizes reclamation.
+- **Meaning:** a completed result, a rejected request and unknown execution are distinct. Initial Python profile is serial, with explicit scopes, copied values, handles and pull cursors. Ordinary awaitables are refused explicitly. An advanced item that cannot be published invalidates the cursor.
+- **Security:** trusted reflective Python and constrained named-operation services are distinct profiles; the guest enforces its own surface even when clients bypass the Elixir executor.
+- **Generation:** one pure Plan, explicit ABI, immutable output and non-circular generation identity. Deployment policy may approve the same generation across different Python/platform environments; observation provenance alone never proves compatibility.
 
-An **owned worker** is launched and reclaimed through the host's lifecycle authority, with durable recovery obligations. An **attached worker** is operated externally: Snakepit may disconnect or quarantine its endpoint but cannot assume permission to kill the process. The same invocation contract supports both arrangements; their lifecycle guarantees differ.
+## Scope and review
 
-An attempt is **rejected** when non-dispatch is established, **completed** on a matching terminal guest result, or **unknown** when execution may have occurred but its result cannot be established. Unknown is a caller outcome, not proof that a worker stopped. Eligibility for a subsequent call and physical reclamation require their own evidence. No uncertain effectful call is retried automatically; a reconnect never silently restores the validity of a stale resource handle.
+Initially one BEAM node hosts local authority resolution. Its workers may be on other machines now. Distributed BEAM authority, callbacks, push/bidirectional streams, concurrent or embedded execution, bulk/zero-copy data planes and durable jobs are separately gated extensions, not hidden promises of the initial contracts. Detailed feature recovery, implementation sequencing and conditional profile work belong in the separate implementation-phase docset.
 
-Resource handles identify the owning authority, worker incarnation and scope. Trace, request, attempt and incarnation IDs have distinct roles: a trace links activity across components and machines; it is neither a permission token nor an idempotency key. Limits and deadlines are part of the common contract, not gRPC- or Python-specific accidents.
-
-## Initial monolith; future distribution
-
-**Now:** one local BEAM authority composes endpoints and independent pools; a guest may be on the same host or reachable over an authenticated network. The portable target's optional `node` defaults to `:local` in this composition. This field describes the **Elixir-side authority location**, not the guest's IP address. Nonlocal Elixir authorities are not silently implemented by setting it.
-
-**Later:** selection, endpoint management, or other authorities may be placed on additional BEAM nodes. The contract already distinguishes authority placement, worker identity, execution attempts, scope ownership and trace propagation. Membership, remote invocation, fencing and consensus are deliberately not presumed solved; any distributed composition must preserve the existing ownership and outcome guarantees. See [Distribution and failures](diagrams/05_distribution_and_failure_boundaries.md).
-
-## What the RFC asks reviewers to challenge
-
-The architecture is open to critique at the **boundaries**, rather than only at the syntax of its APIs. In particular: does each Mix project earn its dependency cost? Can direct, pooled and attached workers remain interchangeable without conflating selection and ownership? Does the OTP tree isolate failures while preserving guest-resource truth? Are uncertainty, recovery evidence and handle lifetimes precise enough? Is the local authority tie-off sufficient for later BEAM distribution without speculative machinery?
-
-Review the [decision record](decisions.md) alongside the diagrams, then consult the [Snakepit](https://github.com/nshkrdotcom/snakepit) and [SnakeBridge](https://github.com/nshkrdotcom/snakebridge) repositories for concrete interfaces and tests. The [validation record](validation.md) distinguishes architectural specifications, verified behavior, and outstanding integration gates. The existence of a skeleton or contract test is not proof that an unrun production path works.
+The revised architecture resolves the later independent review and the six subsequent critiques, including the executive configuration override. See the [decision record](decisions.md) for the precise resolutions, and [requirements](requirements.md) for the preserved legacy and design requirements. `sources.json` and `evidence/source_inventory.json` preserve provenance and exact snapshot hashes. Source citations use repository-relative paths; the repository guides remain the authoritative operational instructions. The architecture bundle can be reviewed without fetching earlier design documents.

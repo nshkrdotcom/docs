@@ -1,221 +1,94 @@
-# Distribution and failure boundaries
+# 05 — Distribution and failure boundaries
 
-This document ties off the initial monolith cleanly while making future distributed composition possible.
+[Architecture index](../README.md) · [Decisions](../decisions.md)
 
-It focuses on:
-
-- authority,
-- identity,
-- traces,
-- failures,
-- and what is deliberately not yet distributed.
-
----
-
-## 1. Initial authority model
+## 1. Portable authority is separate from connection placement
 
 ```mermaid
 flowchart LR
-    Caller["caller process"]
-    Bridge["SnakeBridge runtime"]
-    Target["execution target"]
-    Authority["local Elixir authority"]
-    Endpoint["worker endpoint"]
-    Guest["Python worker"]
-
-    Caller --> Bridge
-    Bridge --> Target
-    Target --> Authority
-    Authority --> Endpoint
-    Endpoint --> Guest
+    T[Target: authority, selector, node] --> X[Executor with local Runtime.Ref]
+    X --> E[Endpoint: authority epoch, worker, incarnation]
+    E --> B[Binding: local reference + session identity]
+    B --> G[Guest at configured network endpoint]
 ```
 
-In the initial release, the Elixir authority is local. The worker may be local or remote.
+`Target.node` is optional BEAM authority placement; initial composition accepts local placement only. A remote guest already works through an authenticated binding to the local authority. `Runtime.Ref`, subscriber refs, local PIDs, monotonic readings and credential paths are effect-local and not part of the portable request. Request and attempt IDs are bounded strings and trace spans propagate causality, not authorization.
 
-That means the first distributed boundary is **between Elixir authority and Python worker**, not yet between multiple Elixir authorities.
+| Identity | Meaning |
+| --- | --- |
+| Authority ID / epoch | Logical owner and current scope-routing generation |
+| Worker ID / incarnation | Logical endpoint and actual foreign execution incarnation |
+| Binding reference / session ID | Current local binding event source and leased wire session |
+| Request / attempt | Correlate one logical request and actual execution attempt |
+| Scope / handle / owner | Portable resource identity and owner association |
+| Trace / span | Diagnostic causal relationship; not retry key |
+| Eligibility token / sequence | Local observation source and order within current epoch |
+| Generation ID / ABI | Compiler artifact identity and structural runtime compatibility |
 
----
-
-## 2. Future authority model
-
-```mermaid
-flowchart TB
-    Caller["caller"]
-    Bridge["SnakeBridge runtime"]
-
-    subgraph A["BEAM authority A"]
-        PoolA["pool / endpoint authorities"]
-    end
-
-    subgraph B["BEAM authority B"]
-        PoolB["pool / endpoint authorities"]
-    end
-
-    W1["Python workers"]
-    W2["Python workers"]
-
-    Caller --> Bridge
-    Bridge --> A
-    A -. routed target / delegated authority .-> B
-    A --> W1
-    B --> W2
-```
-
-### Important point
-
-The later distributed system does not mean “every process can talk to every worker however it wants.”
-
-It means some authority currently local to one runtime composition may later live elsewhere.
-
----
-
-## 3. Identity and trace propagation
-
-```mermaid
-flowchart LR
-    Req["request_id"]
-    Attempt["attempt_id"]
-    Trace["trace_id"]
-    Target["target identity"]
-    Scope["scope identity"]
-    Worker["worker / incarnation identity"]
-
-    Req --> Attempt
-    Trace --> Attempt
-    Target --> Attempt
-    Scope --> Attempt
-    Worker --> Attempt
-```
-
-### Why these identities are separate
-
-- **request_id** — the logical request from the caller’s perspective.
-- **attempt_id** — one concrete execution attempt.
-- **trace_id** — end-to-end observability correlation.
-- **target identity** — where the request is intended to go.
-- **scope identity** — the guest resource context, if any.
-- **worker/incarnation identity** — which concrete guest instance handled or owns the resource.
-
-A distributed design becomes much harder later if these are collapsed now.
-
----
-
-## 4. Failure domains
-
-```mermaid
-flowchart TB
-    subgraph CallerDomain["Caller domain"]
-        Caller["caller process"]
-    end
-
-    subgraph PoolDomain["Pool domain"]
-        Pool["pool coordinator"]
-    end
-
-    subgraph EndpointDomain["Endpoint domain"]
-        Endpoint["worker endpoint"]
-        Conn["connection/channel"]
-    end
-
-    subgraph WorkerDomain["Worker domain"]
-        Guest["Python worker"]
-    end
-
-    Caller --> Pool
-    Pool --> Endpoint
-    Endpoint --> Conn
-    Conn --> Guest
-```
-
-Each of these can fail independently:
-
-- caller dies,
-- pool coordinator dies,
-- endpoint dies,
-- connection drops,
-- worker dies or is replaced.
-
-The design must specify what each failure means for:
-
-- in-flight requests,
-- scopes and handles,
-- cleanup obligations,
-- and whether the outcome is definite or unknown.
-
----
-
-## 5. Outcome model
+## 2. Three outcomes, separate future eligibility
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Submitted
-    Submitted --> Rejected: refused before dispatch
-    Submitted --> Dispatched: accepted by target
-    Dispatched --> Completed: validated reply
-    Dispatched --> Unknown: execution may have occurred,\noutcome not proven
-    Rejected --> [*]
+    [*] --> Pending
+    Pending --> Rejected: positive non-dispatch evidence
+    Pending --> Submitted: possible dispatch
+    Submitted --> Completed: validated terminal result
+    Submitted --> Unknown: lost result or uncertain execution
+    Submitted --> Rejected: positive non-dispatch result from binding / guest
     Completed --> [*]
+    Rejected --> [*]
     Unknown --> [*]
 ```
 
-The essential architectural commitment is:
+A completed outcome can contain a semantic error. A rejected outcome establishes the operation was not dispatched/effected according to its contract. An unknown outcome establishes neither success nor cessation. Only a valid matching terminal result is accepted. No automatic replay of unknown work. Pool reselection after recognized pre-dispatch rejections retains the original deadline/correlation, is unscoped only, and excludes tried candidates. It is not a new executed attempt.
 
-> **Unknown is a first-class outcome.**
-
-That is what prevents timeout, connection loss, or cancellation from being misrepresented as “definitely did not run.”
-
----
-
-## 6. Resource validity after failure
+## 3. Binding loss while an invocation is in flight
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Valid
-    Valid --> Closing: close requested
-    Valid --> Invalid: worker replaced / scope invalidated
-    Closing --> Closed: acknowledged cleanup
-    Closing --> Invalid: connection loss or replacement
-    Closed --> [*]
-    Invalid --> [*]
+sequenceDiagram
+    participant E as Endpoint
+    participant S as gRPC Session
+    participant G as Guest lease + execution
+    E->>S: current binding / session
+    S->>G: execute request
+    Note over G: execution may continue
+    S-->>E: fenced session_lost event
+    E->>E: withdraw future eligibility
+    alt validated terminal result arrives
+        E->>E: preserve completed result; resources may be revoked
+    else no terminal evidence
+        E->>E: settle unknown; quarantine incarnation
+    end
+    Note over E,G: session loss does not prove cleanup or cessation
 ```
 
-A resource handle is not “just data.” Its validity depends on:
+The actual envelope already contains `Frame.protocol` and `session_id`; no new protobuf fields are needed for the local event. Binding hello exposes current session/fence facts. Endpoint verifies current reference, worker, incarnation and session, and monitors source death. Valid peer `session_lost` rejections also initiate loss handling. The lease may still be active, cleanup may be pending, or cleanup may fail. A guest must not admit replacement authority merely because a socket closed. If loss occurs idle, local access is revoked and future work unavailable; if uncertainty exists, preserve whole-incarnation quarantine. Attached recovery requires the supported evidence and cannot resume a quarantined same incarnation. Owned recovery needs valid custody plus positive reclamation evidence.
 
-- its owning scope,
-- the worker incarnation,
-- the endpoint’s belief about that incarnation,
-- and the authority’s cleanup / replacement rules.
+## 4. Failure-domain matrix
 
----
+| Failure | Local settlement and authority | What cannot be inferred |
+| --- | --- | --- |
+| Missing target, rejected readiness or unsupported requirement | Rejected before dispatch if proven | No remote effect was attempted through that route; no claim of remote state |
+| Pool loses local task | Unknown if possible dispatch | Endpoint did not necessarily stop |
+| Session fails idle | Withdraw eligibility, revoke old local routes | Guest scopes were not necessarily finalized |
+| Session fails active | Separate current attempt settlement; may be unknown | Cannot replay or resume merely by reconnecting |
+| Guest reports completed Python exception | Completed error; apply explicit resource rules | Prior effects are not undone |
+| Cursor advances then cannot encode | Terminal invalidation with bounded error if deliverable | Item cannot be replayed; cleanup may fail |
+| Caller dies | Bound local settlement and owner cleanup; quarantine if unknown | Foreign computation may still execute |
+| Owned OS launch receipt lost | Recover original immutable intent | No proof of absence or permission to launch again |
+| Custody authority lost | Withdraw admission, quarantine locally | No unilateral reclamation or replacement permission |
+| BEAM authority restarts | New routes/epochs; inspect declared owned stores | No automatic old handle restoration |
 
-## 7. Initial tie-off for distributed BEAM
+## 5. Future distributed placement tie-off
 
 ```mermaid
-flowchart TB
-    Core["Snakepit.Core contract"]
-    LocalNode["node: local (default now)"]
-    FutureNode["node: explicit authority placement (future)"]
-
-    Core --> LocalNode
-    Core -. same contract later .-> FutureNode
+flowchart LR
+    C[Caller on BEAM A] --> X[Future placement-aware Executor]
+    X -. authenticated owner protocol .-> S[Service on BEAM B]
+    S --> E[Endpoint owner]
+    E --> G[Foreign Guest]
 ```
 
-The tie-off point should be small and explicit:
+This is an extension boundary, not implemented functionality. A future executor must establish portable owner sessions and revocation, admission and scope authority, routing and failure evidence, and deadline/trace propagation without leaking process-local references. Membership does not establish cessation; distributed ownership is not solved by a globally named Registry or a trace ID. No durable job or automatic resume guarantee is inferred from the initial synchronous outcome contract.
 
-- carry optional node/authority identity in the core target contract,
-- default it cleanly for the monolith now,
-- and avoid implementing distributed BEAM machinery before it is earned.
-
-That is the right kind of future-proofing: **semantic preparation, not speculative mechanism**.
-
----
-
-## 8. Review questions this document is meant to provoke
-
-1. Is the authority boundary explicit enough for later BEAM distribution?
-2. Are trace and request identities separated correctly?
-3. Are failure outcomes defined precisely enough?
-4. Does the design distinguish connection loss from worker death?
-5. Is the initial monolith tied off without baking in locality assumptions?
-
-If the answer to those questions is “yes,” then the architecture is likely decomposed at the right level for the rebuild.
+Next: [Configuration, environments and generation](06_configuration_environment_and_generation.md).

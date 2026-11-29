@@ -1,174 +1,114 @@
-# Source graph and Weld composition
+# 02 — Source graph and Weld composition
 
-This document explains why the source decomposition exists and how it becomes the two welded products.
+[Architecture index](../README.md) · [Decision record](../decisions.md)
 
-The source graph is designed to earn each Mix project boundary independently. The goal is not “many projects”; the goal is real dependency and reasoning boundaries that make both the monolith and later distributed composition easier to understand.
+The source graph is an enforced architectural boundary. Dependency arrows below point **from dependent to dependency**. They are not call-flow arrows. Product composition, process topology and public distribution identity are separate decisions.
 
----
+## 1. Exact final component layout
 
-## 1. Source project graph
+```text
+snakepit/
+  mix.exs                                      tooling root (existing)
+  core/
+    snakepit_core/mix.exs                      existing
+    snakepit_worker/mix.exs                    existing
+    snakepit_pool/mix.exs                      existing
+    snakepit/mix.exs                           existing
+  extensions/
+    snakepit_grpc/mix.exs                       existing
+
+snakebridge/
+  mix.exs                                      tooling root (existing)
+  core/
+    snakebridge_runtime/mix.exs                existing
+    snakebridge_compiler/mix.exs               existing
+  tools/
+    snakebridge_env/mix.exs                    new
+    snakebridge_observer/mix.exs               new
+  apps/
+    snakebridge/mix.exs                        existing
+  integration/
+    consumer/mix.exs                           fixture (existing)
+    runtime/mix.exs                            fixture (existing)
+  python/
+    pyproject.toml                             Python distribution recipe (new)
+    assemble.py                                assembly tooling (new)
+```
+
+| Count | Pit | Bridge | Total |
+| --- | ---: | ---: | ---: |
+| Product component projects | 5 | 5 | 10 |
+| Tooling roots | 1 | 1 | 2 |
+| Integration fixture projects | 0 | 2 | 2 |
+| Mix files | 6 | 8 | 14 |
+| Published Hex products (selected design) | 1 | 1 | 2 |
+
+## 2. Source dependency graph
+
+```mermaid
+flowchart TD
+    subgraph Pit[Snakepit]
+        SP[snakepit composition] --> CORE[snakepit_core]
+        SP --> W[snakepit_worker]
+        SP --> P[snakepit_pool]
+        SP --> G[snakepit_grpc]
+        W --> CORE
+        P --> CORE
+        G --> CORE
+        SP --> T[Telemetry]
+        G --> GD[gRPC dependencies]
+    end
+    subgraph Bridge[SnakeBridge]
+        SB[snakebridge composition] --> RT[snakebridge_runtime]
+        SB --> CP[snakebridge_compiler]
+        SB --> EN[snakebridge_env]
+        SB --> OB[snakebridge_observer]
+        OB --> EN
+        OB --> CP
+    end
+    RT --> CORE
+```
+
+Core, Worker and Pool have no third-party dependencies (Worker/Pool depend on Core). Compiler and Env are independent of other product components. Observer has no Pit or Runtime edge. Runtime does not import Worker, Pool, gRPC, Env or Compiler. The composition can call a standard Pit executor if the host explicitly includes it; this is not a new transitive source dependency. The emitter prints a public Runtime API call as source text; it does not compile against that API. Binding ABI and environment approvals are data boundaries, not reasons for another Mix project.
+
+## 3. Why the two additional components earn their cost
+
+| Component | Dependency boundary |
+| --- | --- |
+| `snakebridge_env` | Resolve and plan a Python environment or approve compatibility without starting workers, importing Compiler, or loading Runtime. |
+| `snakebridge_observer` | Effectful acquisition and build tooling depend on Env and pure Compiler only. Move `SnakeBridge.Build` directly, without a forwarding facade. |
+| `snakebridge_compiler` | Offline normalization, Plan and emission remain independent of all filesystem/process effects. |
+| `snakebridge_runtime` | Pure lowering and semantic execution APIs need Core only, not tooling. |
+
+No separate ABI application, telemetry application or resource application is required. Source-level boundaries preserve independent testing/usage; a flat Hex product intentionally contains its component closure.
+
+## 4. Publication adaptation with no dependency-mode variable
 
 ```mermaid
 flowchart LR
-    subgraph SnakepitRepo["snakepit repo"]
-        PitCore["snakepit_core"]
-        PitWorker["snakepit_worker"]
-        PitGrpc["snakepit_grpc"]
-        PitPool["snakepit_pool"]
-        PitApp["snakepit"]
-    end
-
-    subgraph BridgeRepo["snakebridge repo"]
-        BridgeRuntime["snakebridge_runtime"]
-        BridgeCompiler["snakebridge_compiler"]
-        BridgeApp["snakebridge"]
-    end
-
-    PitWorker --> PitCore
-    PitGrpc --> PitCore
-    PitPool --> PitCore
-    PitApp --> PitCore
-    PitApp --> PitWorker
-    PitApp --> PitGrpc
-    PitApp --> PitPool
-
-    BridgeRuntime --> PitCore
-    BridgeApp --> BridgeRuntime
-    BridgeApp --> BridgeCompiler
+    PC[Pit source graph] --> PW[Weld flat projection]
+    PW --> PH[Public snakepit / one OTP app]
+    BC[Bridge authored graph] --> ST[Content-addressed isolated publication stage]
+    ST --> BW[Weld flat projection]
+    BW --> BH[Public snakebridge / one OTP app]
+    BH --> PH
+    ST -. explicit external dependency substitution .-> PH
 ```
 
----
+The authored Runtime `mix.exs` has a fixed dependency `{:snakepit_core, path: "../../../snakepit/core/snakepit_core"}`. Bridge `scripts/prepare_publication.py` creates a new content-addressed stage beneath `.publication/`, substitutes exactly that declaration with `{:snakepit, "~> 1.0.0"}`, and checks authored staged files on reuse. The authored checkout remains unchanged. The root wrapper invokes actual Weld with the staged root. This is an explicit source adaptation, not an unsupported manifest key, app alias, environment selector or `MIX_ENV`-based product switch. The staging mechanism is exercised; actual Weld/native projection is not qualified in the current evidence.
 
-## 2. Responsibilities by project
+The two actual flat manifests select `core/snakepit` and `apps/snakebridge`. Private component closures flatten to their respective product. Blitz/Weld remain tooling-only. Both projection guards include the two new private applications in the exclusion list. Detached consumers must observe public app identities only, correct asset ownership, one copy of neutral modules, and ordinary public version constraints. No artifact is claimed published.
 
-```mermaid
-flowchart TB
-    subgraph Pit["Snakepit projects"]
-        A["snakepit_core<br/>pure contracts:<br/>targets, requests, outcomes,<br/>identity, traces, scopes"]
-        B["snakepit_worker<br/>one worker endpoint:<br/>connection, incarnation,<br/>direct invocation, cleanup"]
-        C["snakepit_grpc<br/>gRPC + Protobuf mapping:<br/>channels, framing,<br/>peer auth, transport errors"]
-        D["snakepit_pool<br/>optional scheduling policy:<br/>admission, queueing,<br/>selection, affinity"]
-        E["snakepit<br/>composition root:<br/>configuration, validation,<br/>supervision"]
-    end
+## 5. Asset ownership and packaging
 
-    subgraph Bridge["SnakeBridge projects"]
-        F["snakebridge_runtime<br/>runtime lowering:<br/>Python arguments, handles,<br/>dynamic/generated calls"]
-        G["snakebridge_compiler<br/>offline observation + IR:<br/>planning, code emission,<br/>verification"]
-        H["snakebridge<br/>composition root:<br/>Python guest profile,<br/>build tools, integration"]
-    end
-```
+| Asset | Authoritative source directory | Flat or installed destination |
+| --- | --- | --- |
+| Canonical `snakepit_channel.proto` | `snakepit/extensions/snakepit_grpc/priv/proto/` | Pit `priv/proto/` |
+| Python semantic guest | `snakebridge/core/snakebridge_runtime/priv/python/snakebridge_guest/` | Bridge `priv/python/snakebridge_guest/` or installed Python package |
+| Python gRPC channel and generated wire bindings | `snakebridge/apps/snakebridge/priv/python/snakebridge_channel/` | Bridge `priv/python/snakebridge_channel/` or installed Python package |
+| Python observation runner | `snakebridge/tools/snakebridge_observer/priv/python/snakebridge_observe/` | Bridge `priv/python/snakebridge_observe/` |
+| Guest distribution recipe | `snakebridge/python/pyproject.toml`, `assemble.py` | Self-contained staged Python source distribution and wheel inputs |
 
-### Why this split is earned
+Source/private path resolution is based on actual owning application via module ownership, not hardcoded product app name or repository path. Observer asset lookup is independent of guest asset lookup. Flat projection must preserve these destinations. Semantic compiler identity does not depend on owning application/version. Canonical guest and channel source trees are assembled into Python packaging inputs; Observer and BEAM tooling are excluded.
 
-#### `snakepit_core`
-This must remain usable by:
-
-- a direct caller,
-- a worker host,
-- a pool,
-- and a future remote authority.
-
-It therefore stays pure and dependency-light.
-
-#### `snakepit_worker`
-A single endpoint must be usable without a pool. That is a real deployment and test boundary.
-
-#### `snakepit_grpc`
-Transport concerns should not drag gRPC and wire types into the pure execution contract.
-
-#### `snakepit_pool`
-Pool policy should be testable without Python, gRPC, or owned OS processes.
-
-#### `snakepit`
-This is the initial composition app. It is where the monolith gets assembled.
-
-#### `snakebridge_runtime`
-This is the bridge from foreign semantics into the neutral execution contract.
-
-#### `snakebridge_compiler`
-Offline observation, IR, planning, and emission are valuable without runtime startup or worker execution.
-
-#### `snakebridge`
-This is the initial composition root for the Bridge side.
-
----
-
-## 3. What gets welded into what
-
-```mermaid
-flowchart TB
-    subgraph Source["Source projects"]
-        PitCore["snakepit_core"]
-        PitWorker["snakepit_worker"]
-        PitGrpc["snakepit_grpc"]
-        PitPool["snakepit_pool"]
-        PitApp["snakepit"]
-
-        BridgeRuntime["snakebridge_runtime"]
-        BridgeCompiler["snakebridge_compiler"]
-        BridgeApp["snakebridge"]
-    end
-
-    subgraph Products["Welded Hex products"]
-        FinalPit["snakepit<br/>flat product"]
-        FinalBridge["snakebridge<br/>flat product"]
-    end
-
-    PitCore --> FinalPit
-    PitWorker --> FinalPit
-    PitGrpc --> FinalPit
-    PitPool --> FinalPit
-    PitApp --> FinalPit
-
-    BridgeRuntime --> FinalBridge
-    BridgeCompiler --> FinalBridge
-    BridgeApp --> FinalBridge
-
-    FinalBridge --> FinalPit
-```
-
-### Important point
-
-The **source graph** and the **published product graph** are different views.
-
-- In source, Bridge runtime depends on Pit core.
-- In published form, SnakeBridge depends on the welded Snakepit product.
-
-That is intentional. The initial products are welded monoliths for easy consumption, while the source tree retains the finer-grained boundaries needed for development, testing, and future composition.
-
----
-
-## 4. Why not fewer projects?
-
-A single project per repository is too coarse because it collapses:
-
-- direct execution and pooling,
-- transport and contract,
-- runtime and compiler,
-- worker host and composition app.
-
-That makes the initial monolith harder to reason about and makes future distributed composition harder to extract.
-
----
-
-## 5. Why not more projects?
-
-More boundaries would start to cost too much unless a consumer actually needs them. For example:
-
-- a standalone Hex package just for common contracts,
-- a separate package just for worker lifecycle providers,
-- a separate package just for Python guest support,
-
-may eventually become justified, but are not yet obviously earned for the initial rebuild.
-
-The current split aims for the minimum boundaries that make the architecture explicit and reviewable.
-
----
-
-## 6. The decomposition question reviewers should answer
-
-The right critique here is not “could this be split more?” but:
-
-> **Which of these boundaries are real dependency or supervision boundaries, and which are merely organizational?**
-
-That is the key question this diagram set should let a reviewer answer quickly.
+Next: [Execution paths](03_execution_paths.md).

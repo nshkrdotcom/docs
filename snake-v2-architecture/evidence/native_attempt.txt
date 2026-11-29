@@ -1,4 +1,3 @@
-Command: mix test
-Directory: snakepit/apps/snakepit_core
-Exit code: 127
-/bin/bash: line 1: mix: command not found
+Current refresh: command -v erl elixir mix found no executables.
+python3 snakepit/scripts/check_toolchain.py source: exit 2, blocked; see native_gate.json.
+No native Mix compile/test or Weld run attempted because required executables are absent.

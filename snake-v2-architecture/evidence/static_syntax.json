@@ -1,5 +1,7 @@
 {
-  "python_syntax_files": 24,
-  "shell_syntax_files": 11,
-  "native_execution": false
+  "python_ast_files": 27,
+  "python_errors": [],
+  "shell_bash_n_files": 11,
+  "shell_errors": [],
+  "elixir_syntax_or_compile": "not checked by a native toolchain"
 }

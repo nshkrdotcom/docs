@@ -1,36 +1,40 @@
 {
-  "scope": "Static lexical/filesystem inspection only; no Mix evaluation or Elixir compilation.",
+  "scope": "Lexical and archive inspection only; no Mix evaluation or compilation.",
   "mix_files": [
     "snakebridge/apps/snakebridge/mix.exs",
-    "snakebridge/apps/snakebridge_compiler/mix.exs",
-    "snakebridge/apps/snakebridge_runtime/mix.exs",
+    "snakebridge/core/snakebridge_compiler/mix.exs",
+    "snakebridge/core/snakebridge_runtime/mix.exs",
     "snakebridge/integration/consumer/mix.exs",
     "snakebridge/integration/runtime/mix.exs",
     "snakebridge/mix.exs",
-    "snakepit/apps/snakepit/mix.exs",
-    "snakepit/apps/snakepit_core/mix.exs",
-    "snakepit/apps/snakepit_grpc/mix.exs",
-    "snakepit/apps/snakepit_pool/mix.exs",
-    "snakepit/apps/snakepit_worker/mix.exs",
+    "snakebridge/tools/snakebridge_env/mix.exs",
+    "snakebridge/tools/snakebridge_observer/mix.exs",
+    "snakepit/core/snakepit/mix.exs",
+    "snakepit/core/snakepit_core/mix.exs",
+    "snakepit/core/snakepit_pool/mix.exs",
+    "snakepit/core/snakepit_worker/mix.exs",
+    "snakepit/extensions/snakepit_grpc/mix.exs",
     "snakepit/mix.exs"
   ],
-  "component_and_composition_projects": 8,
+  "product_components": 10,
   "tooling_roots": 2,
   "consumer_fixtures": 2,
-  "production_modules": 57,
-  "duplicate_module_names": [],
-  "pure_component_forbidden_effect_matches": [],
+  "production_module_declarations": 73,
+  "duplicate_module_names": {},
+  "core_compiler_potential_effect_matches": [],
+  "potential_environment_access_matches": [
+    {
+      "path": "snakebridge/tools/snakebridge_observer/test/python/test_observer.py",
+      "line": 18,
+      "text": "environment = dict(os.environ, PYTHONPATH=os.pathsep.join([str(ROOT), directory]))"
+    }
+  ],
+  "custom_configuration_env_reads_found": false,
+  "custom_configuration_note": "The regex scan finds only explicit child-environment construction in the observer test; a string in a projection guard is an exclusion check, not a configuration read. This is a targeted lexical check, not a general proof of absence.",
   "python_guest_in_pit": false,
-  "pit_modules_copied_into_bridge": false,
-  "python_syntax_files": 24,
-  "shell_syntax_files": 11,
-  "relative_links_checked": 47,
-  "archive_references_checked": 98,
-  "missing_relative_links": [],
-  "bad_archive_references": [],
-  "guides": {
-    "snakepit": 9,
-    "snakebridge": 9
-  },
-  "native_qualification": "not run"
+  "pit_module_declarations_in_bridge": [],
+  "guide_counts": {
+    "snakepit": 10,
+    "snakebridge": 10
+  }
 }

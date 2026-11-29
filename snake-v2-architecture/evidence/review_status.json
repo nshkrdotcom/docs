@@ -1,7 +1,14 @@
 {
-  "review": "Independent full source-boundary review plus focused ownership, resource, locality and portable-type follow-ups",
-  "status": "all confirmed findings corrected in source and re-read",
+  "status": "architecture documentation refresh against revised source ZIPs",
+  "review_kind": "targeted inspection of revised sources, prior full-checkout adjudication and follow-up critique; not exhaustive new implementation audit",
+  "code_modified": false,
   "native_tests": "not run",
-  "review_record_sha256": "7e1bdd841bf888da27c4f96c04c91b3633e7ef8d5484dceaeff60e1799521416",
-  "qualification_limit": "Static review does not establish compilation, ExUnit, live gRPC, host reclamation, Weld or consumer execution."
+  "python_unit_tests": {
+    "passed": 36,
+    "skipped": 0,
+    "wrapper_exit": 2,
+    "reason": "post-suite toolchain gate blocked"
+  },
+  "staging": "publication stage created/reused in a disposable copy; source declaration remained unchanged; guest assembly created canonical packages and schema identity",
+  "qualification_limit": "Native compilation, ExUnit, real Elixir/gRPC, Systemd reclamation, Weld/consumer and wheel/sdist build were not verified."
 }

@@ -1,6 +1,11 @@
 {
-  "relative_links_checked": 47,
-  "archive_references_checked": 98,
-  "missing_links": [],
-  "bad_archive_references": []
+  "markdown_files": 11,
+  "mermaid_blocks": 26,
+  "relative_links_checked": 54,
+  "missing_relative_links": [],
+  "unbalanced_code_fences": [],
+  "mermaid_renderer": "not available; syntax reviewed as Mermaid source, not rendered",
+  "historical_archive_member_matches": 160,
+  "historical_archive_hash_mismatches": [],
+  "historical_provenance": "Inherited other records are not freshly verified."
 }
