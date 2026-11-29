@@ -2,111 +2,120 @@
 
 [Diagram atlas](README.md) · [Architecture](../README.md) · [D-09](../decisions.md#d-09-owned-custody-requires-positive-containment-and-exclusive-authority) · [Interfaces](../interfaces.md)
 
-## 1. Custody and execution authority
+## 1. Ownership and authority
 
-Owned execution grants the host exclusive authority over a specific operating-system containment and its launch intent. Session authority grants permission to execute operations against an authenticated guest. These authorities are independent: a lease does not grant operating-system control, and a launch receipt does not establish protocol readiness.
+Snakepit supports owned and attached workers. Ownership determines who may launch, control and reclaim the operating-system containment. Both modes use the same authenticated execution and resource contracts. The session, containment and admission authorities remain distinct.
 
-| Authority | Owner | Responsibility |
+| Authority | Owner | Contract |
 | --- | --- | --- |
-| Desired topology | Host application | Declare owned workloads, attached endpoints, providers and recovery stores. |
-| Custody | Lifecycle | Retain original launch identity, reconcile obligations, establish exclusive authority and authorize reclamation. |
-| Containment | Lifecycle provider | Persist launch intent, control and inspect the exact containment, establish positive absence. |
-| Channel and peer identity | Binding | Authenticate the guest, establish session and verify launch-bound proof for owned execution. |
-| Readiness and admission | Endpoint | Combine current custody, peer, protocol, capability and lifecycle facts before admitting work. |
-| Foreign resources | Guest | Own execution, objects, managed activity and logical cleanup. |
+| Desired topology | Host application | Declare execution targets, providers, recovery stores and trust policy. |
+| Custody | Lifecycle | Establish exclusive control over original launch obligations, retain receipts and authorize recovery. |
+| Containment | Lifecycle provider | Persist intent, launch, inspect and reclaim the exact controlled containment. |
+| Channel and peer identity | Binding | Authenticate the peer and session; verify launch-bound proof for owned workers. |
+| Readiness and admission | Endpoint | Admit only under current session, custody (when owned), readiness and eligibility facts. |
+| Foreign execution and resources | Guest | Own the execution lifetime, objects, managed activity and logical cleanup. |
 
 ```mermaid
 flowchart TB
-    H[Host topology] --> Mode{Ownership mode}
-    Mode -->|Owned| L[Lifecycle custodian]
-    L --> S[Durable recovery store]
-    L --> P[Containment provider]
-    P --> U[Controlled launch and containment]
-    U --> G[Owned guest]
-    L --> E[Owned Endpoint]
-    E --> B[Binding]
-    B <-->|Authenticated session and launch proof| G
-    P -. verified receipt .-> L
-    Mode -->|Attached| A[Attached Endpoint]
-    A --> AB[Binding]
-    AB <-->|Authenticated session| AG[Externally operated guest]
-    O[External operator] -. operating system authority .-> AG
+    H[Host topology and trust policy] --> M{Ownership mode}
+    subgraph O[Owned worker]
+        L[Lifecycle custodian] --> S[Durable recovery store]
+        L --> P[Containment provider]
+        P --> U[Controlled containment]
+        U --> G[Owned guest]
+        P -. original receipt .-> L
+        L -. current custody and launch claim .-> E[Endpoint]
+        E --> B[Binding]
+        B <-->|Authenticated session and launch proof| G
+    end
+    subgraph A[Attached worker]
+        X[Endpoint] --> Y[Binding]
+        Y <-->|Authenticated session| Z[External guest]
+        Q[External operator] -. OS authority .-> Z
+    end
+    M -->|Owned| L
+    M -->|Attached| X
 ```
 
-The attached profile has no Lifecycle custody and does not reclaim the external process. It may withdraw execution eligibility and abandon its session under the normal session contract. The owned profile requires both exclusive custody and a positive launch-to-peer relationship throughout its eligible lifetime.
+An attached Endpoint can withdraw admission, revoke local routes and abandon its session. It acquires no authority to stop or reclaim the external process. An owned Endpoint requires both exclusive custody of the original containment and authenticated proof relating the executing peer to that launch. A durable record, manager receipt, network connection or guest lease alone cannot establish owned readiness.
 
 ## 2. Systemd containment profile
 
-The skeleton owned provider uses the Systemd system manager (254 or later) and unified cgroup v2. Each launch is identified by an immutable intent and an original service unit and control group. The workload account, executable and resource limits are explicit configuration. The deployment supplies a private recovery directory, manager access, the required controller permissions, and the provider's bounded command and filesystem operations.
-
-The containment guarantee covers the assigned cgroup subtree, including controlled descendants. It is not an adversarial sandbox for foreign code able to escape that boundary. No PID-only fallback provides an equivalent guarantee. Provider inspection establishes the original unit and containment identity rather than relying on process names, port availability or a process-exit notification.
+The skeleton owned provider uses the Systemd system manager (254 or later) and unified cgroup v2. Its containment identity is the original service unit and assigned control-group subtree associated with a unique durable intent. The deployment supplies a supported Linux environment, private recovery directory, explicit workload account and executable, bounded controller operations and the required system-manager and cgroup permissions.
 
 ```mermaid
-flowchart TB
-    L[Lifecycle] --> M[Systemd system manager]
+flowchart TD
+    L[Lifecycle custodian] --> M[Systemd system manager]
     M --> U[Original service unit]
-    U --> C[Original cgroup subtree]
+    U --> C[Original control-group subtree]
     C --> G[Guest process]
     C --> D[Controlled descendants]
-    M --> I[Unit and pending job inspection]
-    C --> J[Containment population inspection]
-    I --> A{Original identity and absence established?}
-    J --> A
-    A -->|Yes| R[Positive reclamation evidence]
-    A -->|No or unknown| O[Retain custody obligation]
+    U -. unit identity, invocation and job evidence .-> I[Provider inspection]
+    C -. population and containment evidence .-> I
+    I --> L
 ```
 
-Containment and readiness are valid only under the configured provider and deployment trust assumptions. Credential isolation, controlled descendants, pending manager jobs and original containment identity are part of that contract.
+The service uses cgroup-wide lifetime and termination semantics. Automatic manager restart is disabled; a new owned launch is a new authorized intent. Workload command, account, optional working directory/environment file, stop budget, memory limit and task limit are declared inputs. The provider's inspection and reclamation guarantees cover controlled descendants within the assigned subtree, not adversarial code capable of escaping containment. PID-only termination, process exit, or port availability does not supply equivalent containment evidence.
 
-## 3. Persistent launch intent
+A provider establishes the relevant manager domain, original unit and containment identities, pending manager jobs and cgroup state under current exclusive authority. A receipt identifies the controlled launch; it is not proof that the guest protocol is ready or that arbitrary foreign effects are quiescent.
 
-The recovery store contains immutable launch intents. It is an operational record of outstanding custody obligations, not a desired topology file, execution ledger or guest resource table. A record remains authoritative until its original containment is positively absent and the obligation has been durably retired.
+## 3. Durable custody identity and record
 
-### Record contract
+The recovery store holds immutable launch intents representing outstanding physical custody obligations. It is separate from desired topology, invocation settlement and foreign object state. Each record identifies the original launch and remains an obligation until its containment has been positively resolved and the record durably retired.
 
-`snakepit.systemd.intent/1` is a bounded, uncompressed, safe ETF map with string field names. The identity algorithm is `etf-sha256/1`. The selected profile uses the following closed record shape:
+### Record schema
 
-| Fields | Meaning |
+`snakepit.systemd.intent/1` uses a bounded, uncompressed ETF map with string keys. Its containment identity algorithm is `etf-sha256/1`. The closed record shape is:
+
+| Field | Meaning |
 | --- | --- |
-| `format`, `identity_algorithm` | Record schema and containment identity algorithm. |
-| `manager_domain` | Original manager domain (`system`). |
-| `store_namespace`, `id` | Custody namespace and unique launch intent ID. |
-| `unit`, `control_group`, `cgroup_root` | Original resolved containment identity and inspection root. |
-| `launch_proof_ref` | Nonsecret credential identifier (`snakepit-launch-proof`). |
-| `user`, `command` | Explicit workload account and absolute executable argv. |
+| `format` | `snakepit.systemd.intent/1`. |
+| `identity_algorithm` | `etf-sha256/1`. |
+| `manager_domain` | Original Systemd manager domain, `system`. |
+| `store_namespace` | Original custody namespace. |
+| `id` | Unique launch intent ID. |
+| `unit` | Original resolved service unit. |
+| `control_group`, `cgroup_root` | Original resolved containment and inspection root. |
+| `launch_proof_ref` | Nonsecret credential identifier, `snakepit-launch-proof`. |
+| `user`, `command` | Workload account and absolute executable argv. |
 | `working_directory`, `environment_file` | Explicit optional workload inputs. |
-| `stop_timeout_ms`, `memory_max_bytes`, `max_tasks` | Stop budget and resource limits. |
+| `stop_timeout_ms` | Bounded stop operation budget. |
+| `memory_max_bytes`, `max_tasks` | Containment resource limits. |
 
-The unit identity derives from the SHA-256 digest of deterministic ETF of the original `{store_namespace, id}`. The resolved unit and containment path are retained in the record; a compatible reader preserves them rather than substituting names derived from current configuration. Record size is bounded at 1,048,576 bytes; the reader rejects compressed ETF, invalid shapes and unsupported formats. Store namespace, record identity and containment aliases must be checked under exclusive authority. Credential bytes are never persisted in intent records.
+The unit identity derives from the lowercase SHA-256 digest of deterministic ETF of the original `{store_namespace, id}` tuple. The original resolved unit and control group are recorded. Compatible readers validate and preserve these original identities under the recorded algorithm and namespace; current desired defaults cannot redefine an existing obligation.
 
-### Publication order
+Records are limited to 1,048,576 bytes and decoded with safe, uncompressed ETF and bounded value validation. Unknown formats, incompatible identity algorithms, invalid fields, unsafe paths and conflicting aliases fail closed. The store and its records are private; launch credential bytes are not durable record fields. A record establishes a recovery obligation, not exclusive authority by possession alone.
+
+### Durable publication
 
 ```mermaid
 sequenceDiagram
     participant L as Lifecycle
     participant S as Recovery store
     participant M as Systemd manager
-    L->>L: Validate authority, inputs and capacity
+    L->>L: Establish current authority and validate launch inputs
     L->>L: Allocate original intent and containment identity
     L->>S: Create private same-filesystem staged record
-    L->>S: Write complete record and synchronize file
+    L->>S: Write complete record and sync file
     L->>S: Atomically publish final name without overwrite
-    L->>S: Synchronize recovery directory
-    alt Durable intent established
-        L->>M: Launch exact recorded containment
-        M-->>L: Launch reply or uncertainty
+    L->>S: Sync recovery directory
+    alt Durable final intent established
+        L->>M: Launch exact recorded intent with launch credential
+        M-->>L: Reply or uncertain submission
         L->>M: Inspect original unit, jobs and containment
         M-->>L: Verified receipt or unresolved obligation
-    else Publication failed or uncertain
-        L->>L: Do not launch; reconcile store
+    else Final intent absent or durability uncertain
+        L->>L: Withhold launch and reconcile store
     end
 ```
 
-A staged record is not an active final intent. A matching final record may be recognized under its original authority; a conflicting record is not overwritten. The provider must establish final publication durability before issuing launch. Failure to obtain the launch reply does not authorize another launch: the original obligation must first be reconciled.
+Publication uses an exclusive private staged file, file synchronization, atomic non-overwriting publication and directory synchronization on a filesystem with the required durability semantics. A staged name is not a final active intent. A matching final intent is recognized only under its original authority; a conflicting final record is never overwritten. Launch is prohibited before final publication is durable.
+
+A lost manager reply leaves the original launch potentially active. The custodian resolves that original intent before authorizing another launch; it does not infer non-launch from timeout. Interrupted staging and final-record obligations are reconciled separately.
 
 ## 4. Launch-bound peer authentication
 
-Owned readiness depends on proof that the authenticated executing peer is the workload in the recorded containment. Lifecycle provisions a fresh launch secret only to that workload. The Systemd profile uses a private ephemeral credential source and `LoadCredential=snakepit-launch-proof:<private source>`. The secret is not an argument, ordinary shared client token or durable record field. Its lifetime is bounded to launch and authorized claim establishment.
+The owned session must authenticate both the channel peer and its relationship to the actual controlled launch. Lifecycle supplies a fresh launch-scoped secret to the workload and makes it available for the authorized owned claim. The Systemd profile provisions it from a private ephemeral credential source through `LoadCredential=snakepit-launch-proof:<private source>`. The durable record contains only the nonsecret credential identifier.
 
 ```mermaid
 sequenceDiagram
@@ -115,99 +124,141 @@ sequenceDiagram
     participant E as Endpoint
     participant B as Binding
     participant G as Guest channel
-    L->>M: Launch recorded intent with fresh credential
-    M->>G: Deliver workload-private credential
-    M-->>L: Containment receipt
-    L->>L: Verify original containment and authority
-    L->>E: Authorized receipt and claim secret
+    L->>M: Launch durable intent with private credential
+    M->>G: Deliver launch credential
+    M-->>L: Original containment receipt
+    L->>L: Verify containment and current custody
+    L->>E: Authorized launch claim material
     E->>B: Connect owned profile
     B->>G: Authenticated Hello with launch challenge
-    G-->>B: Worker, incarnation, session, capabilities and proof
-    B->>B: Verify current claim and launch proof
+    G-->>B: Worker, incarnation, session, capabilities and launch proof
+    B->>B: Verify channel, compatibility and proof
     B-->>E: Verified fenced peer identity
-    E->>L: Correlate verified peer to original receipt
-    alt Current custody and matching peer established
-        L-->>E: Authorized claim
-        L->>L: Clear launch secret when no longer needed
-        E->>E: Evaluate readiness and requirements
-    else Invalid proof or custody mismatch
-        E->>E: Withdraw admission
+    E->>L: Associate verified peer with original receipt
+    alt Current custody and launch-bound identity match
+        L-->>E: Authorized owned claim
+        L->>L: Clear unneeded claim secret
+        E->>E: Establish readiness under workload policy
+    else Invalid or unresolved identity
+        E->>E: Withhold admission
         L->>L: Retain original custody obligation
     end
 ```
 
-The owned Hello proof authenticates this ordered tuple:
+The owned Hello proof uses this ordered identity tuple:
 
 ```text
 launch_challenge, worker_id, incarnation_id, session_id
 ```
 
-Each field is UTF-8 encoded with an unsigned 32-bit big-endian byte-length prefix. The guest returns lowercase hexadecimal HMAC-SHA256 of the concatenated fields under the launch secret. The binding validates the proof against the current claim, expected peer and compatible session. Lifecycle correlates that verified identity with its original containment receipt. Ordinary TLS/token authentication remains independently required by the selected channel profile.
+Each field is UTF-8 encoded, prefixed by its unsigned 32-bit big-endian byte length. The proof is the lowercase hexadecimal encoding of HMAC-SHA256 over the concatenation of the four length-prefixed fields under the launch secret. The Binding verifies the proof against the current challenge and authenticated Hello identities. Lifecycle correlates the verified peer to its original containment receipt and current custody.
 
-A reused credential, worker name, address match, stale proof or unrelated authenticated peer cannot establish owned readiness. A changed or lost binding withdraws eligibility; it does not erase custody. Credential handling and diagnostics preserve confidentiality, including command lines, status, recovery records and telemetry.
+The selected channel authentication policy applies independently of launch proof. Launch proof establishes possession within the deployment's credential-isolation boundary; the trusted manager and containment profile establish the relationship to the actual launch. A shared application token, matching worker name, address, unrelated authenticated peer or stale proof does not establish that relationship. Secret material is scoped to launch and authorized claim establishment; command lines, persistent records, status, errors and telemetry must not disclose it.
 
-## 5. Recovery, withdrawal and reclamation
+## 5. Owned readiness and withdrawal
 
-The custodian reconciles every declared recovery store before admitting owned workers, even when the desired owned-worker list is empty. Inventory is read-only; reconciliation performs only actions authorized by current exclusive custody over original recorded identities. A record whose format, identity or authority cannot be established remains an unresolved obligation.
+```mermaid
+flowchart TD
+    D[Durable original intent] --> C{Exclusive custody current?}
+    C -->|Yes| R{Original containment receipt verified?}
+    R -->|Yes| P{Authenticated peer and launch proof valid?}
+    P -->|Yes| H{Compatible live session?}
+    H -->|Yes| W{Workload readiness and required policy satisfied?}
+    W -->|Yes| A[Eligible for Endpoint admission]
+    C -->|No or unknown| U[Unavailable]
+    R -->|No or unknown| U
+    P -->|No or unknown| U
+    H -->|No or unknown| U
+    W -->|No or unknown| U
+```
+
+Readiness is a conjunction of current facts, not a one-time launch event. Endpoint retains final admission authority and enforces invocation, scope, deadline and capability requirements. Loss of any required authority or identity withdraws eligibility. Loss of Binding or host authority does not erase the original durable launch obligation.
+
+Planned withdrawal follows the Endpoint's drain and scope policy. Unresolved execution, publication or logical cleanup follows the incarnation safety contract in [resource publication and recovery](08_publication_and_recovery.md). Custody survives either path until the containment is positively resolved.
+
+## 6. Reconciliation and reclamation
+
+Before admitting owned workers, the custodian reconciles every declared recovery store, including stores with no currently desired workers. Read-only inventory identifies obligations; authorized reconciliation validates the original namespace, record, containment identity and current exclusive authority before acting. An unreadable, unknown or conflicting record remains an unresolved obligation.
 
 ```mermaid
 stateDiagram-v2
     [*] --> IntentDurable
     IntentDurable --> LaunchUncertain: launch submitted
-    IntentDurable --> Reclaiming: recover abandoned intent
-    LaunchUncertain --> Contained: verified containment receipt
-    LaunchUncertain --> Unresolved: identity or launch uncertain
-    Contained --> Ready: authenticated launch proof and readiness
+    IntentDurable --> Reclaiming: reconcile abandoned intent
+    LaunchUncertain --> Contained: verified original receipt
+    LaunchUncertain --> Unresolved: uncertain launch or identity
+    Contained --> Ready: owned readiness established
     Contained --> Reclaiming: authorized withdrawal
     Ready --> Draining: planned withdrawal
-    Ready --> Unresolved: involuntary loss or authority failure
-    Draining --> Reclaiming: admitted work and scope policy settled
-    Draining --> Unresolved: drain cannot establish safety
-    Unresolved --> Reclaiming: current exclusive authority and valid original intent
-    Reclaiming --> Absent: no pending launch and positive containment absence
-    Reclaiming --> Unresolved: stop uncertain or authority lost
-    Absent --> Retired: durable record retirement
+    Ready --> Unresolved: loss of authority or execution safety
+    Draining --> Reclaiming: drain and scope policy settled
+    Draining --> Unresolved: unresolved execution or cleanup
+    Unresolved --> Reclaiming: current authority and validated original intent
+    Reclaiming --> Absent: positive absence and no pending launch
+    Reclaiming --> Unresolved: uncertainty or authority loss
+    Absent --> Retired: durable retirement under current authority
+    Absent --> Unresolved: retirement not established
     Retired --> [*]
 ```
 
-The states describe custody, not invocation settlement or finalizer success. On planned withdrawal, Endpoint stops new admission and applies the configured drain and scope policy. On unresolved execution, publication or cleanup, the session is retired under the [lifetime contracts](../evolution-contracts.md); custody remains until physical reclamation is established.
+The custody states describe the launch obligation, not the caller outcome or finalizer state. The provider may physically reclaim a contained unsafe incarnation under current exclusive authority without establishing logical cleanup success.
 
 ```mermaid
 sequenceDiagram
     participant E as Endpoint
     participant L as Lifecycle
-    participant M as Systemd manager
     participant S as Recovery store
+    participant M as Systemd manager
     E->>E: Withdraw admission and fence affected routes
-    E->>L: Authorized retirement or unresolved incarnation
+    E->>L: Retirement or unresolved incarnation
     L->>S: Resolve original durable intent
-    L->>L: Verify current exclusive authority
-    L->>M: Inspect original containment and pending jobs
-    L->>M: Stop or reclaim exact containment as needed
-    M-->>L: Inspection and stop evidence
+    L->>L: Validate original identity and current exclusive authority
+    L->>M: Inspect original unit, containment and pending jobs
+    alt Authorized reclamation required
+        L->>M: Stop or reclaim exact original containment
+        M-->>L: Stop and inspection evidence
+    end
     L->>M: Establish positive absence and no pending launch
-    alt Absence and authority established
-        L->>S: Retire original record and synchronize directory
-        L-->>E: Physical reclamation established
-    else Any unresolved fact
-        L->>L: Preserve obligation; no unsafe reuse or mutation
+    alt Absence and current authority established
+        L->>S: Retire original record and sync directory
+        L-->>E: Reclamation and retirement established
+    else Evidence or authority unresolved
+        L->>L: Retain custody obligation
         L-->>E: Unavailable
     end
 ```
 
-A timeout, disconnected session, local supervisor exit, missing launch response or failed lookup is not evidence of absence. Loss of custody authority prevents unilateral reclamation; it is not permission to kill. Only positively resolved records may be retired to bound the active inventory. Physical reclamation cannot establish successful Python finalization or rollback of external effects.
+```mermaid
+flowchart TD
+    I[Inspect original recorded identity] --> A{Current exclusive authority?}
+    A -->|Yes| J{No pending launch or conflicting manager job?}
+    J -->|Yes| C{Positive absence of original unit and containment?}
+    C -->|Yes| R[Retire record durably]
+    A -->|No or unknown| U[Preserve obligation]
+    J -->|No or unknown| U
+    C -->|No or unknown| U
+    R --> D{Retirement durability confirmed?}
+    D -->|Yes| F[Custody resolved]
+    D -->|No or unknown| U
+```
 
-## 6. Failure and compatibility contracts
+No failed lookup, missing manager reply, elapsed stop timeout, local supervisor exit or disconnected socket supplies positive absence. Authority loss prevents unilateral reclamation; it never authorizes termination or duplicate launch. Resolved records alone may be retired to bound the active store. Positive physical reclamation remains distinct from successful Python finalization and rollback of external effects.
+
+## 7. Failure and compatibility contracts
 
 | Condition | Required behavior |
 | --- | --- |
-| Interrupted intent publication | No launch until durable final record is established; reconcile staged and final records distinctly. |
-| Uncertain manager launch | Retain original intent and inspect original identity; no duplicate launch on missing response. |
-| Mismatched peer or launch proof | No owned readiness; retain custody over the actual controlled containment. |
-| Involuntary session or controller loss | Withdraw eligibility and preserve incarnation safety and custody facts independently. |
-| Authority lost during recovery | Stop unilateral action; retain the unresolved record. |
-| Unknown format, corruption or unsafe path | Preserve the obligation and block unsafe mutation. |
-| Compatible record reader | Preserve original identities and record semantics independently of product release number. |
-| Positive absence, no pending launch and current authority | Retire record durably; report reclamation separately from logical cleanup. |
+| Interrupted record publication | Withhold launch until final intent durability is established. Reconcile staged names separately. |
+| Uncertain launch reply | Preserve original intent and inspect original identities; no duplicate launch from missing reply. |
+| Launch-proof or peer mismatch | No owned readiness; preserve custody over actual controlled containment. |
+| Involuntary session or controller loss | Withdraw eligibility; retain both incarnation-safety facts and custody obligations. |
+| Authority lost during recovery | Stop unilateral mutation and preserve unresolved obligation. |
+| Unknown format, corruption, unsafe paths or conflicting identities | Fail closed without discarding outstanding obligations. |
+| Compatible reader | Preserve original record semantics, manager domain and resolved identities independently of product release. |
+| Positive absence and no pending launch under current authority | Retire the record durably; report physical and logical cleanup facts separately. |
 
-The skeleton uses verified replacement after unresolved uncertainty. Clean incarnation retention requires the positive handoff conditions in [resource publication and recovery](08_publication_and_recovery.md). Concurrent controllers, live-handle migration and unverified record conversion are outside this profile. Future authority placement and transfer use the [distributed execution contract](../future/05-distributed-execution.md); additional recovery and compatibility profiles preserve the original custody obligations.
+Compatible releases use the same record contract. A reader for a different identity algorithm or record format requires explicit compatibility or migration semantics preserving the original obligation. Product release compatibility alone does not grant concurrent controller authority, permit unsafe record conversion or migrate live handles.
+
+The skeleton uses verified replacement after unresolved uncertainty. Clean retained-incarnation handoff requires the positive conditions in [publication and recovery](08_publication_and_recovery.md), including valid custody and peer identity. Future distributed authority transfer follows the [distributed execution contract](../future/05-distributed-execution.md): placement changes do not transfer custody without exclusive authority and positive fencing at the controlled resource.
+
+Next: [Wire protocol and compatibility](10_wire_and_compatibility.md).
