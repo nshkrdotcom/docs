@@ -1,197 +1,373 @@
 # Distributed Snakepit execution
 
-[System architecture](../README.md) · [Future capabilities](README.md) · [Functional core](../diagrams/12_functional_core.md) · [Failure boundaries](../diagrams/05_distribution_and_failure_boundaries.md)
+[System architecture](../README.md) · [Future capabilities](README.md) · [Interface contracts](../interfaces.md) · [Functional core](../diagrams/12_functional_core.md) · [Failure boundaries](../diagrams/05_distribution_and_failure_boundaries.md)
 
-## 1. Scope and profile boundary
+## 1. Execution profiles
 
-Distributed execution extends Snakepit's effectful authority-resolution and service-ingress boundary across BEAM nodes. The initial profile has local BEAM authority and supports remote foreign guests through Binding. The distributed profile additionally permits an application on one BEAM node to invoke an endpoint or pool whose authority resides on another. It is language-neutral and is not a SnakeBridge-specific cluster manager.
+Distributed execution allows a Snakepit client to invoke a service whose execution authority resides on another BEAM node. Authority placement is independent of foreign guest placement. The distributed execution protocol is language-neutral; SnakeBridge uses it through the ordinary neutral execution interface.
 
-Three independent levels of functionality are distinguished:
-
-| Profile | Capability | Guarantee |
+| Profile | Authority placement | Execution contract |
 | --- | --- | --- |
-| Local authority with network guest | Local Executor, local Endpoint/Pool, remote authenticated guest | Skeleton synchronous execution and scoped resources |
-| Distributed synchronous authority | Remote authority placement and owner-session routing | Same correlated outcomes, resource affinity and bounded invocation semantics across BEAM nodes |
-| Durable distributed jobs | Persisted acceptance, job state, results and explicit recovery | A separate submission/status/result contract; no transparent upgrade of synchronous invocation |
+| Local synchronous | Local BEAM authority; local or remote foreign guest | Bounded invocation, correlated outcomes and scoped resources |
+| Distributed synchronous | Local or remote BEAM authority; local or remote foreign guest | Same invocation and resource semantics, with authenticated inter-node routing and owner sessions |
+| Durable distributed jobs | Explicit job authority and durable state; execution through local or distributed Executor | Persistent acceptance, authorized status and result retrieval, declared recovery and replay semantics |
 
-Distributed synchronous execution does not require durable jobs, shared guest heaps, a global scheduler, global resource registry, consensus service or a replicated Pool. Membership, deployment orchestration and any strong claim/fencing service are host-selected integrations. The profile cannot promise failover if those integrations cannot establish exclusive authority.
+The local synchronous profile is the skeleton. Distributed synchronous execution and durable jobs are future profiles. Each has its own support and configuration boundary.
 
-## 2. Placement and source ownership
+Distributed synchronous execution requires neither a global scheduler nor a replicated Pool, shared guest heap, global resource registry or durable job store. Host integrations determine membership, placement, deployment orchestration and any exclusive distributed claim mechanism. Exclusive authority must be established at the controlled resource before a profile offers authority transfer or automatic failover.
+
+## 2. Functional core and distributed effect shell
+
+The functional core defines portable execution identities, value validation, resource affinity, requirements, outcome correlation and deterministic settlement. The effect shell performs authority resolution, service invocation, admission, transport, monitoring, deadlines and custody. Distribution belongs to the effect shell.
+
+```mermaid
+flowchart TB
+    App["Application / SnakeBridge Context"] --> X["Core.Executor port"]
+    X --> Local["Local Executor"]
+    X --> Dist["Distributed Executor"]
+    Local --> Resolver["Local authority resolver"]
+    Dist --> Place["Host placement resolver"]
+    Place --> Ingress["Authenticated remote service ingress"]
+    Ingress --> Resolver
+    Resolver --> P["Pool service"]
+    Resolver --> E["Endpoint service"]
+    P --> E
+    E --> B["Core.Binding port"]
+    B --> Guest["Foreign guest"]
+    E --> Custody["Lifecycle / custody provider"]
+    Custody -. containment .-> Guest
+    subgraph Core["Snakepit functional core"]
+        Data["Target, Request, Outcome, Scope, Handle"]
+        Rules["Validation, requirements, Attempt reducer"]
+    end
+    Data --- Rules
+    X -. portable contracts .-> Data
+    E -. facts and decisions .-> Rules
+    P -. structural eligibility .-> Rules
+```
+
+The Executor is the location-independent application port. The Service is the authority-local execution port. The Binding is the foreign communication port. None of these interfaces grants custody or physical admission by itself.
+
+| Skeleton contract | Distributed realization |
+| --- | --- |
+| `Core.Target` | Logical authority, service selector and portable placement label |
+| `Core.Executor` | Placement-aware invocation and scope routing; authenticated forwarding where remote |
+| `Core.Service` | Service resolved and invoked inside its owning authority |
+| `Core.Binding` | Foreign guest communication at the execution authority, independently of client placement |
+| `Core.Attempt` | Deterministic local settlement from correlated observations; no transport or distributed state |
+| `Core.Request`, `Core.Outcome` | Bounded invocation and outcome data, preserving identity across every boundary |
+| `Core.Scope`, `Core.Handle` | Inert resource identities tied to original authority, epoch, incarnation and owner |
+| `Core.Eligibility`, `Core.Requirements` | Structural observations and eligibility predicates; not reservations |
+| `Core.Publication` | Authority-local confirmation contract, bridged by an owner-bound remote publication protocol |
+
+`Core.Executor` retains `invoke/3`, `open_scope/3`, `close_scope/3` and `release/4`, with optional `describe/2`, `subscribe/3` and `unsubscribe/3`. `Core.Service` retains the corresponding effect-local operations. The application sees the same outcomes and resource descriptors regardless of where the authority is placed. Core does not perform discovery, network I/O, registration, leasing, distributed locking, persistence or scheduling.
+
+The distributed effect shell does not introduce another physical admission owner. Endpoint owns admission and physical settlement, Pool owns selection and local reservation accounting, Binding owns communication and session events, Lifecycle owns authorized containment and custody, and the guest owns foreign resources. SnakeBridge retains its semantic ABI and its use of the Executor port.
+
+## 3. Placement and authority resolution
 
 ```mermaid
 flowchart LR
-    subgraph A[BEAM A: caller authority]
-        App[Application / Bridge Context] --> X[Placement-aware Executor]
-        X --> Own[Local owner-session adapter]
-        X --> Resolve[Host placement resolver]
+    subgraph A["BEAM A — client"]
+        Client["Application / Context"] --> X["Distributed Executor"]
+        X --> O["Owner-session adapter"]
+        X --> Resolve["Host placement resolver"]
     end
-    subgraph B[BEAM B: execution authority]
-        In[Authenticated remote service ingress] --> R[Local authority resolver]
-        R --> P[Optional local Pool]
-        R --> E[Endpoint]
+    subgraph B["BEAM B — execution authority"]
+        I["Authenticated service ingress"] --> R["Authority-local resolver"]
+        R --> P["Optional Pool"]
+        R --> E["Endpoint"]
         P --> E
-        E --> T[Binding]
-        E --> C[Lifecycle / custody if owned]
+        E --> T["Binding"]
+        E --> L["Lifecycle / custody"]
     end
-    Own <-->|bounded owner protocol| In
-    Resolve -. route for logical authority .-> In
-    T <-->|guest protocol| G[Guest on any supported host]
-    C -. verified containment .-> G
+    Resolve -. authenticated route .-> I
+    O <-->|owner-session protocol| I
+    T <-->|foreign guest protocol| G["Guest"]
+    L -. verified containment if owned .-> G
 ```
 
-The diagram defines roles in the future effect shell, not new required Mix projects or one process per call. A distributed Executor implements the existing `Core.Executor` operations. The remote ingress resolves a registered local `Core.Service`; service handles, Registry names, task refs, local PIDs and local Publication closures never cross the node boundary as data. Worker owns the Endpoint and admission; Pool owns its local queue/reservations; gRPC or another binding owns the foreign transport; Lifecycle/provider owns verified OS custody. Guest owns the foreign heap. SnakeBridge Runtime consumes the same Executor port and generated bindings retain the same Python descriptor ABI.
+`Target.authority_id` identifies the logical authority. `Target.selector` identifies a worker, pool or supported custom service. `Target.node` selects the placement of that authority; `:local` denotes the selected local runtime, while a non-local binary label is resolved under host policy. A placement label is neither a network address nor an authentication credential.
 
-`Target.authority_id` names the logical authority, `selector` identifies the requested worker/pool/custom service, and `node` is a portable placement label. A trusted host resolver maps it to an authenticated route. A placement label is not a credential, a foreign host address or proof of current authority. `:local` resolves within the selected local runtime. Remote placements require an explicit supporting executor. Discovery and routing failure are reported distinctly from a proven non-dispatch or an uncertain submitted operation.
+The local Executor rejects unsupported placement. A distributed Executor resolves the target to an authenticated route, verifies that the destination represents the requested authority and forwards the operation through its ingress. Ingress resolves the service within that authority and calls its local Service port. Local service handles, PIDs, Registry references and closures remain local.
 
-## 3. Identity, authentication and ownership
+Unscoped invocations resolve according to current placement policy. Scoped operations resolve according to their original affinity and current authorization, not the placement of a replacement worker or pool member. A changed routing record does not transfer resource ownership. The resolver distinguishes absence of a route from failure after possible submission.
 
-The remote service protocol requires its own versioned contract and trust model. It is not the Python guest wire protocol. The transport must authenticate the caller authority/principal and destination authority, authorize operations and resource use, bound input and replay exposure, and protect confidentiality/integrity according to deployment policy. BEAM node visibility, a node cookie, a string owner ID or a matching trace ID alone does not establish application-level owner authorization.
+## 4. Inter-node contract and owner authority
 
-| Identity or evidence | Required meaning |
+The inter-node protocol is distinct from the Binding protocol used to communicate with foreign guests. It has its own version negotiation, closed message shapes, bounds, authenticated peer identities and authorization policy. The profile defines which service operations, observation operations and resource lifetimes it supports. An unsupported contract or capability is rejected before admission.
+
+| Identity | Meaning |
 | --- | --- |
-| Logical authority and placement | Routing destination; independent of current process and guest network location |
-| Authority epoch | Fences a particular routing/admission generation; fresh epoch cannot clear guest uncertainty |
-| Worker ID / incarnation | Actual execution owner and foreign incarnation; no migration by changing routing labels |
-| Foreign binding/session | Current guest lease and transport; not the inter-BEAM owner session |
-| Remote owner session | Authenticated caller principal, revocable owner association and bounded lifetime; issued and validated by the owning authority |
-| Request / attempt / selection | Correlated logical operation, semantic attempt and routing decisions; not automatically a durable deduplication key |
-| Scope / handle / generation | Exact resource membership, original owner and affinity; not a bearer permission by itself |
-| Publication correlation | Original owner session, request/attempt, scope/export identity and deadline; no proxy confirmation |
-| Observation token / source epoch / sequence | Fences advisory eligibility snapshots and invalidates stale caches |
+| Authority and placement | Logical service destination and resolved route |
+| Authority epoch | Fence for the current endpoint authority; distinct from placement membership |
+| Worker and incarnation | Execution owner and actual foreign lifetime |
+| Foreign binding and session | Communication and permission to execute at the guest |
+| Remote owner session | Authenticated principal and originating owner association, issued and validated by the destination authority |
+| Request and attempt | Correlated logical operation and semantic execution attempt |
+| Selection identity | A particular routing/eligibility decision, independent of execution identity |
+| Scope and handle | Exact owner, authority, epoch, worker, incarnation, scope membership and generation |
+| Publication correlation | Original owner session, operation and export identity, current fences and finite lifetime |
+| Observation identity | Source, epoch, subscription and sequence of advisory structural facts |
 
-The caller's local PID is monitored only at the caller-side adapter. The owning authority has its own trusted local representation of the remote owner, scoped to the authenticated owner session. Remote ingress supplies this representation to the local Service; it must not trust a request-supplied `:caller` PID. Any local proxy used for monitoring is tied to the remote owner session and revoked upon definitive abandonment or expiry. It must not outlive or impersonate the originating owner. Owner IDs are correlation data; authorization comes from the authenticated session, owner association, current fences and scope checks. Delegation or transfer is unsupported until an explicit contract exists.
+The protocol authenticates both the calling principal and destination authority. It authorizes the selected service, operation namespace, requirements and resource access; limits message sizes, ingress, outstanding calls, owner sessions and publication state; and protects confidentiality and integrity under the deployment trust policy. Cluster membership, BEAM node visibility, node cookies, owner strings and trace IDs do not independently establish resource authorization.
 
-## 4. Invocation, admission and deadlines
+Portable contracts cross the boundary through bounded, validated encodings. Executable terms, arbitrary atoms, PIDs, local references, service handles, confirmation functions, local monotonic clock readings and trusted local caller metadata are not portable protocol fields.
+
+### Owner sessions
+
+```mermaid
+stateDiagram-v2
+    [*] --> Establishing
+    Establishing --> Active: authenticated owner association
+    Establishing --> Closed: rejected or expired
+    Active --> Active: authorized renewal
+    Active --> Revoking: definitive owner loss or withdrawal
+    Active --> Revoking: bounded lease expires
+    Revoking --> Closed: admission fenced; cleanup resolved or obligation retained
+    Closed --> [*]
+```
+
+A caller-side adapter monitors the original local owner. The destination maintains a trusted authority-local owner association for the authenticated owner session. An authority-local proxy may represent that association to the existing Service interface, including its trusted `:caller` metadata. The proxy is not the original remote PID and receives no authority from request-supplied process metadata.
+
+The owner session has a finite lease, explicit renewal and revocation, and scope-specific authorization. Renewal does not extend an existing invocation deadline. Definitive caller loss withdraws its association; communication loss that prevents definitive notification is resolved by bounded lease expiry. Expiry fences further use and initiates the ordinary cleanup and uncertainty policy. Expiry is not evidence of guest quiescence or physical destruction.
+
+The authority-local association must remain valid for the lifetime of its authorized resources, not merely the forwarding task or network connection. Reconnection may resume an owner association only if the profile positively establishes continuity of the same authenticated owner session and all applicable fences. A replacement owner session cannot adopt old scopes merely by reusing an owner ID. Delegation, ownership transfer and live scope migration require a separate contract.
+
+## 5. Invocation, admission and settlement
 
 ```mermaid
 sequenceDiagram
-    participant C as Caller on A
+    participant C as Original caller
     participant X as Distributed Executor
-    participant I as Ingress on B
-    participant E as Endpoint on B
+    participant I as Remote ingress
+    participant S as Endpoint or Pool Service
+    participant E as Endpoint
     participant G as Guest
-    C->>X: Target + Request + local deadline
-    X->>X: Resolve authority; authenticate owner route
-    X->>I: Owner session, request/attempt, remaining duration
-    I->>I: Validate identity, authorization, bounds, remaining budget
-    I->>E: Local Service call with trusted local owner association
-    E->>E: Final fence, scope, readiness, requirements and admission
+    C->>X: Target, Request and finite budget
+    X->>X: Resolve route and owner association
+    X->>I: Authenticated invocation, IDs and remaining duration
+    I->>I: Validate contract, authorization and fences
+    I->>S: Service invocation with local owner association
+    S->>E: Route original affinity or select eligible worker
+    E->>E: Atomic admission and final requirements check
     alt Proven non-dispatch
-        E-->>I: Correlated rejection
-        I-->>X: Validated rejection
+        E-->>S: Correlated rejected outcome
     else Admitted
-        E->>G: Fenced guest operation
-        G-->>E: Terminal reply if available
-        E-->>I: Correlated outcome or resource publication
-        I-->>X: Authenticated delivery
+        E->>G: Fenced foreign operation
+        G-->>E: Terminal result if available
+        E-->>S: Correlated outcome or resource publication
     end
-    X-->>C: One caller settlement
+    S-->>I: Forward original settlement
+    I-->>X: Authenticated correlated delivery
+    X-->>C: Single caller settlement
 ```
 
-If a Pool is selected, its ordinary bounded queue/selection runs on the owning BEAM authority. A future cross-authority selector may rank remote structural observations, but it must not grant execution capacity. Any local reservation remains accounting only. Endpoint performs one atomic final check. Direct, pooled and scoped work use the same outcome rules. Scoped work, scope creation and cleanup are not reselected to a different worker. Independent pools do not promise global fairness.
+A selected Pool executes its ordinary bounded ingress, queueing, selection and reservation policy at the owning authority. Cross-authority selection, where supported, ranks structural observations from explicitly authorized candidates. Selection and reservation are advisory accounting, never physical capacity grants. Endpoint performs the same final admission, readiness, requirements, scope and fence checks regardless of the routing path.
 
-Allocate request and attempt identities once at the appropriate effect boundary, preserve them through forwarding, and give selection observations their own identity. A safe unscoped reselection requires authenticated, correlated positive non-dispatch evidence and an untried eligible candidate, within the original finite budget. Unknown, completed, scoped and scope-creating attempts are never automatically resubmitted. Request IDs alone do not establish exactly-once execution.
+Request and attempt identities are allocated at the originating effect boundary and preserved across forwarding. Selection observations have independent identity. Correlated results are validated at each boundary. Intermediate acknowledgments of acceptance, forwarding or transport receipt are not execution settlements.
 
-Each node measures elapsed time with its own monotonic clock; do not send absolute local clock readings as a shared deadline. Reduce the remaining budget at each queue/forwarding stage, enforce local bounded wait and keep the origin's original deadline as its ultimate caller-delivery limit. Network delay cannot be perfectly accounted for without additional timing assumptions; neither receiver-side expiry nor origin timeout proves the other side stopped. The remote protocol must document transit allowance and bounded validity, and classify ambiguous delivery conservatively. Connection/owner-session negotiation has separate finite budgets and may not reset an invocation budget.
+| Caller settlement | Evidence |
+| --- | --- |
+| `rejected` | Positive evidence that the correlated operation was not dispatched |
+| `completed` | Valid matching terminal result, including a semantic error from executed work |
+| `unknown` | Neither non-dispatch nor a matching terminal result is established at the caller boundary |
 
-## 5. Resource affinity and publication
+The caller-side attempt and the owning Endpoint can observe different facts. A terminal reply lost on the inter-node path may leave the caller with `unknown` while the Endpoint retains a known physical completion. The pure settlement contract applies to each observer's evidence. Late evidence may inform physical resolution and diagnostics; it does not produce a second caller settlement.
+
+Unscoped reselection is permitted only after authenticated, correlated positive non-dispatch evidence, to an untried eligible candidate within the original budget. Unknown or completed operations are not automatically replayed. Scope creation and scoped work are not automatically reselected. Duplicate identities are not proof of deduplication, and ordinary synchronous execution does not provide exactly-once effects.
+
+### Deadlines and control progress
+
+The original caller owns the ultimate delivery deadline. Each hop consumes the remaining duration using its own monotonic clock and imposes a local finite deadline. Queueing, route resolution, owner-session acquisition, service admission and response delivery consume the original budget. Connection and lease negotiation have their own bounded control budgets but cannot reset an invocation's remaining duration.
+
+The inter-node protocol defines transit allowance and message validity under its timing model. Absolute monotonic timestamps from different nodes are not directly comparable. A remaining duration carried in a message cannot by itself account for arbitrary unobserved network delay. The origin enforces its deadline independently; remote work and caller delivery may settle at different times. Expiry at either boundary is not proof of cessation at another boundary.
+
+Control traffic for owner-session expiry, admission withdrawal, observation invalidation and resource abandonment must retain bounded progress even when the data path is saturated. A disconnected caller has no unlimited claim on queue slots, publication state or proxy lifetime.
+
+## 6. Resource affinity and publication
+
+Scope creation establishes an owner association at the actual execution authority. Every subsequent scope operation and handle use resolves the original authority ID, authority epoch, worker ID, incarnation ID, scope identity, generation and owner association. Access is validated against current session state and exact scope membership. The optional pool route does not confer authority over another worker.
+
+A scope or handle is a descriptor, not a bearer credential, a serialized guest object or a transferable reference to a shared heap. Replacing a worker, moving a placement label or renewing an inter-node connection does not migrate live resources.
+
+### Owner-bound publication protocol
 
 ```mermaid
 sequenceDiagram
-    participant C as Original owner on A
-    participant X as Caller-side owner adapter
-    participant I as Ingress on B
-    participant E as Endpoint on B
+    participant C as Original consumer
+    participant X as Owner-side adapter
+    participant I as Authority ingress
+    participant E as Endpoint
     participant G as Guest
-    C->>X: Open scope or resource-producing operation
-    X->>I: Authenticated owner session and operation IDs
-    I->>E: Local owner-bound request
-    E->>G: Fenced invocation
-    G-->>E: Committed scoped export
-    E-->>I: Local Publication pending owner confirmation
-    I-->>X: Bounded portable result and publication correlation
-    X-->>C: Deliver pending result to originating call
-    C->>X: Owner-side receipt / confirmation
-    X->>I: Authenticated correlated confirmation
-    I->>E: Confirm under same local owner association
-    alt Valid before abandonment / expiry
-        E-->>I: Confirmed
-        I-->>X: Confirmed
-        X-->>C: Return usable resource descriptor
-    else Lost, rejected or uncertain confirmation
-        E->>E: Retire session if publication remains unresolved
-        X-->>C: Unknown publication; no usable token
+    C->>X: Resource-producing operation
+    X->>I: Owner session, operation IDs and budget
+    I->>E: Authority-local owner-bound request
+    E->>G: Fenced execution
+    G->>G: Commit exports after terminal-frame validation
+    G-->>E: Correlated resource result
+    E-->>I: Authority-local pending Publication
+    I-->>X: Pending portable export and correlation
+    X->>X: Original consumer receipt and validity checks
+    X->>I: Owner-bound confirmation
+    I->>E: Confirm under original local association
+    E-->>I: Confirmation result
+    I-->>X: Authenticated confirmation result
+    alt Publication resolved at original API boundary
+        X-->>C: Usable scope or handle
+    else Deadline, abandonment or uncertain publication
+        X-->>C: Unknown publication; no usable descriptor
+        X-->>I: Correlated abandonment if reachable
+        I->>E: Resolve or retire affected session
     end
 ```
 
-The diagram specifies a required protocol property, not an implemented remote Publication struct. The adapter must preserve the original caller through every forwarding hop; it must not confirm merely because ingress or a remote task received a result. The origin exposes a resource as usable only at its confirmed API boundary. A lost final acknowledgment is not proof that the original owner acquired a usable resource. The protocol needs a positive terminal delivery or abandonment resolution; if that cannot be established, retire the affected session. Conservative bounded owner-session retirement is the default. A separately qualified owner-correlated lookup/release protocol may later resolve individual publications without retiring all resources.
+The remote protocol transports only bounded resource descriptors and publication correlation. `%Snakepit.Core.Publication{}` and its confirmation function remain at the owning authority. The ingress can translate an authenticated original-owner receipt into a local confirmation through the trusted owner association; receipt by ingress, forwarding task or transport does not substitute for the originating consumer.
 
-Scope operations resolve by the original authority/epoch, worker/incarnation and exact scope/owner association. A pool name, node relocation or replacement worker does not change this affinity. Cleanup of old scopes remains routed to their original owner while that owner can validly act; otherwise revoke local usability and preserve unresolved obligations. A resource token is not a serialized Python object or proof of access. Remote owner loss triggers the same scoped cleanup/uncertainty handling as local owner loss, with the remote owner's lease and authentication as additional evidence.
+Resource publication separates four facts:
 
-## 6. Advisory observations and partition behavior
+| Fact | Authority |
+| --- | --- |
+| Foreign operation settled and exports committed | Guest and Endpoint |
+| Pending host resource routes associated with the original owner | Endpoint |
+| Confirmed resource delivery at the original API boundary | Original consumer adapter |
+| Abandonment, revocation and unresolved cleanup | Endpoint and Guest, under the relevant owner/session fences |
 
-A distributed observation adapter can expose the optional local Executor `describe`, `subscribe` and `unsubscribe` callbacks to the local consuming Pool. Translate remote observation identity into effect-local subscription tokens and source monitors; never transmit a remote PID/ref as a portable capability. On loss, invalidate the cached descriptor; on reconnect, establish a new observation source/token and baseline snapshot. Ignore stale epoch/token/sequence events. Eligibility updates carry bounded structural facts, not per-RPC capacity claims. Remote eligibility is advisory and may be stale even while a connection looks healthy.
+The protocol correlates publication to the original request and attempt, scope/export identity, owner session, destination authority, session fence and finite deadline. A scope-open operation returns `{:ok, scope}` only after confirmed publication; uncertain creation returns `scope_open_unknown` without a usable descriptor. Ordinary copied results do not require a resource publication handshake.
 
-| Event | Caller-visible rule | Authority rule |
+A lost final confirmation reply may leave the Endpoint and original consumer with different publication knowledge. Acknowledgment by one side does not establish delivery to the other. The consumer does not expose the resource after uncertain confirmation. The protocol must retain enough bounded delivery/abandonment correlation to resolve that uncertainty, including after the local confirmation function has returned. Definitive abandonment, unresolved publication expiry or owner-session loss invokes conservative retirement of the affected guest session when publication cannot be positively resolved. A healthy inter-node connection or continued owner-session renewal cannot silently clear an unresolved publication.
+
+The default resolution is retirement, route revocation and cleanup under the [lifetime contracts](../evolution-contracts.md). A future granular recovery protocol may support authenticated owner-correlated lookup or release of a particular export; it does not replay creation, transfer ownership or change the neutral resource identity.
+
+Owner loss fences its resources and initiates scoped cleanup according to the same rules as local ownership loss. If the original authority cannot validly act, local usability is revoked and unresolved obligations remain with the recovery authority. Physical reclamation, logical cleanup and caller delivery are independent facts.
+
+## 7. Structural observations and cross-authority selection
+
+An observation adapter may implement the optional Executor description and subscription operations for remote services. It maps authenticated portable observation streams to the local subscription contract; subscription references, source PIDs and monitor references remain effect-local.
+
+```mermaid
+flowchart LR
+    E1["Authority A: Endpoint"] --> O1["Structural observations"]
+    E2["Authority B: Endpoint"] --> O2["Structural observations"]
+    O1 --> A["Observation adapter"]
+    O2 --> A
+    A --> S["Selector / local Pool"]
+    S --> R["Route selected attempt"]
+    R --> E1
+    R --> E2
+    E1 -. final admission .-> G1["Guest A"]
+    E2 -. final admission .-> G2["Guest B"]
+```
+
+A snapshot includes fenced endpoint identity, readiness, lifecycle, transport and admission state, capabilities and bounded resource facts. Changes carry source, epoch and sequence correlation. Loss of the source invalidates its advisory eligibility; reconnect establishes a valid baseline under a current observation identity. Stale updates cannot restore eligibility. A remote snapshot can remain stale even while its connection is live.
+
+Independent selectors do not acquire shared capacity by observing availability. Endpoint remains the only physical admission authority. No global fairness, globally atomic reservation or shared queue ordering is implied. A profile that offers such additional guarantees must define and own the corresponding coordination separately from the functional core.
+
+## 8. Failure boundaries and partitions
+
+| Event | Caller and routing behavior | Execution and resource authority |
 | --- | --- | --- |
-| Placement absent before submission | Rejected only when no dispatch is established | No execution or reservation claim at absent target |
-| Transport loss after possible submission | Unknown unless a valid matching terminal or positive non-dispatch proof exists | Original Endpoint may still execute; do not replay |
-| Origin timeout or owner process death | No later successful caller delivery on that attempt | Revoke/expire owner session; bound cleanup; uncertainty persists |
-| Remote owner-session expiry | Resource route unavailable | Revocation, cleanup and quarantine as needed; expiry does not prove foreign cessation |
-| Remote eligibility source lost | Remove advisory eligibility | Endpoint's physical authority is unchanged |
-| Execution authority node restarts | Old epoch/resource routes invalid | Recover custody; require positive guest evidence or replacement before readmission |
-| Network partition splits authorities | No automatic transfer or same-incarnation readmission | Both sides must respect exclusive claims; without evidence fail closed |
-| Guest lease lost independently | Same guest outcome/cleanup rules as local execution | Remote owner-session health cannot prove guest safety |
+| Route unavailable before submission | Correlated rejection if non-dispatch is established | No claim on absent target |
+| Delivery lost after possible submission | Unknown unless valid matching terminal or positive non-dispatch evidence exists | Original Endpoint may still execute; no automatic replay |
+| Original caller times out or dies | No later successful delivery on that attempt; abandon unresolved publication | Expire or revoke owner association as appropriate; retain physical settlement facts |
+| Remote owner session expires | Resource use through that association is unavailable | Fence access, initiate cleanup; expiry does not establish cessation |
+| Observation source disappears | Invalidate advisory eligibility | Endpoint capacity and custody are unchanged |
+| Execution authority restarts | Old epoch and resource routes invalid | Recover original custody obligations; positive guest evidence or replacement before readmission |
+| Inter-node partition | No inferred non-dispatch, automatic ownership transfer or resource migration | Respect exclusive authority; fail closed where authority or safety cannot be proved |
+| Foreign guest session fails independently | Ordinary guest failure and outcome semantics | Apply incarnation, cleanup and quarantine rules; inter-node health does not repair guest state |
 
-## 7. Authority transfer, replacement and custody
+```mermaid
+flowchart TB
+    Loss["Connection, node or authority loss"] --> Evidence{"Positive correlated evidence?"}
+    Evidence -->|Non-dispatch| Reject["Rejected"]
+    Evidence -->|Matching terminal| Complete["Completed physical result"]
+    Evidence -->|Neither| Unknown["Unknown at observer"]
+    Complete --> Publication{"Unresolved resource delivery?"}
+    Publication -->|Yes| Withdraw["Withdraw affected session admission"]
+    Unknown --> Safety{"Execution or cleanup safety unresolved?"}
+    Safety -->|Yes| Withdraw
+    Withdraw --> Recover["Resolve original obligations or replace incarnation"]
+    Publication -->|No| Keep["Retain known settlement"]
+    Safety -->|No| Keep
+```
+
+Loss of a caller-to-authority connection does not itself prove loss of the foreign guest session. A destination that retains valid execution authority may settle previously admitted work. It cannot bypass owner expiry, delivery uncertainty or applicable guest safety rules. Network partition handling preserves known facts instead of treating node membership as an execution or cleanup oracle.
+
+## 9. Authority transfer, recovery and custody
+
+Placement, authority, guest incarnation and physical containment have independent lifetimes. Authority transfer fences the prior admission owner. Custody transfer establishes exclusive control of the actual recorded containment. Reclamation is performed only by a provider authorized to act on that containment.
 
 ```mermaid
 flowchart TD
-    Need[Move or replace execution authority] --> Withdraw[Withdraw old admission]
-    Withdraw --> Check{Positive exclusive authority and old-owner resolution?}
-    Check -->|no| Hold[Unavailable; retain obligations]
-    Check -->|yes| Clean{Verified quiescence and clean handoff?}
-    Clean -->|yes| Reuse[New authority epoch and new authenticated guest session]
-    Clean -->|no| Retire[Authorized reclamation or external verified replacement]
-    Retire --> Verify{Positive evidence of new incarnation?}
-    Verify -->|no| Hold
-    Verify -->|yes| Reuse
-    Reuse --> Ready[Peer proof, negotiation, warmup, approval]
-    Ready --> Admit[New admission; old scope tokens invalid]
+    Move["Authority relocation or replacement"] --> Fence["Withdraw and fence old admission"]
+    Fence --> Claim{"Exclusive authority established?"}
+    Claim -->|No| Hold["Unavailable; retain obligations"]
+    Claim -->|Yes| Safe{"Positive quiescence and clean handoff or qualified recovery?"}
+    Safe -->|Yes| Retain["Retain verified incarnation"]
+    Safe -->|No| Replace["Authorized reclamation or verified external replacement"]
+    Replace --> Verify{"Fresh incarnation positively verified?"}
+    Verify -->|No| Hold
+    Verify -->|Yes| Establish["Establish current authority epoch and session"]
+    Retain --> Establish
+    Establish --> Ready["Peer authentication, compatibility and workload readiness"]
+    Ready --> Admit["Admit under current fences; old scopes invalid"]
 ```
 
-Placement transfer is not custody transfer. Only the authorized lifecycle provider may reclaim the actual owned containment, under a valid exclusive recovery-store claim and original recorded identity. A remote attached endpoint grants no reclamation authority. A new BEAM epoch, new service registration, node-down notice, lock expiration or new guest lease cannot prove that previous execution stopped. Host-coordination mechanisms must provide the required authority fencing at the controlled resource, not simply select a leader. If no such guarantee exists, do not transfer authority or reuse the incarnation. Verified replacement remains the default after unresolved uncertainty. Clean voluntary handoff or separately qualified positive recovery may retain a guest only after the lifetime and custody contracts are satisfied. Old scopes are revoked, not moved.
+A placement service may select the destination for an authority but does not, by selection alone, exclude the previous owner. Host-selected coordination must enforce the required fencing at the actual controlled resource. Leader election, node-down notices, expired distributed locks, changed DNS records, new service registration and fresh host epochs are not evidence that previously admitted execution stopped.
 
-## 8. Durable jobs and resumption
+An owned worker retains its original durable containment obligation until authorized positive reclamation and record retirement. Custody uses the exclusive recovery-store and provider contracts in [owned containment and durable custody](../diagrams/09_owned_custody.md). A remote attached guest grants session access but no operating-system reclamation rights. If an authority cannot establish the applicable exclusive claim, it cannot perform unilateral destructive recovery or readmit the uncertain incarnation.
 
-Durable jobs extend beyond distributed synchronous invocation. Their distinct submission contract requires persistent acceptance identity, authorized result ownership and retrieval, status/progress, retention, cancellation semantics, crash recovery and explicit replay policy. A job can contain application-level checkpoints or idempotent operations, but arbitrary Python state cannot be reconstructed from a trace, request ID or timeout. Durable acceptance is not a confirmed Python side effect; durable result publication is not automatic heap migration.
+Verified replacement is the default after unresolved execution, cleanup or publication uncertainty. Clean voluntary handoff and qualified positive same-incarnation recovery remain possible under the lifetime contracts. Neither a fresh owner session nor a fresh guest lease clears uncertainty from an older execution. Old scopes are revoked rather than silently migrated. A preserved incarnation still requires current authentication, capability checks, valid authority and the profile's readiness policy.
+
+## 10. Durable distributed jobs
+
+A durable job profile defines an explicit asynchronous submission contract. Its authority owns persisted acceptance, execution attempts, authorized result publication, status, retention, cancellation and recovery. It invokes ordinary neutral execution ports for individual execution effects.
 
 ```mermaid
 flowchart LR
-    Client[Job client] --> Submit[Explicit durable submit]
-    Submit --> Store[Durable acceptance / job state owner]
-    Store --> Runner[Authorized job runner]
-    Runner --> Exec[Ordinary Executor / Endpoint]
-    Exec --> Result[Correlated effect outcomes]
-    Result --> Store
+    Client["Job client"] --> Submit["Authenticated submit"]
+    Submit --> Store["Durable job authority / store"]
+    Store --> Runner["Authorized job runner"]
+    Runner --> X["Core.Executor"]
+    X --> E["Endpoint and guest"]
+    E --> Outcome["Correlated attempt outcome"]
+    Outcome --> Runner
+    Runner --> Store
     Client -->|status / result / cancel| Store
 ```
 
-This is a future application/job-control profile. Its persistence and coordination choices depend on declared durability, delivery and failover guarantees. It may invoke the neutral execution ports but must not alter synchronous `Outcome` semantics or place a generic ledger in Core. Cancellation is an explicit requested/confirmed/unknown lifecycle, not a promise of arbitrary interruption.
-
-## 9. Qualification of a distributed profile
-
-| Case | Required behavior |
+| Job contract | Required semantics |
 | --- | --- |
-| Local and remote placement | Same invocation and scoped resource semantics; local executor rejects unsupported placement |
-| Untrusted or stale owner/session/authority | No invocation or resource access; no process-local metadata accepted from the wire |
-| Lost request, terminal or publication confirmation | Correct rejected/unknown boundary; no duplicate effect, false success or inaccessible usable export |
-| Partition before/after admission | No authority transfer from mere membership loss; no automatic uncertain replay |
-| Stale observation and competing selectors | Cache invalidated; Endpoint enforces physical capacity once |
-| Owner death, timeout and session expiry | Original resource association retained until resolved/revoked; no inferred cessation |
-| Node restart and authority transfer | Old routes fenced; verified custody and positive quiescence/replacement before new admission |
-| Multi-hop deadlines | No reset of original caller budget; bounded forwarding and conservative transit handling |
-| Independent transports and Python guests | BEAM placement protocol distinct from guest binding and semantic ABI |
-| Durable job acceptance and recovery, if supported | Separate persisted acceptance/result state, authorized retrieval and explicit effect/replay guarantees |
+| Acceptance | Persistent job identity and authoritative acceptance evidence; explicit handling of lost submit replies |
+| Execution attempts | Correlated execution identities and declared authorization, timeout and replay policy |
+| Recovery | Reconcile persisted job state with known attempt settlements and unresolved effects |
+| Result publication | Authorized retrieval, result identity, declared durability and retention; no implicit live-resource transfer |
+| Cancellation | Requested, confirmed or unresolved cancellation, with an explicit effect boundary |
+| Retention and deletion | Defined result expiry, abandonment and administrative recovery policy |
 
-All supporting profiles retain the [skeleton safety invariants](../requirements.md#cross-cutting-safety-requirements) and [lifetime contracts](../evolution-contracts.md). There is no requirement to implement distributed coordination, a durable job store or alternative execution profiles in the local skeleton.
+Durable acceptance does not prove completion of a foreign operation. Persistence of an unknown outcome does not make it replayable. A job may use application checkpoints, transactional effects or operation-specific idempotency, but arbitrary guest state and external side effects cannot be reconstructed from request IDs or traces.
+
+A durable copied result is distinct from a live scoped resource. A job profile exposing live resources must establish its own explicit live owner association, affinity and lifetime; a persisted handle cannot restore ownership after expiry or replacement. Durable execution does not imply heap migration or automatic resumption of arbitrary Python code.
+
+The job authority's storage, crash ordering, deduplication, coordination and recovery mechanisms belong to that profile, not to `Core.Attempt`, Endpoint admission or ordinary synchronous outcome semantics. Durable execution can use local or distributed synchronous authority without changing the Python descriptor ABI.
+
+## 11. Distributed profile conformance
+
+A supported distributed synchronous profile satisfies the following behavioral contracts in addition to the [system requirements](../requirements.md), [lifetime contracts](../evolution-contracts.md) and applicable [qualification cases](../qualification.md).
+
+| Concern | Required behavior |
+| --- | --- |
+| Placement | Local and remote services share invocation and scope semantics. Unsupported placement is explicit. |
+| Protocol separation | Inter-node service ingress and foreign Binding are independently negotiated and authenticated. |
+| Functional core | Portable contracts and deterministic settlement retain their meaning. Local process objects never become portable values. |
+| Authentication and owner sessions | Untrusted, stale or expired associations cannot invoke or use resources. Owner proxies cannot outlive authorized association. |
+| Correlation and replay | Lost request or terminal delivery preserves rejected/completed/unknown distinctions; no unsafe automatic replay. |
+| Publication | Resource delivery is bound to the original consumer; uncertain final delivery cannot expose a usable descriptor or leave an unresolved export indefinitely. |
+| Affinity | Placement changes, restart and replacement never revive or relocate old scope identities. |
+| Admission | Stale observations, concurrent selectors and independent pools cannot duplicate physical capacity. |
+| Deadlines and backpressure | No forwarding hop resets the original budget; ingress and control state are bounded. |
+| Partitions and owner loss | No inferred cessation, clean handoff or custody transfer from communication failure. |
+| Authority transfer | Old admission is fenced; original custody obligations remain authoritative; readmission requires verified safety or replacement. |
+| Durable jobs, where supported | Persistent acceptance and retrieval, explicit attempt recovery and declared replay semantics remain separate from synchronous invocation. |
+
+Distributed execution preserves the local functional core, the neutral Executor and Service interfaces, Endpoint admission, original resource affinity and the independent foreign Binding. The additional responsibilities are authenticated authority resolution, bounded inter-node ownership and delivery, and any explicitly selected placement and recovery coordination.

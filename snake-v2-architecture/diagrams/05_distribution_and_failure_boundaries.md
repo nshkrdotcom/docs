@@ -1,100 +1,242 @@
 # 05 — Distribution and failure boundaries
 
-[Architecture index](../README.md) · [Architecture contracts](../decisions.md)
+[Architecture](../README.md) · [Diagram atlas](README.md) · [Interfaces](../interfaces.md) · [Lifetime contracts](../evolution-contracts.md)
 
-## 1. Portable authority is separate from connection placement
+## 1. Authority placement and guest placement
+
+Snakepit separates logical execution identity, BEAM authority placement, foreign transport and operating-system custody. A foreign guest may reside on a different host without moving the BEAM authority that admits and settles its work.
 
 ```mermaid
 flowchart LR
-    T[Target: authority, selector, node] --> X[Executor with local Runtime.Ref]
-    X --> E[Endpoint: authority epoch, worker, incarnation]
-    E --> B[Binding: local reference + session identity]
-    B --> G[Guest at configured network endpoint]
+    subgraph Host[Local BEAM authority]
+        T[Portable Target] --> X[Executor]
+        Ref[Explicit Runtime.Ref] --> X
+        X --> R[Service resolution]
+        R -->|Direct| E[Endpoint]
+        R -->|Pooled| P[Pool]
+        P --> E
+        E --> B[Binding]
+    end
+    B <-->|Authenticated foreign protocol| G[Guest on local or network host]
+    L[Lifecycle if owned] -. verified containment .-> G
 ```
 
-`Target.node` is optional BEAM authority placement; initial composition accepts local placement only. A remote guest already works through an authenticated binding to the local authority. `Runtime.Ref`, subscriber refs, local PIDs, monotonic readings and credential paths are effect-local and not part of the portable request. Request and attempt IDs are bounded strings and trace spans propagate causality, not authorization.
+`Target` consists of a logical authority, selector and BEAM placement label. The standard local Executor supports `:local`. `Runtime.Ref` selects the local Registry; a resolved service or binding handle belongs to its local effect owner. Guest addresses and channel credentials belong to Binding configuration. A placement label is neither a network address nor a credential.
 
-| Identity | Meaning |
+| Dimension | Skeleton profile | Future profile |
+| --- | --- | --- |
+| BEAM execution authority | Local, explicitly resolved Runtime and Service. | Authenticated remote authority resolution and ingress. |
+| Guest transport | Unary gRPC or a compatible explicitly configured Binding. | Additional transports under their own negotiated contracts. |
+| Guest custody | External attachment or verified Systemd-owned containment. | Additional providers or qualified custody transfer. |
+| Work acceptance | Bounded synchronous invocation and scoped resources. | Separate durable job submission, retrieval and recovery. |
+
+The dimensions are independent. A network guest is not a distributed BEAM service; a distributed BEAM service does not require durable jobs. The [functional core](12_functional_core.md) defines the common data and ports.
+
+## 2. Identity, authority and correlation
+
+```mermaid
+flowchart TD
+    A[Logical authority and epoch] --> W[Worker and incarnation]
+    W --> S[Current binding and leased session]
+    S --> I[Request and attempt correlation]
+    S --> R[Scope and generation]
+    O[Original authorized owner] --> R
+    R --> H[Handle identity and kind]
+    I --> P[Resource publication correlation]
+    O --> P
+    R --> P
+    T[Trace and spans] -. diagnostic causality .-> I
+    V[Observation token and sequence] -. advisory identity .-> W
+```
+
+| Identity | Contract |
 | --- | --- |
-| Authority ID / epoch | Logical owner and current scope-routing generation |
-| Worker ID / incarnation | Logical endpoint and actual foreign execution incarnation |
-| Binding reference / session ID | Current local binding event source and leased wire session |
-| Request / semantic attempt / selection | Logical operation, semantic submission and distinct routing observations; no implicit deduplication |
-| Scope / handle / owner / publication | Resource identity, original owner association and pre-dispatch publication correlation; not a replay key |
-| Trace / span | Diagnostic causal relationship; not retry key |
-| Eligibility token / sequence | Local observation source and order within current epoch |
-| Generation ID / ABI | Compiler artifact identity and structural runtime compatibility |
+| Authority ID and epoch | Logical execution authority and current routing/admission generation. An epoch fences old routes; it is not recovery evidence. |
+| Worker ID and incarnation | Logical endpoint and actual foreign execution incarnation. Replacement requires positive evidence of a different incarnation. |
+| Binding reference and session ID | Local event source and current foreign lease. The local reference is never a portable token. |
+| Request and attempt IDs | Logical operation and semantic attempt. Preserved across forwarding and safe candidate reselection. |
+| Selection identity | Routing decision distinct from semantic execution; cannot grant admission. |
+| Scope and handle | Original authority, worker, incarnation, owner, scope/generation and object identity; exact affinity and membership required. |
+| Publication correlation | Original operation, owner, scope/export and session association, established before exposing the result. |
+| Observation token and sequence | Fenced advisory source and ordering within its epoch; not a physical reservation. |
+| Trace and span IDs | Diagnostic causality, independent of authorization and retry identity. |
+| Generation ID and ABI | Generated artifact identity and semantic descriptor compatibility. |
 
-## 2. Three outcomes, separate future eligibility
+Portable identifiers are bounded data. Local PIDs, monitors, task and subscription references, service handles, `Runtime.Ref`, publication closures, credential paths and absolute monotonic readings remain within the effect shell. Scope and handle identity alone is not authorization. Neither operation correlation nor trace identity is an implicit replay or deduplication key.
+
+## 3. Execution outcome and caller observation
 
 ```mermaid
 stateDiagram-v2
     [*] --> Pending
-    Pending --> Rejected: positive non-dispatch evidence
-    Pending --> Submitted: possible dispatch
-    Submitted --> Completed: validated terminal result
-    Submitted --> Unknown: lost result or uncertain execution
-    Submitted --> Rejected: positive non-dispatch result from binding / guest
-    Completed --> [*]
+    Pending --> Rejected: Positive evidence of no dispatch
+    Pending --> PossibleDispatch: Submission may occur
+    PossibleDispatch --> Rejected: Correlated positive non-dispatch evidence
+    PossibleDispatch --> Completed: Matching validated completed terminal
+    PossibleDispatch --> Unknown: Uncertain effect or invalid terminal
     Rejected --> [*]
+    Completed --> [*]
     Unknown --> [*]
 ```
 
-A completed outcome can contain a semantic error. A rejected outcome establishes the operation was not dispatched/effected according to its contract. An unknown outcome establishes neither success nor cessation. Only a valid matching terminal result is accepted. No automatic replay of unknown work. Pool reselection after recognized pre-dispatch rejections retains the original deadline/correlation, is unscoped only, and excludes tried candidates. It is not a new executed attempt.
+| Outcome | Meaning | Automatic reselection |
+| --- | --- | --- |
+| `rejected` | Positive evidence that the operation was not dispatched/effected according to its contract. | Only the bounded, recognized unscoped cases in [Execution paths](03_execution_paths.md). |
+| `completed` | A matching validated terminal result, including a semantic exception. | Never. |
+| `unknown` | No valid terminal or non-dispatch proof at the settling boundary. | Never. |
 
-## 3. Binding loss while an invocation is in flight
+The pure Attempt reducer makes settlement decisions from correlated evidence; Endpoint interprets effects and owns the physical attempt. A terminal outcome is not permission for future admission. A completed exception does not reverse prior effects. Unknown does not assert either success or cessation.
+
+```mermaid
+flowchart TD
+    E[Guest or transport evidence] --> S[Endpoint physical settlement]
+    S --> V[Execution outcome]
+    S --> R{Committed resource result?}
+    R -->|yes| P[Original-owner publication]
+    R -->|no| D[Ordinary caller delivery]
+    P -->|Confirmed| D
+    P -->|Unresolved| Q[Retire affected session]
+    C[Caller deadline or abandonment] -. bounds .-> D
+    C -. bounds .-> P
+    Q --> F[Revoke resource usability]
+    F --> K[Logical cleanup or custody resolution]
+```
+
+Physical settlement, publication, caller delivery and cleanup are separate facts. A caller can receive unknown delivery while Endpoint has a completed physical outcome. A known result cannot become positive non-dispatch because an intermediary lost it. A caller deadline, dead task or lost reply never proves execution stopped. A late matching terminal may establish safety-relevant facts without changing a settled caller response. No revoked scope or handle is revived by late evidence.
+
+## 4. Binding and session loss
+
+The session-bearing Binding supplies a current event-source reference and negotiated fence. Endpoint accepts loss evidence only from the current source and expected worker/incarnation/session; it also monitors source death. A valid matching peer session-loss rejection enters the same withdrawal path. Stale events cannot invalidate a newer binding or establish a clean handoff.
 
 ```mermaid
 sequenceDiagram
     participant E as Endpoint
-    participant S as gRPC Session
-    participant G as Guest lease + execution
-    E->>S: current binding / session
-    S->>G: execute request
-    Note over G: execution may continue
-    S-->>E: fenced session_lost event
-    E->>E: withdraw future eligibility
-    alt validated terminal result arrives
-        E->>E: preserve completed result; resources may be revoked
-    else no terminal evidence
-        E->>E: settle unknown; quarantine incarnation
+    participant B as Binding / Session
+    participant G as Guest lease and execution
+    E->>B: Execute current fenced request
+    B->>G: Authenticated Invoke
+    Note over G: Foreign execution may continue independently
+    B-->>E: Current fenced loss evidence
+    E->>E: Withdraw eligibility and revoke old routes
+    alt Correlated completed terminal established
+        E->>E: Preserve physical completion
+        E->>E: Resolve or abandon caller delivery
+    else Positive non-dispatch established
+        E->>E: Preserve rejected settlement
+    else No valid settlement evidence
+        E->>E: Settle unknown and quarantine incarnation
     end
-    Note over E,G: session loss does not prove cleanup or cessation
+    E->>E: Retain unresolved publication and cleanup obligations
+    Note over E,G: Connection loss is not cessation or cleanup proof
 ```
 
-The envelope contains `Frame.protocol` and `session_id`; the local event uses these identities without altering the wire envelope. Binding hello exposes current session/fence facts. Endpoint verifies current reference, worker, incarnation and session, and monitors source death. Valid peer `session_lost` rejections also initiate loss handling. The lease may still be active, cleanup may be pending, or cleanup may fail. A guest must not admit replacement authority merely because a socket closed. If loss occurs idle, local access is revoked and future work unavailable; if uncertainty exists, preserve whole-incarnation quarantine. Attached recovery defaults to verified replacement after unresolved uncertainty; reuse requires positively proven recovery or clean handoff, not a new lease. Owned replacement needs valid custody plus positive reclamation evidence; same-incarnation reuse also requires current custody and peer proof.
+The wire frame and body identities remain distinct: `Frame.protocol` identifies the protobuf envelope; the negotiated body carries the session and operation fences. The local binding event is not a new RPC or protobuf field. A session-bearing transport can abandon a connection and cease renewal without advertising a clean Close.
 
-## 4. Failure-domain matrix
+Idle loss withdraws readiness and revokes session-bound routes. Active loss additionally requires physical settlement of the admitted attempt. If execution, resource publication or cleanup is unresolved, the incarnation is unsafe. The guest may still be executing or cleaning resources; neither the absence of a socket nor lease expiry proves otherwise. Guest safety state persists across a new host epoch or connection.
 
-| Failure | Local settlement and authority | What cannot be inferred |
-| --- | --- | --- |
-| Missing target, rejected readiness or unsupported requirement | Rejected before dispatch if proven | No remote effect was attempted through that route; no claim of remote state |
-| Pool loses local task | Unknown to caller if possible dispatch; Endpoint owns physical truth; retire session on unresolved resource publication | Endpoint did not necessarily stop |
-| Session fails idle | Withdraw eligibility, revoke old local routes | Guest scopes were not necessarily finalized |
-| Session fails active | Separate current attempt settlement; may be unknown | Cannot replay or resume merely by reconnecting |
-| Guest reports completed Python exception | Completed error; apply explicit resource rules | Prior effects are not undone |
-| Cursor advances then cannot encode | Terminal invalidation with bounded error if deliverable | Item cannot be replayed; cleanup may fail |
-| Caller dies | Bound local settlement and owner cleanup; quarantine if unknown | Foreign computation may still execute |
-| Owned OS launch receipt lost | Recover original immutable intent | No proof of absence or permission to launch again |
-| Custody authority lost | Withdraw admission, quarantine locally | No unilateral reclamation or replacement permission |
-| BEAM authority restarts | New routes/epochs; inspect declared owned stores | No automatic old handle restoration |
+### Reconnection and readmission
 
-## Contract negotiation and upgrade boundary
+```mermaid
+flowchart TD
+    Loss[Binding loss or withdrawn authority] --> Revoke[Withdraw admission and revoke affected routes]
+    Revoke --> Resolve{Positive clean handoff established?}
+    Resolve -->|yes| Claim[Authorize fresh session and route epoch]
+    Resolve -->|no| Hold[Retain unsafe or unresolved obligations]
+    Hold --> Replacement{Verified different incarnation?}
+    Replacement -->|yes| Claim
+    Replacement -->|no| Recover{Qualified positive recovery established?}
+    Recover -->|no| Block[Unavailable or quarantined]
+    Recover -->|yes| Claim
+    Claim --> Cust{Owned Endpoint?}
+    Cust -->|yes| Check{Current custody and launch-bound peer proof?}
+    Check -->|no| Block
+    Check -->|yes| Ready[Negotiate, evaluate readiness and warmup]
+    Cust -->|no| Ready
+```
 
-A matching protobuf schema alone is insufficient. The authenticated handshake establishes a supported frame/body/capability profile before readiness; semantic operation namespaces and generated ABI are distinct. Close authority-bearing shapes on both sides; agree value domains and limits through shared fixtures. Compatible releases can use the same contract; incompatible releases must negotiate a supported combination or fail closed. Broader mixed-version support depends on tested implementations, not global version pins. See [evolution contracts](../evolution-contracts.md#4-contract-evolution-and-wire-compatibility).
+After unresolved uncertainty, verified replacement is the default. Same-incarnation recovery requires the full positive evidence specified in [Publication and recovery](08_publication_and_recovery.md), including fencing, quiescence, resolved resource/activity obligations and authorization. A new lease or authority epoch cannot by itself satisfy that contract. Clean voluntary handoff is distinct from recovery after an unsafe event. Old scope tokens remain revoked in either case.
 
-## 5. Distributed authority profile
+An attached Endpoint can withdraw its session and local access, but cannot claim foreign process destruction. An owned Endpoint requires the Lifecycle's exclusive custody and actual containment evidence. Authorized reclamation and positive absence precede replacement of unresolved owned containment. See [Owned containment and durable custody](09_owned_custody.md).
+
+## 5. Failure domains and obligations
 
 ```mermaid
 flowchart LR
-    C[Caller on BEAM A] --> X[Future placement-aware Executor]
-    X -. authenticated owner protocol .-> S[Service on BEAM B]
-    S --> E[Endpoint owner]
-    E --> G[Foreign Guest]
+    C[Caller and delivery] --> P[Pool queue and selection]
+    P --> E[Endpoint admission and settlement]
+    E --> B[Binding and session]
+    B --> G[Guest execution and heap]
+    E -. owned authority .-> L[Lifecycle]
+    L --> M[Containment provider]
+    L --> S[Durable custody store]
 ```
 
-The diagram illustrates a future execution profile, not a supported node placement in the skeleton. The [functional core](12_functional_core.md) establishes the neutral boundary, and [distributed execution](../future/05-distributed-execution.md) defines remote owner sessions, placement, authority, admission, fencing, deadline propagation, partition and publication semantics, plus separate durable-work acceptance.
+Each domain owns its own state and evidence. Loss of an upstream process does not prove that downstream effects ceased. Loss of a transport does not establish guest cleanup. Loss of a custody process does not remove a durable launch obligation.
 
-See [wire protocol and compatibility](10_wire_and_compatibility.md) for negotiation and framing.
+| Failure or event | Required response | Boundary of the evidence |
+| --- | --- | --- |
+| Target resolution fails before dispatch | Reject if non-dispatch is established. | No effect through that route; no inference about an unrelated guest. |
+| Readiness or admission rejects a request | Return matching rejection. | No dispatch for that request; selection is not a reservation. |
+| Pool queue deadline before submission | Remove the job and settle rejection. | No submitted attempt for that job. |
+| Pool loses task after possible submission | Abandon caller delivery or settle unknown as appropriate; Endpoint retains physical authority. | Task death does not stop foreign work. |
+| Caller dies or deadline expires | End caller delivery; resolve owner cleanup and pending resource publication. | No inferred foreign cancellation. |
+| Idle binding/session loss | Withdraw readiness and revoke local routes. | No proof of guest cleanup or safe handoff. |
+| Active binding/session loss | Correlate physical evidence; quarantine unresolved execution. | No inferred cessation, replay permission or rollback. |
+| Malformed or mismatched terminal after possible dispatch | Refuse the result; settle unknown absent valid evidence. | No proof of non-dispatch. |
+| Completed semantic exception | Preserve completed error and applicable cleanup obligations. | Previous effects are not undone. |
+| Cursor advancement followed by export/encoding failure | Invalidate cursor and return bounded completed error if deliverable. | Consumed item is not replayable; cleanup is separate. |
+| Owner-bound publication unresolved | Retire affected session, revoke routes and preserve known settlement. | A committed export or proxy receipt is not owner delivery. |
+| Finalizer fails or cleanup remains unknown | Preserve unresolved obligation; quarantine where required. | No automatic arbitrary finalizer replay or successful cleanup claim. |
+| Endpoint or BEAM authority restarts | Fence old routes and establish authorized readmission. Reconcile owned stores. | Restart does not reset guest incarnation safety. |
+| Owned launch reply lost | Resolve original durable intent and actual containment under valid authority. | No positive absence or permission to duplicate launch. |
+| Custody authority lost | Withdraw admission; retain unresolved record. | No unilateral reclamation or transfer permission. |
+| Positive physical reclamation | Resolve physical custody under the record contract. | Destruction does not establish logical finalizer success or reversal of external effects. |
+
+The caller-facing error, physical attempt status, local eligibility, unresolved cleanup diagnostics and custody status may differ without contradiction. Diagnostics are bounded projections of the authoritative state, not an independent state owner or remote heap census.
+
+## 6. Negotiated compatibility
+
+```mermaid
+flowchart TD
+    Peer[Authenticated peer] --> Envelope{Supported frame protocol?}
+    Envelope -->|yes| Body{Supported body and fence contract?}
+    Body -->|yes| Caps{Capability schema and required guarantees?}
+    Caps -->|yes| Session[Authorized session and limits]
+    Session --> Ready[Endpoint readiness and admission]
+    Desc[Generated descriptor ABI] --> Host[Host semantic and generation checks]
+    Host --> Ready
+    Envelope -->|no| Deny[Reject without execution]
+    Body -->|no| Deny
+    Caps -->|no| Deny
+```
+
+Envelope, body, capabilities, operation namespaces, generated descriptor ABI, artifact approval and persistent custody formats are independently identified contracts. Protobuf schema compatibility does not establish body or Python semantic compatibility. Authenticated negotiation establishes a supported combination before readiness. Each operation is still subject to its namespace, trust, bounds, scope and capability checks.
+
+The skeleton gRPC profile requires frame protocol 1, `snakepit.body/2` and supported `snakepit.future/1` capability data. Python operation namespace `snakebridge.python/2` and descriptor ABI 2 identify separate semantic boundaries. Compatible product releases may share these contracts. Unsupported profiles are rejected; a later negotiated combination must preserve closed authority-bearing shapes, value domains, correlation and bounded limits. Persistent records retain their original identity under compatible readers. See [Wire protocol and compatibility](10_wire_and_compatibility.md) and [Interfaces](../interfaces.md).
+
+## 7. Future distributed BEAM authority
+
+```mermaid
+flowchart LR
+    subgraph A[BEAM A: caller authority]
+        C[Application or Bridge Runtime] --> X[Placement-aware Executor]
+        X --> O[Caller-side owner-session adapter]
+    end
+    subgraph B[BEAM B: execution authority]
+        I[Authenticated remote Service ingress] --> R[Local Service resolution]
+        R -->|Direct| E[Endpoint]
+        R -->|Pool| P[Local Pool]
+        P --> E
+        E --> T[Binding]
+    end
+    O <-->|Versioned inter-BEAM owner protocol| I
+    T <-->|Foreign guest protocol| G[Guest]
+```
+
+The distributed synchronous profile extends the effectful Executor resolution and Service ingress across BEAM nodes. Core data, Attempt settlement, scope identity and the Binding contract retain their meaning. The remote authority resolves its own local Service, associates an authenticated remote owner session with the original caller, and admits the operation at the owning Endpoint. Process-local values and confirmation closures never cross the node boundary. Guest transport and Python ABI remain independent of this inter-BEAM protocol.
+
+Distributed observations are advisory; physical capacity remains exclusively with the owning Endpoint. A partition, node-down notification or new routing epoch cannot establish exclusive authority transfer, cessation or safe reuse of an incarnation. Without positive evidence, authority transfer fails closed. Resource tokens retain original affinity; remote publication requires original-owner delivery resolution, not ingress acknowledgment. Durable job acceptance, persistence and recovery form a separate profile rather than a change to synchronous Outcome semantics.
+
+The complete remote ownership, forwarding, deadline, publication, partition, transfer and durability contracts are specified in [Distributed Snakepit execution](../future/05-distributed-execution.md). The [functional core and effect boundaries](12_functional_core.md) define the stable ports used by that profile.
 
 Next: [Configuration, environments and generation](06_configuration_environment_and_generation.md).
