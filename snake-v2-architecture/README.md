@@ -2,7 +2,7 @@
 
 ## System architecture specification
 
-Snakepit is the language-neutral execution and lifecycle substrate for foreign workloads. SnakeBridge defines Python interoperability, environments, guest semantics and reproducible binding generation on that substrate. The host application owns its topology and supervision. A direct worker invocation requires neither a pool nor a compiler.
+[Snakepit](https://github.com/nshkrdotcom/snakepit) is the language-neutral execution and lifecycle substrate for foreign workloads. [SnakeBridge](https://github.com/nshkrdotcom/snakebridge) defines Python interoperability, environments, guest semantics and reproducible binding generation on that substrate. The host application owns its topology and supervision. A direct worker invocation requires neither a pool nor a compiler.
 
 The architecture supports local and remote Python guests, independently operated services, explicitly owned workers, direct invocation, optional scheduling and scoped foreign objects. The initial execution profile uses authenticated unary gRPC, exclusive leased sessions, serial semantic execution and pull cursors. Additional languages, transports and execution profiles use the neutral interfaces subject to their own negotiated guarantees.
 
