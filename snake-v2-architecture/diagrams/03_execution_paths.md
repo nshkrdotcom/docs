@@ -8,29 +8,38 @@ Snakepit provides a single neutral execution contract for direct, pooled and cus
 
 ```mermaid
 flowchart TD
-    subgraph Bridge[SnakeBridge]
-        F[Dynamic call or generated binding] --> R[Context and Runtime]
-        R --> L[Validate descriptor and lower Python operation]
+    subgraph Bridge["SnakeBridge"]
+        F["Dynamic call or generated binding"] --> R["Context and Runtime"]
+        R --> L["Validate descriptor and lower Python operation"]
     end
-    subgraph Core[Snakepit Core]
-        L --> Q[Target and Request]
-        Q --> X[Executor port]
+    subgraph Core["Snakepit Core"]
+        Q["Portable Target and Request"]
+        X["Executor contract"]
+        Svc["Service contract"]
+        Bind["Binding contract"]
     end
-    subgraph Authority[BEAM execution authority]
-        X --> Res[Local authority resolver]
-        Res -->|Worker selector| E[Endpoint Service]
-        Res -->|Pool selector| P[Pool Service]
-        Res -->|Custom selector| S[Custom Service]
+    subgraph Authority["Local BEAM execution authority"]
+        LX["Configured Executor implementation"] --> Res["Local authority resolver"]
+        Res -->|Worker| E["Endpoint Service"]
+        Res -->|Pool| P["Pool Service"]
+        Res -->|Custom| S["Custom Service"]
         P --> E
         S -->|Endpoint-backed execution| E
-        E --> B[Binding port]
+        E --> B["Binding implementation"]
     end
-    B --> G[Foreign guest]
+    L --> Q
+    Q --> LX
+    X -.-> LX
+    Svc -.-> E
+    Svc -.-> P
+    Svc -.-> S
+    Bind -.-> B
+    B --> G["Foreign guest"]
 ```
 
 `Target` identifies the logical authority, selector and BEAM placement. The standard local Executor resolves it using an explicit `Runtime.Ref`. The resolved Service handle, local caller PID and resolver options are effect-local. The Binding selects the foreign connection. A direct copied-value invocation requires neither a Pool nor a scope. An application can manage several direct targets without introducing a selection service.
 
-A custom Service obeys the same invocation, ownership and settlement contracts. An Endpoint-backed custom Service cannot bypass Endpoint admission. The local profile uses `Target.node = :local`; remote BEAM resolution belongs to the [distributed execution profile](../future/05-distributed-execution.md).
+A custom Service obeys the same invocation, ownership and settlement contracts. An Endpoint-backed custom Service cannot bypass Endpoint admission. The local profile uses `Target.node = :local`; remote BEAM resolution belongs to the [distributed execution profile](../future/05-distributed-execution.md). Core defines the portable data and port contracts; service resolution, admission, supervision and I/O belong to their effectful implementations. Dashed edges identify contract implementations, not execution hops.
 
 ## 2. Direct invocation and settlement
 
@@ -43,67 +52,97 @@ sequenceDiagram
     participant B as Binding
     participant G as Guest
     C->>R: Context, descriptor, args, kwargs
+    Note over C,R: Runtime executes at the original caller boundary
     R->>R: Validate ABI, approvals and Python arguments
-    R->>X: Target, Request, local options
-    X->>E: Resolve Service and preserve original owner
-    E->>E: Validate current fences, capabilities, scope and budget
-    alt Final admission rejected before dispatch
-        E-->>X: Correlated rejected outcome
-        X-->>R: Rejected
-    else Admitted
-        E->>B: Supervised execute within remaining budget
-        B->>G: Authenticated session-fenced request
-        G->>G: Authorize, execute, validate terminal and exports
-        G-->>B: Terminal response if deliverable
-        B-->>E: Correlated outcome or dispatch evidence
-        E->>E: Settle physical attempt
-        alt Copied result or semantic error
-            E-->>X: Completed outcome
-            X-->>R: Completed
-        else Resource-producing result
-            E-->>X: Owner-bound publication
-            X-->>R: Forward without proxy confirmation
-            R->>E: Original owner confirms receipt
-            E-->>R: Confirmed result or publication failure
-        else Positive non-dispatch evidence
-            E-->>X: Rejected outcome
-            X-->>R: Rejected
-        else Execution uncertain
-            E->>E: Withdraw admission and quarantine incarnation
-            E-->>X: Unknown outcome
-            X-->>R: Unknown
+    alt Local validation fails
+        R-->>C: Local rejection without dispatch
+    else Valid neutral request
+        R->>X: Target, Request, local options
+        X->>X: Resolve Service and original owner
+        alt No valid route and positive non-dispatch
+            X-->>R: Correlated rejection
+        else Current Service resolved
+            X->>E: Invoke with remaining budget and original owner
+            E->>E: Validate fences, capability, scope and admission
+            alt Admission rejected before dispatch
+                E-->>X: Correlated rejection
+            else Admitted
+                E->>B: Supervised execute with remaining budget
+                alt Positive non-dispatch established
+                    B-->>E: Correlated rejection evidence
+                else Possible guest submission
+                    B->>G: Session-fenced invocation
+                    G->>G: Authorize and execute if admitted
+                    alt Matching terminal response available
+                        G-->>B: Terminal result after validation
+                        B-->>E: Validated correlated outcome
+                    else Terminal response unavailable or invalid
+                        B-->>E: Uncertainty or local attempt deadline
+                    end
+                end
+                E->>E: Settle physical attempt from correlated evidence
+                alt Known completed result with resource exports
+                    E->>E: Establish pending owner-bound publication
+                    E-->>X: Local Publication envelope
+                else No resource publication required
+                    Note over E: Unknown execution withdraws admission and quarantines
+                    E-->>X: Completed, rejected or unknown outcome
+                end
+            end
+            X-->>R: Forward result without proxy confirmation
+        end
+        alt Caller still within delivery boundary
+            alt Pending resource publication
+                R->>E: Confirm in original owner context
+                alt Handoff positively resolved before deadline
+                    E-->>R: Confirmation
+                    R-->>C: Usable resource result
+                else Handoff unresolved
+                    Note over E: Revoke routes and retire session
+                    R-->>C: Publication failure if caller still waiting
+                end
+            else Ordinary outcome
+                R-->>C: One terminal API outcome
+            end
+        else Caller delivery abandoned or expired
+            Note over C,E: No later successful delivery. Resolve pending exports or retire session.
         end
     end
-    R-->>C: One API settlement
 ```
 
-The neutral request carries request and attempt identities, a positive remaining duration, operation, trace, optional scope and requirements. The operation namespace describes the actual requested capability. A generated descriptor's ABI and environment approval are checked before dispatch; Endpoint independently enforces current suitability and negotiated capability.
+The neutral request carries request and attempt identities, a positive remaining duration, operation, trace, optional scope and requirements. The operation namespace identifies the requested capability. A generated descriptor's ABI and applicable environment approval are checked before dispatch; Endpoint independently enforces current suitability and negotiated capability.
 
-Endpoint owns the serial physical admission slot and admitted attempt. A supervised task performs blocking Binding effects outside the Endpoint mailbox. Guest owns semantic admission, execution and resource mutation. A terminal result may be a completed semantic error; it does not imply rollback of effects already performed. Rejection requires positive non-dispatch evidence. Missing or invalid terminal evidence after possible dispatch is unknown.
+Endpoint owns the serial physical admission slot and admitted attempt. A supervised task performs blocking Binding effects outside the Endpoint mailbox. Guest owns semantic admission, execution and resource mutation. A terminal result may be a completed semantic error; it does not imply rollback of effects already performed. Rejection requires positive non-dispatch evidence. Missing or invalid terminal evidence after possible dispatch is unknown. An Endpoint can settle from a local deadline or failure event without receiving a Binding reply.
 
-The resource branch applies when the result creates a scope or exports a live resource, including a copied container with scoped references. Confirmation is performed at the original consumer's API boundary, not by the Executor or an intermediary task. See [resource publication](08_publication_and_recovery.md) for confirmation, abandonment and revocation.
+The resource branch applies to scope creation or an export of a live resource, including references nested inside copied containers. Guest export commit and Endpoint physical settlement are necessary but do not establish caller receipt. The original consumer resolves the effect-local publication before returning a usable result. Neither Executor nor an intermediary task can confirm on the consumer's behalf. In the sequence, Runtime denotes code executing in the original caller's context, not a separate resource owner.
+
+Caller delivery is independently bounded. An expired or abandoned call receives no later successful result. If physical completion is established but resource delivery is unresolved, retain the completion fact and retire the affected session. See [resource publication](08_publication_and_recovery.md) for confirmation, abandonment and revocation.
 
 ## 3. Admission and workload readiness
 
 ```mermaid
 flowchart TD
-    Start[Configured Endpoint] --> Connect[Authenticated Binding Hello]
-    Connect --> Peer{Expected peer and supported profile?}
-    Peer -->|no| U[Unavailable]
-    Peer -->|yes| Cust{Owned lifecycle?}
-    Cust -->|yes| Proof{Current custody and launch proof?}
-    Proof -->|no| U
-    Proof -->|yes| W{Warmup configured?}
-    Cust -->|no| W
-    W -->|yes| A[Admit bounded administrative attempt]
-    A --> Settled{Warmup settlement}
-    Settled -->|Completed successfully| Ready[Workload ready]
+    Start["Configured Endpoint"] --> Connect["Authenticated Binding Hello"]
+    Connect --> Peer{"Expected peer and supported profile?"}
+    Peer -->|No| U["Unavailable"]
+    Peer -->|Yes| Safe{"Current incarnation authorized for admission?"}
+    Safe -->|Unresolved uncertainty| Q["Quarantined"]
+    Safe -->|Other failure| U
+    Safe -->|Yes| Cust{"Owned lifecycle?"}
+    Cust -->|Yes| Proof{"Current custody and launch proof?"}
+    Proof -->|No| U
+    Proof -->|Yes| Proto["Protocol ready"]
+    Cust -->|No| Proto
+    Proto --> W{"Warmup configured?"}
+    W -->|Yes| A["Admit bounded administrative attempt"]
+    A --> Settled{"Warmup settlement"}
+    Settled -->|Completed successfully| Ready["Workload ready"]
     Settled -->|Known failure| U
-    Settled -->|Uncertain| Q[Quarantined]
-    W -->|no| Ready
-    Ready --> Check{Current request admissible?}
-    Check -->|yes| Execute[Acquire physical admission and dispatch]
-    Check -->|no| Reject[Reject without dispatch]
+    Settled -->|Uncertain| Q
+    W -->|No| Ready
+    Ready --> Check{"Final atomic request admission"}
+    Check -->|Admitted| Execute["Acquire serial slot and dispatch"]
+    Check -->|Rejected| Reject["Reject without dispatch"]
 ```
 
 Protocol readiness, workload readiness and physical admission are separate conditions. Warmup is an optional bounded ordinary Operation in an administrative phase, using the same attempt machinery while new workload is refused. It may establish incarnation-owned state; it has no implicit caller scope. If required warmup fails, the Endpoint is unavailable. Unknown warmup execution quarantines the incarnation.
@@ -128,15 +167,16 @@ stateDiagram-v2
     ProtocolReady --> Unavailable: Known readiness failure
     ProtocolReady --> Quarantined: Uncertain warmup
     WorkloadReady --> Draining: Withdraw new workload
-    WorkloadReady --> Unavailable: Idle binding loss
-    WorkloadReady --> Quarantined: Unknown execution or failed cleanup
-    Draining --> Unavailable: Drain settles or access revoked
-    Draining --> Quarantined: Unresolved execution or cleanup
-    Unavailable --> ProtocolReady: Authorized safe connection
+    WorkloadReady --> Unavailable: Idle binding loss without known uncertainty
+    WorkloadReady --> Quarantined: Unknown execution or unresolved publication or cleanup
+    Draining --> Unavailable: Drain completes without unresolved uncertainty
+    Draining --> Quarantined: Unresolved execution or publication or cleanup
+    Unavailable --> Quarantined: Incarnation uncertainty established
+    Unavailable --> Unready: Safe reconnection or replacement authorized
     Quarantined --> Unready: Verified replacement incarnation
 ```
 
-The state view summarizes readiness and lifecycle; it is not a second state owner. Current admission (`:available` or `:busy`) is independently observable. A structural eligibility subscription excludes per-call busy transitions. An authorized safe connection requires the applicable lifetime evidence, not merely transport reconnection. Verified replacement is the default after unresolved uncertainty; qualified same-incarnation recovery follows the separate [incarnation contract](08_publication_and_recovery.md).
+The state view summarizes readiness and lifecycle; it is not a second state owner. Current admission (`:available` or `:busy`) is independently observable. A structural eligibility subscription excludes per-call busy transitions. Unavailable is not permission to reconnect and admit; it describes withdrawn eligibility. A new handshake requires the applicable lifetime evidence and must not erase known incarnation uncertainty. Verified replacement is the default after unresolved uncertainty; qualified same-incarnation recovery follows the separate [incarnation contract](08_publication_and_recovery.md).
 
 ## 4. Pooled selection and final admission
 
@@ -149,29 +189,55 @@ sequenceDiagram
     participant B as Endpoint B
     P->>X: Subscribe to member observations
     X->>A: Establish monitored observation
+    A-->>X: Token, source and initial descriptor
+    X-->>P: Initial observation A
     X->>B: Establish monitored observation
-    A-->>P: Token, source and initial descriptor
-    B-->>P: Token, source and initial descriptor
+    B-->>X: Token, source and initial descriptor
+    X-->>P: Initial observation B
     C->>P: Request and original owner
-    P->>P: Enforce queue budget and bounds
-    P->>P: Filter, rank and account for selection A
-    P->>X: Invoke A with remaining budget
-    X->>A: Final atomic admission
-    A-->>P: Matching busy rejection with non-dispatch evidence
-    P->>P: Release A accounting; evaluate reselection
-    alt Safe unscoped reselection permitted
-        P->>X: Invoke untried B with same request and attempt IDs
-        X->>B: Final atomic admission
-        B-->>P: Matching outcome or owner-bound publication
-    else Reselection not permitted
-        P->>P: Settle without replay
+    alt Queue admission rejected or expires before submission
+        P-->>C: Rejected if caller still waiting
+    else Eligible candidate A selected
+        P->>P: Account for selection A
+        P->>X: Invoke A with original IDs and remaining budget
+        X->>A: Final atomic admission
+        alt Matching outcome or publication returned
+            A-->>X: Correlated result
+            X-->>P: Forward result
+        else Delivery path fails after possible submission
+            Note over P,A: No inferred non-dispatch or physical cessation
+            P->>P: Settle local delivery as unknown
+        end
+        alt Safe unscoped reselection permitted
+            P->>P: Release A accounting and select untried B
+            P->>X: Invoke B with same IDs and remaining budget
+            X->>B: Final atomic admission
+            alt Matching outcome or publication returned
+                B-->>X: Correlated result
+                X-->>P: Forward result
+            else Delivery path fails after possible submission
+                P->>P: Settle local delivery as unknown
+            end
+        else First result terminal or no safe alternate
+            Note over P: Do not replay
+        end
+        P->>P: Settle local job accounting
+        alt Caller still within delivery boundary
+            alt Ordinary outcome
+                P-->>C: Terminal outcome
+            else Resource publication
+                P-->>C: Forward pending publication without confirmation
+                Note over C,B: Original caller confirms with the selected owning Endpoint
+            end
+        else Delivery abandoned or expired
+            Note over P,B: Resolve publication and preserve Endpoint settlement
+        end
     end
-    P-->>C: Outcome or original-owner publication
 ```
 
-Pool owns bounded ingress, queued jobs, selection, task references and local in-flight reservations. Reservations prevent duplicate accounting within that Pool; they do not grant foreign capacity. The pure Pool Model filters membership and structural eligibility against requirements derived from the Request. `Policy.select/4` ranks the filtered candidates; its result must remain within the eligible set and preserve affinity.
+Pool owns bounded ingress, queued jobs, selection, task references and local in-flight reservations. Reservations account for selected or active work within that Pool; they do not grant physical capacity. The Pool settles its own queue and delivery obligations even if the Endpoint's physical outcome cannot be observed. It forwards any resource publication to the original consumer; it neither acknowledges the export itself nor reassigns the resource to another member. The pure Pool Model filters membership and structural eligibility against requirements derived from the Request. `Policy.select/4` ranks the filtered candidates; its result must remain within the eligible set and preserve affinity.
 
-A structural observation is fenced by source, subscription token, authority identity and sequence. Source loss invalidates the cached view. Resubscription establishes a fresh token and baseline; old observations cannot restore eligibility. A custom Executor without observation support may serve basic direct selection without requirements, but missing facts cannot satisfy a requirement. Endpoint independently rechecks the actual operation at admission.
+A structural observation is fenced by source, subscription token, authority identity and sequence. Source loss invalidates the cached view. Resubscription establishes a fresh token and baseline; old observations cannot restore eligibility. An Executor without observation support may support basic selection without requirements; it cannot claim missing suitability facts. Observation loss does not establish that an active attempt stopped. Endpoint independently rechecks the actual operation at admission.
 
 Membership is disjoint across pools by default within the configured topology. Explicit sharing permits contention at the same Endpoint; independent reservations do not provide global fairness or duplicate physical admission.
 
@@ -179,42 +245,52 @@ Membership is disjoint across pools by default within the configured topology. E
 
 ```mermaid
 flowchart TD
-    R[Candidate outcome] --> Valid{Matching rejected outcome with positive non-dispatch evidence?}
-    Valid -->|no| End[Settle without automatic replay]
-    Valid -->|yes| Kind{Ordinary unscoped invocation?}
-    Kind -->|no| End
-    Kind -->|yes| Reason{Recognized routing rejection?}
-    Reason -->|no| End
-    Reason -->|yes| Time{Live caller and remaining budget?}
-    Time -->|no| End
-    Time -->|yes| Candidate{Untried eligible member?}
-    Candidate -->|no| End
-    Candidate -->|yes| Retry[Select alternate with original IDs and remaining budget]
+    R["Candidate outcome"] --> Valid{"Matching rejection with positive non-dispatch evidence?"}
+    Valid -->|No| Stop["Settle without automatic replay"]
+    Valid -->|Yes| Kind{"Ordinary unscoped invocation?"}
+    Kind -->|No| Stop
+    Kind -->|Yes| Reason{"Recognized routing rejection?"}
+    Reason -->|No| Stop
+    Reason -->|Yes| Time{"Live caller and remaining budget?"}
+    Time -->|No| Stop
+    Time -->|Yes| Candidate{"Untried eligible member?"}
+    Candidate -->|No| Stop
+    Candidate -->|Yes| Retry["Invoke alternate with original IDs and remaining budget"]
     Retry --> R
 ```
 
-The reselection reasons are `busy`, `worker_busy`, `draining`, `quarantined`, `target_unavailable` and `session_lost`, when accompanied by positive non-dispatch evidence. Preserve the request and attempt identities, original caller and finite budget; exclude previously tried candidates. Selection is not a new semantic attempt. Scope creation, scoped work, invalid requests, completed outcomes and unknown outcomes are not automatically reselected or replayed.
+The reselection reasons specified by the local architecture contract are `busy`, `worker_busy`, `draining`, `quarantined`, `target_unavailable` and `session_lost`, when accompanied by positive non-dispatch evidence. Preserve the request and attempt identities, original caller and finite budget; exclude previously tried candidates. Selection is not a new semantic attempt. Scope creation, scoped work, invalid requests, completed outcomes and unknown outcomes are not automatically reselected or replayed. If a candidate never returns a valid matching result after possible submission, its absence is not a rejection and does not satisfy the reselection predicate. The loop is bounded by the untried eligible set and the original budget.
 
 ## 5. Budgets, caller delivery and physical settlement
 
 ```mermaid
 flowchart TD
-    C[Original caller deadline] --> Q[Pool queue if selected]
-    Q --> E[Endpoint admission and physical attempt]
-    E --> B[Binding execution]
-    B --> G[Guest operation]
-    C -. remaining duration .-> Q
-    Q -. remaining duration .-> E
-    E -. remaining duration .-> B
-    B -. remaining duration .-> G
-    C --> D[Caller delivery boundary]
-    E --> S[Physical settlement]
-    S --> D
-    S --> P[Resource publication if needed]
-    P --> D
+    C["Original call and finite deadline"] --> X["Resolve target"]
+    X -->|Direct or custom| E["Endpoint admission"]
+    X -->|Pooled| Q["Bounded queue and selection"]
+    Q --> E
+    X -->|Proven resolution rejection| D
+    Q -->|Proven pre-submission rejection| D
+    E -->|Admitted| B["Binding execution"]
+    B --> G["Guest operation"]
+    G -. terminal evidence if available .-> S["Endpoint physical settlement"]
+    B -. dispatch evidence or failure .-> S
+    E -->|Rejected before dispatch| S
+    E -. local failure or deadline .-> S
+    S --> Kind{"Resource-producing completion?"}
+    Kind -->|No| D["Caller delivery gate"]
+    Kind -->|Yes| P["Resolve owner-bound publication"]
+    P -->|Resolved| D
+    P -->|Unresolved| Retire["Revoke routes and retire session"]
+    Retire --> D
+    C -. original deadline and owner lifetime .-> D
+    C -. original deadline bounds publication .-> P
+    D --> Gate{"Live caller within original delivery boundary?"}
+    Gate -->|Yes| Result["One terminal result: outcome or publication failure"]
+    Gate -->|No| Abandoned["No later successful delivery"]
 ```
 
-The original finite invocation budget bounds queueing, selection, admission, execution and caller delivery. Each effect owner computes remaining duration using its own monotonic clock and caps subordinate waits by that duration. Absolute monotonic readings do not cross machines. Connection and lease control have their own bounded policies and cannot extend an invocation's original caller deadline.
+The original finite invocation budget bounds target resolution, queueing, selection, admission, execution and caller delivery. The flowchart separates submission and physical settlement from the independently bounded caller delivery gate. A pre-dispatch failure in resolution or queueing can settle locally without acquiring an Endpoint admission slot. Each effect owner computes remaining duration using its own monotonic clock and caps subordinate waits by that duration. Absolute monotonic readings do not cross machines. Connection and lease control have their own bounded policies and cannot extend an invocation's original caller deadline. A remaining duration is a bound on the receiving effect, not proof of synchronized clocks, remote expiry or physical cessation.
 
 | Boundary | Deadline or abandonment rule |
 | --- | --- |
@@ -230,19 +306,22 @@ The caller receives at most one terminal API response. Late evidence may inform 
 
 ```mermaid
 flowchart TD
-    Open[Open scope at selected worker A] --> Confirm[Original-owner publication confirmed]
-    Confirm --> Scope[Scope identity and owner association]
-    Scope --> Work[Scoped invoke, release or close]
-    Work --> Route[Resolve original direct or Pool affinity route]
-    Route --> E[Endpoint A with original authority and incarnation]
-    E --> Check{Current scope, owner and session valid?}
-    Check -->|yes| G[Original Guest resource authority]
-    Check -->|no| Revoke[Reject stale access or revoke route]
-    Ex[Exclude A from new selection] -. preserves affinity .-> Route
-    Drain[Drain policy] -. controls admissible operations .-> E
+    Open["Open scope at selected worker A"] --> Confirm{"Original-owner publication resolved?"}
+    Confirm -->|No or uncertain| Fail["No usable scope. Retire session if publication remains unresolved."]
+    Confirm -->|Yes| Scope["Scope identity and owner association"]
+    Scope --> Work["Scoped invoke, release or close"]
+    Work --> Route["Resolve original direct or Pool affinity route"]
+    Route --> E["Endpoint A with original authority and incarnation"]
+    E --> Check{"Current scope, owner, session and admission valid?"}
+    Check -->|Yes| G["Original Guest resource authority"]
+    Check -->|No| Reject["Reject operation without dispatch"]
+    Ex["Exclude A from new selection"] -. preserve affinity .-> Route
+    Drain["Drain policy"] -. restrict admissible operations .-> E
+    Loss["Session loss or scope invalidation"] --> Revoke["Fence affected local routes"]
+    Revoke --> Cleanup["Resolve cleanup and custody independently"]
 ```
 
-A scope is pinned to the original authority/epoch, worker/incarnation, scope ID/generation and owner. Handles add object identity and kind. The local Service validates the active session association and original owner; possession of a token is not permission. A different Pool member, new connection or changed placement label cannot inherit those objects. Guest remains the object authority.
+A scope is pinned to the original authority/epoch, worker/incarnation, scope ID/generation and owner. Handles add object identity and kind. The local Service validates the active session association and original owner; possession of a token is not permission. A different Pool member, new connection or changed placement label cannot inherit those objects. Guest remains the object authority. An unauthorized or stale operation is rejected; a request from the wrong owner does not itself authorize revocation of another owner's valid resource. Session loss and explicit invalidation fence the affected routes under their own authority.
 
 Endpoint owns drain; a successful `drain/2` acknowledges initiation, not cleanup or retirement. Pool exclusion withdraws a member from new unscoped work and scope creation while retaining affinity routes.
 
