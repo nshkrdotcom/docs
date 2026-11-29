@@ -1,7 +1,0 @@
-test_invalid_length_stops_before_body_read (__main__.ProbeMatrix.test_invalid_length_stops_before_body_read) ... ok
-test_same_contract_across_four_real_profiles (__main__.ProbeMatrix.test_same_contract_across_four_real_profiles) ... ok
-
-----------------------------------------------------------------------
-Ran 2 tests in 0.869s
-
-OK
