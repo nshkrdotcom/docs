@@ -78,7 +78,7 @@ Resource options carry `:budget_ms`, `:trace`, `:request_id` and `:attempt_id`; 
 Hello supplies worker and incarnation identity, capabilities and the binding-specific session and event-source information. A session-bearing binding reports fenced loss to its connecting owner as `{:snakepit_binding_event, binding_ref, {:session_lost, fence}}`. Only current binding observations affect admission. Connection establishment can be retried according to its contract; possible execution dispatch cannot be inferred safe to retry.
 
 ```mermaid
-flowchart LR
+flowchart TD
     C[Host or Bridge Context] --> X[Core Executor]
     X --> R[Authority resolver]
     R -->|Direct Service| E[Endpoint]
