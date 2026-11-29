@@ -1,0 +1,4 @@
+Command: mix test
+Directory: snakepit/apps/snakepit_core
+Exit code: 127
+/bin/bash: line 1: mix: command not found

@@ -1,0 +1,890 @@
+{
+  "schema": "snake.source-inventory/1",
+  "files": [
+    {
+      "path": "snakepit/.formatter.exs",
+      "bytes": 122,
+      "sha256": "1a148fd36baccf66e0fcaddbbb9c14dbc879d93c4737e1815fb820a2aa87de51"
+    },
+    {
+      "path": "snakepit/.gitignore",
+      "bytes": 88,
+      "sha256": "0fab62de4df0ce2c7da8ac1aa2056721fca07d84c7c9db01b00259b27b9bac25"
+    },
+    {
+      "path": "snakepit/LICENSE",
+      "bytes": 1061,
+      "sha256": "b8562570252dc24db5734c0def800ff5f5ac8b3f80a5b607f13b970ccd44b74d"
+    },
+    {
+      "path": "snakepit/README.md",
+      "bytes": 4277,
+      "sha256": "2122fe47241e52be46ced219a1d8c7045b1cee06d4fc87fad69b4191513acac2"
+    },
+    {
+      "path": "snakepit/apps/snakepit/README.md",
+      "bytes": 1358,
+      "sha256": "9f4eba88fe9ebda6374090b013a80cd98f25fd2ac8953709aa8bd979b9eefac1"
+    },
+    {
+      "path": "snakepit/apps/snakepit/lib/snakepit/executor.ex",
+      "bytes": 3532,
+      "sha256": "bf95e59146f28cf666a41b532aaee17722ce4fc93a50394ec6dc4b43de16ba8b"
+    },
+    {
+      "path": "snakepit/apps/snakepit/lib/snakepit/runtime.ex",
+      "bytes": 8155,
+      "sha256": "83944f31d55f685cd3670abf65841f2adca785d045dfed19fb863453ae6e5d31"
+    },
+    {
+      "path": "snakepit/apps/snakepit/lib/snakepit.ex",
+      "bytes": 3591,
+      "sha256": "a6ce3f96dd852ff324827eed5ae48b7151cbbf5e4b3535ec512db00ba7034a4c"
+    },
+    {
+      "path": "snakepit/apps/snakepit/mix.exs",
+      "bytes": 670,
+      "sha256": "5957b6bbfacfcf9e115c79ea3628fefc323d7e0dd4dc1e2721370c371473835d"
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/composition_test.exs",
+      "bytes": 7307,
+      "sha256": "ab400ba0aecb0b7e82b97b849ca8a13ecee066d6644bcfb8da8f9e18f33ba57c"
+    },
+    {
+      "path": "snakepit/apps/snakepit/test/test_helper.exs",
+      "bytes": 15,
+      "sha256": "b086ec47f0c6c7aaeb4cffca5ae5243dd05e0dc96ab761ced93325d5315f4b12"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/.formatter.exs",
+      "bytes": 50,
+      "sha256": "42bf753df3dbf8bd44556472867ca7c2691fe6a33551ed464e00380c064ffb02"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/README.md",
+      "bytes": 1742,
+      "sha256": "3bd5ee0fc13b2e3a279ffd83ccb8f3f4e4e3bb035301d90ced6865dcf7c5626e"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/attempt.ex",
+      "bytes": 1678,
+      "sha256": "8efa13bc3adc337466fe07a1d70b4358a4910a639d0ce5f204e6ad14ca978417"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/binding.ex",
+      "bytes": 834,
+      "sha256": "5561fe3ab7ba4a4abb18df40ca09b152e5d4fafc6dd5871e1d1a6b6d925bbe35"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/contract.ex",
+      "bytes": 320,
+      "sha256": "a0c67c86775c7b13f20916d74baa8ea62a5c92873ff8a3371a80b8716d744fe7"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/error.ex",
+      "bytes": 404,
+      "sha256": "ae75010e0356d104b546cfcc6d15360db98ee6edf58e7ac2a4f3fc9d1cd566e0"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/executor.ex",
+      "bytes": 1225,
+      "sha256": "273691aece8582e2bd647d10cad4e1c096dbb45a4174ee67f1b6bba1d17c51c9"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/handle.ex",
+      "bytes": 1703,
+      "sha256": "0596ebdba00d3154c6dd882b7460029ea6256c0d94aa91fc9e641781e044d341"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/operation.ex",
+      "bytes": 725,
+      "sha256": "8e0a168ec6fafdacd7ce4d51bf06457be95042f8f093d77584479ecf10bfdf75"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/outcome.ex",
+      "bytes": 2924,
+      "sha256": "051a53a2b2797aca14f4bd8b631267b2fd91dfaf6f7ecc4e89ae991998aceeee"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/request.ex",
+      "bytes": 1155,
+      "sha256": "c78b3f1c209ceebb0fa6fa18519cba7d7f9022701c2f624d4402011ab24661f0"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/scope.ex",
+      "bytes": 1846,
+      "sha256": "b256fac4f32db450d3f8c009a9458654219a35b246663875e4cb76058c2acae0"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/service.ex",
+      "bytes": 798,
+      "sha256": "9b914f4ee4cd389a6009b62a598cda16d4760aee8af8bf7fb5b2424e5173783c"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/target.ex",
+      "bytes": 883,
+      "sha256": "c3d77c18ecfb68bcc656184c950ed8127e58db6a75e07f987749417378ad90b7"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/trace.ex",
+      "bytes": 895,
+      "sha256": "0dd39686ba66f31a0ed58dba38a1d0837be0ac89b85f023233c8928de55aea94"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/lib/snakepit/core/value.ex",
+      "bytes": 9614,
+      "sha256": "fc7bd823e85eea952e920f0635fe21cb5c72bd3c06b3dd6db4ebcda0d1fab71c"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/mix.exs",
+      "bytes": 183,
+      "sha256": "b5e9352aa67848c66096ab11bf8e0ba3ec608eb3f89949989bb79dfc9556d889"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/test/contract_test.exs",
+      "bytes": 4436,
+      "sha256": "89ec7713c9328dabf7a4fcdc4933cdc0fb7b21a5fea377a240cf7320a0c45014"
+    },
+    {
+      "path": "snakepit/apps/snakepit_core/test/test_helper.exs",
+      "bytes": 15,
+      "sha256": "b086ec47f0c6c7aaeb4cffca5ae5243dd05e0dc96ab761ced93325d5315f4b12"
+    },
+    {
+      "path": "snakepit/apps/snakepit_grpc/.formatter.exs",
+      "bytes": 61,
+      "sha256": "4fae39858000a155dc19c8a49c529c9c5a8eb88b20daaad2e6c6b1a9d6ed8740"
+    },
+    {
+      "path": "snakepit/apps/snakepit_grpc/README.md",
+      "bytes": 928,
+      "sha256": "8af51ce44e395b5edd78272eddd1d83bc9e1706c41465b50eb9550c5a01dd284"
+    },
+    {
+      "path": "snakepit/apps/snakepit_grpc/lib/snakepit/channel.pb.ex",
+      "bytes": 887,
+      "sha256": "780a455bc02929b93f383ca9d5c4a3c9e15c606bd7aa62d6398a1a29054c1f21"
+    },
+    {
+      "path": "snakepit/apps/snakepit_grpc/lib/snakepit/grpc/binding.ex",
+      "bytes": 3922,
+      "sha256": "314e15034ba344f8a570cca9173e856dbfa2bdd7b1034c044fb84eb4b3d67a35"
+    },
+    {
+      "path": "snakepit/apps/snakepit_grpc/lib/snakepit/grpc/codec.ex",
+      "bytes": 9209,
+      "sha256": "ab17622f2567070edb35186cb4bc8a6da789cc0c04a6f55438fd883e14a9e827"
+    },
+    {
+      "path": "snakepit/apps/snakepit_grpc/lib/snakepit/grpc/config.ex",
+      "bytes": 4850,
+      "sha256": "ef771ae832b8a2af88cb6911eb14979bfc28875399b42730d99883e3107a498d"
+    },
+    {
+      "path": "snakepit/apps/snakepit_grpc/lib/snakepit/grpc/session.ex",
+      "bytes": 8116,
+      "sha256": "0b3c979208935a1bc758ab4970ea826c1cb4af3448aa735db2b36a84c52cd6aa"
+    },
+    {
+      "path": "snakepit/apps/snakepit_grpc/mix.exs",
+      "bytes": 435,
+      "sha256": "003caaf6e3dc3e0ebe58802906864ef003121e00c0eb03378c4c7913d582176c"
+    },
+    {
+      "path": "snakepit/apps/snakepit_grpc/priv/proto/snakepit_channel.proto",
+      "bytes": 433,
+      "sha256": "aaf5b8939ef8174796e1d95c3bb71d0fbff00e3e0fea66906e105d0c6ed2aadd"
+    },
+    {
+      "path": "snakepit/apps/snakepit_grpc/test/codec_test.exs",
+      "bytes": 2691,
+      "sha256": "cfe65b25cf8ab9ae8267976da2201e46e23a003be48d53b28e75e061cc585316"
+    },
+    {
+      "path": "snakepit/apps/snakepit_grpc/test/config_test.exs",
+      "bytes": 2029,
+      "sha256": "c3c84140e9d8a6158f2fcf56fab63c700e83e56c28606f4d56db862354913963"
+    },
+    {
+      "path": "snakepit/apps/snakepit_grpc/test/test_helper.exs",
+      "bytes": 15,
+      "sha256": "b086ec47f0c6c7aaeb4cffca5ae5243dd05e0dc96ab761ced93325d5315f4b12"
+    },
+    {
+      "path": "snakepit/apps/snakepit_pool/README.md",
+      "bytes": 1614,
+      "sha256": "e5ae5e762436039c2db9a29e06fe8e5bfc6c0a077e0e18dcc264c31fce729b2f"
+    },
+    {
+      "path": "snakepit/apps/snakepit_pool/lib/snakepit/pool/model.ex",
+      "bytes": 5142,
+      "sha256": "3b1358b6a521f78f167dd050c5d6ec0f29489fe91c2cc2f91131c1452db8833c"
+    },
+    {
+      "path": "snakepit/apps/snakepit_pool/lib/snakepit/pool.ex",
+      "bytes": 9339,
+      "sha256": "961244e10b005202165cc45f1c6a18dbae111eeae78716f9ac0fe678081aea1c"
+    },
+    {
+      "path": "snakepit/apps/snakepit_pool/mix.exs",
+      "bytes": 266,
+      "sha256": "da52b788399e5068be00e27927d5be359bdd2ca01b144631af765c76068b37f5"
+    },
+    {
+      "path": "snakepit/apps/snakepit_pool/test/pool_model_test.exs",
+      "bytes": 2998,
+      "sha256": "daad1faf89ddbc396af33a46a2b9c778c2025898d40ec90409851d923bc39dd3"
+    },
+    {
+      "path": "snakepit/apps/snakepit_pool/test/pool_test.exs",
+      "bytes": 6482,
+      "sha256": "0ecf701421830be713417cafd2bd07693fa0ccdc36cb15d3aaa7a04968ed88ba"
+    },
+    {
+      "path": "snakepit/apps/snakepit_pool/test/test_helper.exs",
+      "bytes": 15,
+      "sha256": "b086ec47f0c6c7aaeb4cffca5ae5243dd05e0dc96ab761ced93325d5315f4b12"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/.formatter.exs",
+      "bytes": 50,
+      "sha256": "42bf753df3dbf8bd44556472867ca7c2691fe6a33551ed464e00380c064ffb02"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/README.md",
+      "bytes": 8803,
+      "sha256": "9904b83c5cbbf8a4dd749803575a45041a033291f198e4adc4060b8a7899f5f4"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/lib/snakepit/worker/command.ex",
+      "bytes": 2694,
+      "sha256": "1bb976d57aa37e2ed2efa593ea2916a936bfd607328e3a6f8862345460aada4d"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/lib/snakepit/worker/endpoint.ex",
+      "bytes": 18417,
+      "sha256": "67b0d34f0d9f45ab5cd0a38c12430e608b99b33e3c30febca0b488a800c942da"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/lib/snakepit/worker/lifecycle.ex",
+      "bytes": 10711,
+      "sha256": "0e82d016e770a98e3da2d97a6e59f3a387067122fb157df76cb99909d5768403"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/lib/snakepit/worker/owned.ex",
+      "bytes": 3198,
+      "sha256": "0d7a95727d585e6e51fb0a2602dc2c4ee5ad13a11ca46df1830003782c9d727a"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/lib/snakepit/worker/systemd.ex",
+      "bytes": 18221,
+      "sha256": "4128dc7da2a8876f12213b92144765b68f12497a37d540dc0a19c2cf4817cee0"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/mix.exs",
+      "bytes": 272,
+      "sha256": "28019c9dcc964b729f5e274ee82724908e9bab544b3a6a456fa937cfb287769f"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/test/endpoint_test.exs",
+      "bytes": 10488,
+      "sha256": "019d24104c776b4c5f21ff86db736c90992b28a2cec1e028d620e33ef6c24cc9"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/test/lifecycle_test.exs",
+      "bytes": 5898,
+      "sha256": "be09c090f30d9e58a0467e73d1210a545139da552b54101669b6b37db5aa2bfb"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/test/owned_test.exs",
+      "bytes": 6989,
+      "sha256": "bc63e13227ac889e120d0b9d447ee1ca0246eed5a1ac1218c037de3f31259a1f"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/test/systemd_test.exs",
+      "bytes": 3535,
+      "sha256": "56cf3c9457869f67a92260b3d1ae6e25487565198a35e164168f048f7749c636"
+    },
+    {
+      "path": "snakepit/apps/snakepit_worker/test/test_helper.exs",
+      "bytes": 15,
+      "sha256": "b086ec47f0c6c7aaeb4cffca5ae5243dd05e0dc96ab761ced93325d5315f4b12"
+    },
+    {
+      "path": "snakepit/build_support/README.md",
+      "bytes": 413,
+      "sha256": "b5efa5d9c2115138a341239e2e1c3b0efa4aa48494bafd42912adc28932df26d"
+    },
+    {
+      "path": "snakepit/build_support/weld.exs",
+      "bytes": 857,
+      "sha256": "48e564e1b060998b5922a8a5e87d42819401d7ba4d1fde46c116ec0b7a7dbaab"
+    },
+    {
+      "path": "snakepit/config/config.exs",
+      "bytes": 220,
+      "sha256": "fb26e3eaa8aa30e0a282803f294cb95b532c67ff4a6c8dc85892d68c20bc5622"
+    },
+    {
+      "path": "snakepit/guides/architecture.md",
+      "bytes": 5326,
+      "sha256": "99315aabf7390e78d40e7796bb93ea638c2db2c1e173d2a459db23ee31bcef47"
+    },
+    {
+      "path": "snakepit/guides/build_and_release.md",
+      "bytes": 4466,
+      "sha256": "209ecc45d7c85e68fbac72facc9573be1b4a12bc2efc0c6096ffa92dbc5a0a01"
+    },
+    {
+      "path": "snakepit/guides/composition_and_packaging.md",
+      "bytes": 5156,
+      "sha256": "84335069be5db86426a1c9d43cb9944b9b4cac709247ea42bda684bb68f273de"
+    },
+    {
+      "path": "snakepit/guides/distribution_and_tracing.md",
+      "bytes": 5673,
+      "sha256": "1a882a3013aa612706812292f556155b1fd04fa91af5403a5510ac402c1cf1c7"
+    },
+    {
+      "path": "snakepit/guides/execution.md",
+      "bytes": 6574,
+      "sha256": "0d704655664b17d3c6a388464e88c0c777e8d3e381d830f4708d77820dc374ec"
+    },
+    {
+      "path": "snakepit/guides/grpc.md",
+      "bytes": 5487,
+      "sha256": "784e6b2be3af5c29b05a10fe3176dcfa71fc4cf4191db46b23f33e3136ed01ec"
+    },
+    {
+      "path": "snakepit/guides/grpc_protocol.md",
+      "bytes": 9877,
+      "sha256": "98386e4cd66ef0fc7979e1047f99029394445edb232050975cccb0339b9286ab"
+    },
+    {
+      "path": "snakepit/guides/ownership.md",
+      "bytes": 9912,
+      "sha256": "85878260310e7917df49cda83cec09ccb5c3db30682e7a09584e379775654d99"
+    },
+    {
+      "path": "snakepit/guides/verification.md",
+      "bytes": 4340,
+      "sha256": "85c5e90804f0ecdee4911dade788c5157ff3234130cddc54ba876b5f2610bddc"
+    },
+    {
+      "path": "snakepit/mix.exs",
+      "bytes": 1487,
+      "sha256": "7dbd35f9218804c2cadfb7813dafd9ff4efbe8e730875be97edba4ea4a12262a"
+    },
+    {
+      "path": "snakepit/scripts/check.sh",
+      "bytes": 276,
+      "sha256": "24a5bbc84b4de6dfb9af467ddef25d1fff5ba9fa52a62117f680b076ed458de4"
+    },
+    {
+      "path": "snakepit/scripts/check_boundaries.exs",
+      "bytes": 1207,
+      "sha256": "de5adeb4266738655e5e401931ca772d21e07a153276a7ce3580e414e656cfc2"
+    },
+    {
+      "path": "snakepit/scripts/check_projection.exs",
+      "bytes": 3540,
+      "sha256": "c95dde8b90522fd50e4ed1b23dfc7806c5de5f308bfa9b7e41f45c0ab2645e09"
+    },
+    {
+      "path": "snakepit/scripts/check_toolchain.py",
+      "bytes": 1528,
+      "sha256": "69869cc693d222de00313fed2bef5afe07a5b523dddb6074b3ce87546b0f3558"
+    },
+    {
+      "path": "snakepit/scripts/verify_weld.sh",
+      "bytes": 464,
+      "sha256": "1caaa7f11417f6d1d780ccad408109a252b82f23f9730e78ea6f9b26ad1f6339"
+    },
+    {
+      "path": "snakepit/scripts/weld.sh",
+      "bytes": 423,
+      "sha256": "f2a36d064f9a85b2a4c41d71bb03798ad7fe2df21ee970885857c2ba788239fa"
+    },
+    {
+      "path": "snakebridge/.formatter.exs",
+      "bytes": 169,
+      "sha256": "d3208611012e41409df082b124e8aa6eff266362de44474f601a6c91165f9d4b"
+    },
+    {
+      "path": "snakebridge/.gitignore",
+      "bytes": 88,
+      "sha256": "0fab62de4df0ce2c7da8ac1aa2056721fca07d84c7c9db01b00259b27b9bac25"
+    },
+    {
+      "path": "snakebridge/LICENSE",
+      "bytes": 1068,
+      "sha256": "7427781166429cbaf9f7baeddff06e1a4ba7b98907a25d0b103debd215b8081f"
+    },
+    {
+      "path": "snakebridge/README.md",
+      "bytes": 4922,
+      "sha256": "fec10a26bf9c728d7152c5ff55c10bfc1ed6423c9d3a83a5b4d674c11e3e7e66"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/README.md",
+      "bytes": 2145,
+      "sha256": "f1ad03ad8c8bab7fed690a5298b9cad104a169ebae8f971188b6481700d84285"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/lib/mix/tasks/snakebridge.check.ex",
+      "bytes": 763,
+      "sha256": "e989b1c990c06f4e7c178fc961d6e5be095270986ad64e6b1bae24272040d3ce"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/lib/mix/tasks/snakebridge.generate.ex",
+      "bytes": 626,
+      "sha256": "25582545e65c145406e398d212afe9dd7902cc45af3847192e4037ce1dc58ca0"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/lib/snake_bridge/build.ex",
+      "bytes": 8062,
+      "sha256": "2c25fcf100c87c9c308dbcfe2c3e3c540be86f76b65afba95d62cbd14fa8fa67"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/lib/snake_bridge/guest.ex",
+      "bytes": 2407,
+      "sha256": "e91afeca2e3b9c3458ec5b8cfbe252e8e70bc20a845e42d27f5987a8fa8a5788"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/lib/snake_bridge.ex",
+      "bytes": 2246,
+      "sha256": "f26fe1939ba283c6a9c89cd880105f650a2fbfa2a587aad75fdbd0cc7299a64e"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/mix.exs",
+      "bytes": 501,
+      "sha256": "e45a4be415d4cf816dd44569f466337dcdb76ebc843bd6c74b9cdbcbe8930333"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_channel/README.md",
+      "bytes": 3305,
+      "sha256": "fb2288ff44201227a387fa4f97a04722ca2811365c3fdc1fb23d7439dced89e4"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_channel/__init__.py",
+      "bytes": 239,
+      "sha256": "3ae80cfe0c94ad3a354d7f5ef87ad5661f23efbc62beb2221da2616d4b1230a2"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_channel/__main__.py",
+      "bytes": 2013,
+      "sha256": "7a78e3f1e8ed18b807afbfe772d982f98f3478abf63cd0d60e216beeca50480f"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_channel/lease.py",
+      "bytes": 3698,
+      "sha256": "95cfeccef90be6d2971c825d5f89713ddee100690037e828abbb4e5e382fd3d0"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_channel/protocol_pb2.py",
+      "bytes": 1297,
+      "sha256": "c5350282a9d914a9ae70c7e64c0549ef125bcf19ff2241f70a540e4a99fcff77"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_channel/protocol_pb2_grpc.py",
+      "bytes": 1314,
+      "sha256": "dd67fe381f59ec6a3629a976406669d0d3dc2cb50396e2a9e3ba3ed1af0c6d5a"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_channel/requirements.txt",
+      "bytes": 242,
+      "sha256": "3c24a48fbcd673fa2b09c3d4f8f1e67f85c585efbb5d5a79e80ac5ddd6de4abe"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_channel/server.py",
+      "bytes": 12511,
+      "sha256": "d2b0b6d778936927c2c927d9d58b7f3493a51e8cb91f8972cd61eb519a7ab6e3"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_channel/wire.py",
+      "bytes": 14159,
+      "sha256": "d7d86deb1964075069840a4cc8981f0912a268c2981648fb1e57ec0f3e2c227a"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_observe/__init__.py",
+      "bytes": 81,
+      "sha256": "35a2ffcf7524d2f2e351afb180aaa9fbb9fc29b2f87bbb841619b57102da44d9"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_observe/__main__.py",
+      "bytes": 4590,
+      "sha256": "32116bcfea237f612f7ddeefcfd85cd0632a46c2d2702700dd69055e932bfdc4"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_observe/etf.py",
+      "bytes": 2184,
+      "sha256": "0b9603fd36b09dd353bcf04dd1e5721b9321e11d6f208967daddb59eb8285573"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/priv/python/snakebridge_observe/worker.py",
+      "bytes": 9387,
+      "sha256": "0203662177ecf69044959cbc8431dc936700dc137828b43dd548c79ba3a3402a"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/test/build_test.exs",
+      "bytes": 3148,
+      "sha256": "97507e184fc92e1d365bc059d613af32ed4ac22aca5e5383b0d86c682a4ec6b1"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/test/generated_binding_test.exs",
+      "bytes": 2664,
+      "sha256": "2f9167b6b2b8eb2798c7d2907ac86a067d198e6e68ff96bbe03a09b332d931ee"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/test/python/test_channel.py",
+      "bytes": 6058,
+      "sha256": "c6507a74de91a4d4ee2bdda53a12ed3712c193a052a7628fa12fff58bdd2a3bd"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/test/python/test_grpc_channel.py",
+      "bytes": 4987,
+      "sha256": "7688f5b786adb6f571048ce0622406cf3d4331a6c5a75b82247142d20a89429c"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/test/python/test_observer.py",
+      "bytes": 4920,
+      "sha256": "ea8a4f5879e950e6d3509eae04c060edb3dd7a49985a10fa5f32efb67fe8b29d"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge/test/test_helper.exs",
+      "bytes": 15,
+      "sha256": "b086ec47f0c6c7aaeb4cffca5ae5243dd05e0dc96ab761ced93325d5315f4b12"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_compiler/README.md",
+      "bytes": 3701,
+      "sha256": "b08c11ab5ff6c54afdd2aea5cd74f03163d78569a6ac100eafdb882e33225a71"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_compiler/lib/snake_bridge/compiler/environment.ex",
+      "bytes": 2020,
+      "sha256": "4986335cd3b496e1f879ed8a037af13571e87a9b82693305a83fa70fc9439ebf"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_compiler/lib/snake_bridge/compiler/observation.ex",
+      "bytes": 11072,
+      "sha256": "46e4c93ada98be221c5f7b31dc06bef5d0aa4dfe02e908fb29c821c35e7107e3"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_compiler/lib/snake_bridge/compiler.ex",
+      "bytes": 5854,
+      "sha256": "418893a30c99f21aab9e77832293e71e715a890c219cff0948aeaa8ba22b3a65"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_compiler/mix.exs",
+      "bytes": 198,
+      "sha256": "fb64ec7e64c04d08385f1dc88d92062e990a26031c8f4f4000912949ba35abe2"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_compiler/test/compiler_test.exs",
+      "bytes": 5994,
+      "sha256": "1599a83c7e6e4e09a22b66556ba3c00ed5687117e92358bda88958bceaecb00e"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_compiler/test/test_helper.exs",
+      "bytes": 15,
+      "sha256": "b086ec47f0c6c7aaeb4cffca5ae5243dd05e0dc96ab761ced93325d5315f4b12"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_runtime/README.md",
+      "bytes": 4881,
+      "sha256": "cb321efedc2de3b006abbaef7bc3fd2df0d2c5ff41c5a360952485b1202b2bb1"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_runtime/lib/snake_bridge/context.ex",
+      "bytes": 3671,
+      "sha256": "2cf81efc3ef28c5a114f56472e10b2aa7717f596935f5ab18d7555fb1e05fb77"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_runtime/lib/snake_bridge/python.ex",
+      "bytes": 3148,
+      "sha256": "873999fd750df2fff28467d5288acc7f879c7234bf3802a5f2bc51b502464ee8"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_runtime/lib/snake_bridge/runtime.ex",
+      "bytes": 7599,
+      "sha256": "f65800aaa886df45b4a0cbea777112aae7e9f6984517d533bacb88a4b35c25a6"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_runtime/mix.exs",
+      "bytes": 569,
+      "sha256": "2727adc8a0e6f2adcb5d2a661d2b495afce296d8db30490c6ea439073bb9fbe7"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_runtime/priv/python/snakebridge_guest/__init__.py",
+      "bytes": 282,
+      "sha256": "dce2581e8baa2d743133eeb891b4269052a7eb5bee6319f73977ac2aad0d5fcc"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_runtime/priv/python/snakebridge_guest/guest.py",
+      "bytes": 20637,
+      "sha256": "ef5196b9559a2296810ef10ce6e7f32f1c88b26cc61a4889293c027a5bff1fab"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_runtime/priv/python/snakebridge_guest/values.py",
+      "bytes": 4141,
+      "sha256": "b3c74088f9b105e8973c62fb5e93375395de5b76782723da1372394f31968880"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_runtime/test/python/test_guest.py",
+      "bytes": 8403,
+      "sha256": "313400fa2f90c83062d9b88c19c6c1df7a0ffc8fadcfbeb7e49741fe5cc35acd"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_runtime/test/resource_test.exs",
+      "bytes": 6552,
+      "sha256": "ed3592919b3f35fee3b20c6cdc46235c6ca19cbdf5201169aa12e85820bf40c3"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_runtime/test/runtime_test.exs",
+      "bytes": 3239,
+      "sha256": "deaf2e829832c29cf80415166d5e712998a7115ce47d3eb0602f43e8ba7dce5b"
+    },
+    {
+      "path": "snakebridge/apps/snakebridge_runtime/test/test_helper.exs",
+      "bytes": 15,
+      "sha256": "b086ec47f0c6c7aaeb4cffca5ae5243dd05e0dc96ab761ced93325d5315f4b12"
+    },
+    {
+      "path": "snakebridge/build_support/README.md",
+      "bytes": 413,
+      "sha256": "b5efa5d9c2115138a341239e2e1c3b0efa4aa48494bafd42912adc28932df26d"
+    },
+    {
+      "path": "snakebridge/build_support/weld.exs",
+      "bytes": 1169,
+      "sha256": "08c6f82534207b27c0619a7c44c154e0422422bd9a87469ae554f8702a83ed04"
+    },
+    {
+      "path": "snakebridge/config/config.exs",
+      "bytes": 58,
+      "sha256": "7a6fb2922972f5a2d416cf29ff54ce40fba8311c363c0a46c9e365835028d630"
+    },
+    {
+      "path": "snakebridge/guides/architecture.md",
+      "bytes": 4311,
+      "sha256": "9a2bfd05b55fd5b04698236db5ab18fbf3b1fc9fb9a9427adae590b7c982056d"
+    },
+    {
+      "path": "snakebridge/guides/binding_compiler.md",
+      "bytes": 5342,
+      "sha256": "00d6a15b57207e69ea5ad2166ec57278a2f9dc65290a3f0f5e4caf0a9e658e51"
+    },
+    {
+      "path": "snakebridge/guides/build_and_release.md",
+      "bytes": 9607,
+      "sha256": "c9721ec74ece09f882d0c7dd6d877af20115eb79bd9bbf4ebca534f280991f8e"
+    },
+    {
+      "path": "snakebridge/guides/build_tools.md",
+      "bytes": 3616,
+      "sha256": "3934dff1f4518dc758ff0d42cc3e2b14d7c65992d18568f2226f919c36fb6b19"
+    },
+    {
+      "path": "snakebridge/guides/calling_python.md",
+      "bytes": 5071,
+      "sha256": "bb1f191e892b3274e55afbaef20e0a4f258f6f3b0d0e18f177cb9106dc88c9b0"
+    },
+    {
+      "path": "snakebridge/guides/composition_and_packaging.md",
+      "bytes": 5735,
+      "sha256": "6a1407ca7b0808ab881818cc0fbaee27adb0a8342bb0b92b224ecf3df064575c"
+    },
+    {
+      "path": "snakebridge/guides/failure_and_causality.md",
+      "bytes": 4167,
+      "sha256": "267a89ce93d60d583e4613480df1718eec1386f8dd826f9339628a1b12d9a119"
+    },
+    {
+      "path": "snakebridge/guides/python_semantics.md",
+      "bytes": 5311,
+      "sha256": "fc0416293d9bf3c50902a508e17a2f3b0e0251d759a255b1f1ca794534572bb8"
+    },
+    {
+      "path": "snakebridge/guides/verification.md",
+      "bytes": 4305,
+      "sha256": "cb8533a3f730339ec13021a7a530947d0ad4a7cbc431537c863b5ed41969736c"
+    },
+    {
+      "path": "snakebridge/integration/consumer/.formatter.exs",
+      "bytes": 75,
+      "sha256": "fd9c5085c4427a562eb15e627bc1324594a055044c11f92d06e2f5d757029cbf"
+    },
+    {
+      "path": "snakebridge/integration/consumer/README.md",
+      "bytes": 1296,
+      "sha256": "5686adf1eecf4f7cf976d83b9527a2a985debb1d2b58c25b772dba5b92b68d3b"
+    },
+    {
+      "path": "snakebridge/integration/consumer/config/config.exs",
+      "bytes": 58,
+      "sha256": "7a6fb2922972f5a2d416cf29ff54ce40fba8311c363c0a46c9e365835028d630"
+    },
+    {
+      "path": "snakebridge/integration/consumer/mix.exs",
+      "bytes": 721,
+      "sha256": "3b8b2f3e1b441f2db7d12bfe97355c6574ace4b5f2f39504a223a4abd1071617"
+    },
+    {
+      "path": "snakebridge/integration/consumer/test/composition_test.exs",
+      "bytes": 1933,
+      "sha256": "c1886eaa4edde6a23f485ef73b43d843a0a45ff9a0d39fdc1c42c7c60a0f6662"
+    },
+    {
+      "path": "snakebridge/integration/consumer/test/test_helper.exs",
+      "bytes": 15,
+      "sha256": "b086ec47f0c6c7aaeb4cffca5ae5243dd05e0dc96ab761ced93325d5315f4b12"
+    },
+    {
+      "path": "snakebridge/integration/runtime/.formatter.exs",
+      "bytes": 75,
+      "sha256": "fd9c5085c4427a562eb15e627bc1324594a055044c11f92d06e2f5d757029cbf"
+    },
+    {
+      "path": "snakebridge/integration/runtime/README.md",
+      "bytes": 3943,
+      "sha256": "d9b387690f53cf1879bf3f141bda5e83b6b8ab6665623546b18930ca60af9447"
+    },
+    {
+      "path": "snakebridge/integration/runtime/config/config.exs",
+      "bytes": 308,
+      "sha256": "a665747dd22eef78bdec3ad2bb2656d781665a0817607124c26af0be8c2a2a39"
+    },
+    {
+      "path": "snakebridge/integration/runtime/fixtures/managed_process.py",
+      "bytes": 1445,
+      "sha256": "99109c7e6074be243cbfbdc61a91d0af0cfd8d2995b7771a8516b42ca0e66189"
+    },
+    {
+      "path": "snakebridge/integration/runtime/fixtures/snakebridge_fixture.py",
+      "bytes": 839,
+      "sha256": "466087744a33d7a7d8a2f55e074835868c4b17e012a36bf1340d4ac06ead6c45"
+    },
+    {
+      "path": "snakebridge/integration/runtime/fixtures/tcp_proxy.py",
+      "bytes": 2331,
+      "sha256": "3e546ed46f15bf1ea7bc5de68d6251f11dff477289a5fc981c2b65f4a233fc94"
+    },
+    {
+      "path": "snakebridge/integration/runtime/mix.exs",
+      "bytes": 411,
+      "sha256": "9c500b393a834efd95908675b8a494ea1493421dbad81ad7556d0545e8488c94"
+    },
+    {
+      "path": "snakebridge/integration/runtime/test/compiler_contract_test.exs",
+      "bytes": 2550,
+      "sha256": "d44e7b7990b30dabd40dca57a87d4bc86e045b8537e2c86613bc8d7cf3c1ab9a"
+    },
+    {
+      "path": "snakebridge/integration/runtime/test/owned_test.exs",
+      "bytes": 5156,
+      "sha256": "4c982394cfd73ef45a0900c3c977920c4a2f0f978774843bfe61bc8db36ba474"
+    },
+    {
+      "path": "snakebridge/integration/runtime/test/remote_test.exs",
+      "bytes": 1273,
+      "sha256": "a235a0e74a028e63aecfbf7ed595701e7e95317420db61d8895af960dabfaa52"
+    },
+    {
+      "path": "snakebridge/integration/runtime/test/runtime_test.exs",
+      "bytes": 7732,
+      "sha256": "66fbed482c5a420141f5e0730316b2c64951494c5a13d86b3fdfce23112e58e6"
+    },
+    {
+      "path": "snakebridge/integration/runtime/test/support/bindings.ex",
+      "bytes": 1217,
+      "sha256": "69cbedc258dcaebef7ac292af93578a8500a4a2850e3b193a661ef4afff21000"
+    },
+    {
+      "path": "snakebridge/integration/runtime/test/support/direct_selector.ex",
+      "bytes": 1444,
+      "sha256": "e77c6225e09bf55191a483e8ff7daae2abd3337817bc52c7b8429822de8f6b76"
+    },
+    {
+      "path": "snakebridge/integration/runtime/test/support/server.ex",
+      "bytes": 3173,
+      "sha256": "d8049e53fa194f143c9b4914edf947fcf079b42ffa64c3e4c61dd12b0ba8aad1"
+    },
+    {
+      "path": "snakebridge/integration/runtime/test/test_helper.exs",
+      "bytes": 50,
+      "sha256": "f5708d8f051092dc77c14215f86262bb460c7ba1945719e7feee4a2b44c4ce41"
+    },
+    {
+      "path": "snakebridge/mix.exs",
+      "bytes": 2146,
+      "sha256": "ab1cb4b25404fc530282b09fbf23839321145fe4a73afce040e0efb168998cdd"
+    },
+    {
+      "path": "snakebridge/scripts/check.sh",
+      "bytes": 353,
+      "sha256": "f9b63df27e8aed5d63a20f6d7f1960fec8ae9ad9e122f0e5c2536ec05b6c7ad2"
+    },
+    {
+      "path": "snakebridge/scripts/check_boundaries.exs",
+      "bytes": 1272,
+      "sha256": "5b8841b376308f6fb6f68fdab23a3226fdb1bf109a7690764f9cdcc582efedcd"
+    },
+    {
+      "path": "snakebridge/scripts/check_consumer.sh",
+      "bytes": 2186,
+      "sha256": "42385957a779ccdc236a8571ab398b86eea72033f21e92c0cc8abbfe70072a54"
+    },
+    {
+      "path": "snakebridge/scripts/check_hex_consumer.sh",
+      "bytes": 3053,
+      "sha256": "b85926fd872fe6697e27ad996879cf915309f9042f89c427e7475a1747ab1f3e"
+    },
+    {
+      "path": "snakebridge/scripts/check_projection.exs",
+      "bytes": 3540,
+      "sha256": "c95dde8b90522fd50e4ed1b23dfc7806c5de5f308bfa9b7e41f45c0ab2645e09"
+    },
+    {
+      "path": "snakebridge/scripts/check_python.sh",
+      "bytes": 634,
+      "sha256": "d162b71124eac8b847aa575eff7bf440d1bb473b5e85c91d0d1f7c819145bcdb"
+    },
+    {
+      "path": "snakebridge/scripts/check_runtime.sh",
+      "bytes": 2442,
+      "sha256": "e6e05bdd2c58c0e5d74fc9545c4a7420f66d8b6dcec91f3d0868a9674d2b32ce"
+    },
+    {
+      "path": "snakebridge/scripts/check_schema.py",
+      "bytes": 2703,
+      "sha256": "0a1ae2ef087ba7d019d2ba27a56d7de2c74410c575c0f6a9a08d739d50c05d44"
+    },
+    {
+      "path": "snakebridge/scripts/check_schema.sh",
+      "bytes": 1314,
+      "sha256": "19026baf5a0c320c8462941d8d1dbaa204e63ef6431e8b450966c73b70723ffa"
+    },
+    {
+      "path": "snakebridge/scripts/check_toolchain.py",
+      "bytes": 1528,
+      "sha256": "69869cc693d222de00313fed2bef5afe07a5b523dddb6074b3ce87546b0f3558"
+    },
+    {
+      "path": "snakebridge/scripts/schema_vectors.exs",
+      "bytes": 1299,
+      "sha256": "fc1cb0cd4d32296b9abf36ee96c38923de0c070826be1bb3d2ccd4108ca4afe9"
+    },
+    {
+      "path": "snakebridge/scripts/verify_weld.sh",
+      "bytes": 506,
+      "sha256": "0dadb6ecf0fbe40c2d3fa666efb171b9c262e4f4e07cef59299f7aa7ddab97c3"
+    },
+    {
+      "path": "snakebridge/scripts/weld.sh",
+      "bytes": 468,
+      "sha256": "e30f667adc12eddcc3029e0446912bec7b961010b12bb3296acecfa2ed06b142"
+    }
+  ]
+}

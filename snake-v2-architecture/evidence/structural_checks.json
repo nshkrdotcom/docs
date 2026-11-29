@@ -1,0 +1,36 @@
+{
+  "scope": "Static lexical/filesystem inspection only; no Mix evaluation or Elixir compilation.",
+  "mix_files": [
+    "snakebridge/apps/snakebridge/mix.exs",
+    "snakebridge/apps/snakebridge_compiler/mix.exs",
+    "snakebridge/apps/snakebridge_runtime/mix.exs",
+    "snakebridge/integration/consumer/mix.exs",
+    "snakebridge/integration/runtime/mix.exs",
+    "snakebridge/mix.exs",
+    "snakepit/apps/snakepit/mix.exs",
+    "snakepit/apps/snakepit_core/mix.exs",
+    "snakepit/apps/snakepit_grpc/mix.exs",
+    "snakepit/apps/snakepit_pool/mix.exs",
+    "snakepit/apps/snakepit_worker/mix.exs",
+    "snakepit/mix.exs"
+  ],
+  "component_and_composition_projects": 8,
+  "tooling_roots": 2,
+  "consumer_fixtures": 2,
+  "production_modules": 57,
+  "duplicate_module_names": [],
+  "pure_component_forbidden_effect_matches": [],
+  "python_guest_in_pit": false,
+  "pit_modules_copied_into_bridge": false,
+  "python_syntax_files": 24,
+  "shell_syntax_files": 11,
+  "relative_links_checked": 47,
+  "archive_references_checked": 98,
+  "missing_relative_links": [],
+  "bad_archive_references": [],
+  "guides": {
+    "snakepit": 9,
+    "snakebridge": 9
+  },
+  "native_qualification": "not run"
+}

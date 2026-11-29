@@ -1,0 +1,28 @@
+{
+  "executables": {
+    "elixir": null,
+    "erl": null,
+    "mix": null,
+    "protoc": null,
+    "protoc-gen-elixir": null
+  },
+  "missing": [
+    "erl",
+    "elixir",
+    "mix",
+    "protoc",
+    "protoc-gen-elixir",
+    "grpc",
+    "google.protobuf",
+    "grpc_tools"
+  ],
+  "modules": {
+    "google.protobuf": false,
+    "grpc": false,
+    "grpc_tools": false
+  },
+  "profile": "generate",
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+  "qualification": "not run",
+  "status": "blocked"
+}

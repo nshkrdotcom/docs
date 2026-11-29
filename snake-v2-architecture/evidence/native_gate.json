@@ -1,0 +1,17 @@
+{
+  "executables": {
+    "elixir": null,
+    "erl": null,
+    "mix": null
+  },
+  "missing": [
+    "erl",
+    "elixir",
+    "mix"
+  ],
+  "modules": {},
+  "profile": "source",
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+  "qualification": "not run",
+  "status": "blocked"
+}
