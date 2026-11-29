@@ -1,5 +1,7 @@
 # Optional execution profiles and deliberate scope limits
 
+**Post-remediation entry conditions.** The current initial profile is still serial, unary gRPC with pull cursors, one BEAM authority and conservative uncertainty handling. Neither new body/ABI nor versioned custody/Plan encoding automatically enables an optional profile. Positive clean handoff and narrow retry-safe cleanup are initial obligations; recovery of arbitrary uncertain effects, durable acceptance and automated migration remain conditional. See [implementation status](../implementation-status.md) and the [remediation plan](../remediation-plan/README.md).
+
 The initial profile is process-contained serial Python execution over authenticated gRPC with unary operations, explicitly owned resource scopes and pull cursors. Local and networked guests are both included. A future profile must provide its own capabilities and actual authority/containment guarantees; a feature flag or prototype is not enough.
 
 ## F01 — Push and bidirectional streaming
@@ -42,7 +44,7 @@ Bulk transfer improvements can precede zero-copy; the initial copied-value contr
 
 Durable jobs, multiple BEAM management authorities, resumption and automated failover have different acceptance and ownership contracts. Stored acceptance, progress/results, cancellation, replay, authenticated remote owner placement, membership and fencing must be designed independently. Trace IDs and retries cannot reconstruct arbitrary Python heaps. Reconnecting after an unknown result does not prove cessation; no same-incarnation resumption by default.
 
-Distributed BEAM execution placement remains outside the initial local executor; same-incarnation recovery after uncertain execution remains unsupported unless separately negotiated and established.
+Distributed BEAM execution placement remains outside the initial local executor; same-incarnation recovery after uncertain execution is a designed alternative but requires separately established, negotiated positive recovery evidence; verified replacement is the default. Clean voluntary handoff can be supported without a general recovery mechanism.
 
 ## Profile selection summary
 
@@ -66,6 +68,10 @@ Initial: one BEAM authority                     Future: multiple BEAM authoritie
    `-- optional pools                             guests                    guests
 ```
 
-The initial `Target.node` is Elixir-side authority placement and defaults to local; it is not a Python address. A future executor must supply authenticated remote owner placement, admission, leases/fencing, partition handling and remaining budget propagation. Do not introduce a global ledger, consensus service, replicated arbitrary Python heap or cluster framework prematurely. Durable work needs stored acceptance and result ownership; an invocation timeout or trace ID cannot implement that guarantee. No automatic uncertain replay, cross-worker live-resource migration, or same-incarnation session resumption after uncertainty is promised.
+The initial `Target.node` is Elixir-side authority placement and defaults to local; it is not a Python address. A future executor must supply authenticated remote owner placement, admission, leases/fencing, partition handling and remaining budget propagation. Do not introduce a global ledger, consensus service, replicated arbitrary Python heap or cluster framework prematurely. Durable work needs stored acceptance and result ownership; an invocation timeout or trace ID cannot implement that guarantee. No automatic uncertain replay, cross-worker live-resource migration, or unverified same-incarnation session resumption is promised. Stable pre-dispatch operation/resource identities and explicit publication settlement preserve a route to future durable acceptance and granular recovery; do not implement a general ledger before a qualified use case.
 
 Domain-specific systems (model registries, GPU placement, Nx/tensor backends, numerical frameworks, inference schedulers, external environment managers, authentication/IAM, telemetry exporters and cluster coordination) remain independent integrations. The neutral execution boundary can carry their operations without duplicating their authorities.
+
+## Compatible upgrades and qualified migrations
+
+Ordinary release changes that preserve tested wire/ABI/record contracts do not require a destructive upgrade. Pinned compatibility combinations and case-specific migration of incompatible record formats may later be implemented by the existing provider/host deployment boundaries. Preserve original containment identity and unknown records. Compatibility modes must name tested contracts and require evidence; never add a no-op switch or general migration framework. See [Evolution contracts](../evolution-contracts.md).

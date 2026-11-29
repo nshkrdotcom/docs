@@ -1,12 +1,14 @@
 # 06 — Explicit configuration, environment compatibility and generation
 
+**Reading guide:** functional and state diagrams specify target contracts; the source alignment note identifies the current implementation subset and proof limits.
+
 [Architecture index](../README.md) · [Decisions](../decisions.md)
 
 ## 1. Configuration architecture
 
 ```mermaid
 flowchart TD
-    Host[Explicit host configuration / Mix args / trusted file] --> V[Validate at owning boundary]
+    Host[Explicit host configuration / Mix args / trusted file] --> V[Resolve canonical definitions / validate at owner]
     V --> Top[Runtime startup options and symbolic resolver]
     V --> Ctx[Context controls and requirements]
     V --> Env[Env.Spec and local resolution options]
@@ -18,7 +20,7 @@ flowchart TD
     Pub --> Stage[Isolated content-addressed publication stage]
 ```
 
-Zero required custom OS environment variables. Do not replace them with pervasive global Application environment. Host-wide dependency settings use normal OTP configuration where necessary; integration Config files are explicit and isolated. Mix/Hex variables and ordinary OS conventions are not Snake configuration. Child-only overrides are supplied only when a foreign process needs them. No shell activation or undeclared interpreter fallback. No automatic installation during boot/compile. The normal source dependency graph is static; publication adaptation is a separate explicit build action.
+Both products follow the [configuration standard](../configuration.md): one owning definition/default per setting, explicit overlays, immutable resolved values, and no process rediscovery. Zero required custom OS environment variables. Do not replace them with pervasive global Application environment. Host-wide dependency settings use normal OTP configuration where necessary; integration Config files are explicit and isolated. Mix/Hex variables and ordinary OS conventions are not Snake configuration. Child-only overrides are supplied only when a foreign process needs them. No shell activation or undeclared interpreter fallback. No automatic installation during boot/compile. The normal source dependency graph is static; publication adaptation is a separate explicit build action.
 
 ## 2. Environment types and provider boundary
 
@@ -67,7 +69,7 @@ flowchart LR
     Q --> E
 ```
 
-Generated code does not embed mandatory observation-machine paths, platform, GPU labels or Python patch version. It carries ABI 1, exact semantic lowering information and generation identity. Host policy may approve the same generation on several environments. `Env.Compatibility.approve/4` uses the generation, current endpoint fence and evidence; `approvals/1` builds generation-to-fences data. A Context with `generation_approvals:` enforces the generation match, and Runtime intersects with any explicit approved fences. If policy is omitted, structural-only execution is permitted; that is not evidence of compatibility. Host refreshes approvals when evidence/policy changes. Current fence includes authority, epoch, worker, incarnation and session; stale approval cannot select a new incarnation silently. Scoped calls remain pinned, and cleanup is not blocked by ordinary suitability constraints.
+Generated code does not embed mandatory observation-machine paths, platform, GPU labels or Python patch version. It carries ABI 2, exact semantic lowering information and generation identity. Host policy may approve the same generation on several environments. `Env.Compatibility.approve/4` uses the generation, current endpoint fence and evidence; `approvals/1` builds generation-to-fences data. A Context with `generation_approvals:` enforces the generation match, and Runtime intersects with any explicit approved fences. If policy is omitted, structural-only execution is permitted; that is not evidence of compatibility. Host refreshes approvals when evidence/policy changes. Current fence includes authority, epoch, worker, incarnation and session; stale approval cannot select a new incarnation silently. Scoped calls remain pinned, and cleanup is not blocked by ordinary suitability constraints.
 
 The source implements bounded exact/nested-map matching rather than arbitrary package-version logic in Core. Host/Env decides policy; Endpoint verifies local admission, Guest enforces remote trust. Claims are not remote credentials or cryptographic attestation.
 
@@ -89,7 +91,7 @@ flowchart TD
     Verify --> Use[Host selects ordinary generated source]
 ```
 
-`SnakeBridge.Build` is in Observer, not composition. Acquisition may inspect Python; compilation must not. Normalize observed/stub-only/missing/import/inspection availability without inventing shape or confusing documentation with runtime existence. Preserve native receiver binding, signature alternatives, defaults/omission, activity and provenance. Required selection is strict; explicitly optional missing entries may be omitted, stub-only entries require explicit allowance. `Compiler.plan/3` accepts explicit namespace, reserved modules and policy options. Metadata names and duplicate exports/path conflicts are rejected. Compiler identity `snakebridge.compiler/2` and ABI `snakebridge.abi/1` are explicit semantic identifiers, independent of OTP app owner/version. Compute the generation ID before source emission; final output hashes are separate. No mutable current pointer or automatic rewrite of host modules. Manifest verification and offline reproducibility are explicit; native export evidence requires native execution.
+`SnakeBridge.Build` is in Observer, not composition. Acquisition may inspect Python; compilation must not. Normalize observed/stub-only/missing/import/inspection availability without inventing shape or confusing documentation with runtime existence. Preserve native receiver binding, signature alternatives, defaults/omission, activity and provenance. Required selection is strict; explicitly optional missing entries may be omitted, stub-only entries require explicit allowance. `Compiler.plan/3` accepts explicit namespace, reserved modules and policy options. Metadata names and duplicate exports/path conflicts are rejected. Compiler identity `snakebridge.compiler/2` and ABI `snakebridge.abi/2` are explicit semantic identifiers, independent of OTP app owner/version. Use the explicit `snakebridge.plan.etf/1` plan encoding. Compute the generation ID before source emission; final output hashes are separate. No mutable current pointer or automatic rewrite of host modules. Manifest integrity, offline reproducibility, native export/ABI compatibility and origin/authorization are separate verdicts. Preserve semantic identity independently from provenance and deployment approval. Native export evidence requires native execution.
 
 ## 5. Independently deployed Python guest
 
@@ -107,3 +109,7 @@ flowchart LR
 ```
 
 Assembly copies canonical source into a generated stage, not a second maintained implementation. It includes schema identity, dependency declaration and entry point. Actual wheel/sdist build remains a separate qualification step. Observer, Compiler and BEAM tooling are not included in this Python artifact. Runtime guest paths remain independently resolved in source and projected forms. See [source graph](02_source_graph_and_weld.md) for asset owners and [validation](../validation.md) for execution evidence.
+
+### Current generation and deployment mechanisms
+
+The source uses `snakebridge.compiler/2`, `snakebridge.abi/2`, `snakebridge.plan.etf/1` and `snakebridge.generation/2`. Build requires explicit namespace and reserved-module inventory, publishes a new generation directory with manifest last, and provides structural/pinned-context and reproducibility checks. Env resolves an explicit interpreter or accepts an explicit Resolution; operator-attested facts are not actual import/approval evidence. Bundled and installed guest paths are isolated; independent artifact assembly compares canonical protobuf descriptor and service mapping. The complete configuration inventory, immutable approval policy identity and revocation, canonical generation coverage and detached distribution qualification remain open. See [configuration](../configuration.md), [current interfaces](../current-interfaces.md#6-generation-environments-and-release-artifacts) and [R12–R14](../remediation-plan/03-generation-deployment-qualification.md).

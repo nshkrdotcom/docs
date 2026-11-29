@@ -1,5 +1,7 @@
 # 05 — Distribution and failure boundaries
 
+**Reading guide:** functional and state diagrams specify target contracts; the source alignment note identifies the current implementation subset and proof limits.
+
 [Architecture index](../README.md) · [Decisions](../decisions.md)
 
 ## 1. Portable authority is separate from connection placement
@@ -19,8 +21,8 @@ flowchart LR
 | Authority ID / epoch | Logical owner and current scope-routing generation |
 | Worker ID / incarnation | Logical endpoint and actual foreign execution incarnation |
 | Binding reference / session ID | Current local binding event source and leased wire session |
-| Request / attempt | Correlate one logical request and actual execution attempt |
-| Scope / handle / owner | Portable resource identity and owner association |
+| Request / semantic attempt / selection | Logical operation, semantic submission and distinct routing observations; no implicit deduplication |
+| Scope / handle / owner / publication | Resource identity, original owner association and pre-dispatch publication correlation; not a replay key |
 | Trace / span | Diagnostic causal relationship; not retry key |
 | Eligibility token / sequence | Local observation source and order within current epoch |
 | Generation ID / ABI | Compiler artifact identity and structural runtime compatibility |
@@ -62,14 +64,14 @@ sequenceDiagram
     Note over E,G: session loss does not prove cleanup or cessation
 ```
 
-The actual envelope already contains `Frame.protocol` and `session_id`; no new protobuf fields are needed for the local event. Binding hello exposes current session/fence facts. Endpoint verifies current reference, worker, incarnation and session, and monitors source death. Valid peer `session_lost` rejections also initiate loss handling. The lease may still be active, cleanup may be pending, or cleanup may fail. A guest must not admit replacement authority merely because a socket closed. If loss occurs idle, local access is revoked and future work unavailable; if uncertainty exists, preserve whole-incarnation quarantine. Attached recovery requires the supported evidence and cannot resume a quarantined same incarnation. Owned recovery needs valid custody plus positive reclamation evidence.
+The actual envelope already contains `Frame.protocol` and `session_id`; no new protobuf fields are needed for the local event. Binding hello exposes current session/fence facts. Endpoint verifies current reference, worker, incarnation and session, and monitors source death. Valid peer `session_lost` rejections also initiate loss handling. The lease may still be active, cleanup may be pending, or cleanup may fail. A guest must not admit replacement authority merely because a socket closed. If loss occurs idle, local access is revoked and future work unavailable; if uncertainty exists, preserve whole-incarnation quarantine. Attached recovery defaults to verified replacement after unresolved uncertainty; reuse requires positively proven recovery or clean handoff, not a new lease. Owned replacement needs valid custody plus positive reclamation evidence; same-incarnation reuse also requires current custody and peer proof.
 
 ## 4. Failure-domain matrix
 
 | Failure | Local settlement and authority | What cannot be inferred |
 | --- | --- | --- |
 | Missing target, rejected readiness or unsupported requirement | Rejected before dispatch if proven | No remote effect was attempted through that route; no claim of remote state |
-| Pool loses local task | Unknown if possible dispatch | Endpoint did not necessarily stop |
+| Pool loses local task | Unknown to caller if possible dispatch; Endpoint owns physical truth; retire session on unresolved resource publication | Endpoint did not necessarily stop |
 | Session fails idle | Withdraw eligibility, revoke old local routes | Guest scopes were not necessarily finalized |
 | Session fails active | Separate current attempt settlement; may be unknown | Cannot replay or resume merely by reconnecting |
 | Guest reports completed Python exception | Completed error; apply explicit resource rules | Prior effects are not undone |
@@ -78,6 +80,10 @@ The actual envelope already contains `Frame.protocol` and `session_id`; no new p
 | Owned OS launch receipt lost | Recover original immutable intent | No proof of absence or permission to launch again |
 | Custody authority lost | Withdraw admission, quarantine locally | No unilateral reclamation or replacement permission |
 | BEAM authority restarts | New routes/epochs; inspect declared owned stores | No automatic old handle restoration |
+
+## Contract negotiation and upgrade boundary
+
+A matching protobuf schema alone is insufficient. The authenticated handshake establishes a supported frame/body/capability profile before readiness; semantic operation namespaces and generated ABI are distinct. Close authority-bearing shapes on both sides; agree value domains and limits through shared fixtures. Compatible releases can use the same contract; incompatible releases must negotiate a supported combination or fail closed. Broader mixed-version support depends on tested implementations, not global version pins. See [evolution contracts](../evolution-contracts.md#4-contract-evolution-and-wire-compatibility).
 
 ## 5. Future distributed placement tie-off
 
@@ -92,3 +98,7 @@ flowchart LR
 This is an extension boundary, not implemented functionality. A future executor must establish portable owner sessions and revocation, admission and scope authority, routing and failure evidence, and deadline/trace propagation without leaking process-local references. Membership does not establish cessation; distributed ownership is not solved by a globally named Registry or a trace ID. No durable job or automatic resume guarantee is inferred from the initial synchronous outcome contract.
 
 Next: [Configuration, environments and generation](06_configuration_environment_and_generation.md).
+
+### Current version and uncertainty boundary
+
+Frame protocol remains 1; the Hello profile explicitly requires `snakepit.body/2`, and the semantic operation namespace is `snakebridge.python/2`. Exact lease/frame agreement is currently required. Incompatible body or ABI must not be silently accepted. gRPC abandonment stops lease renewal without claiming clean Close; the guest retains unsafe-incarnation state after expiry or unresolved cleanup. `Close` acknowledges a closing request, not successful cleanup. Publication uncertainty uses local retirement, not a new wire acceptance ledger. The independent contract identity table and source limitations are in [current interfaces](../current-interfaces.md#2-independent-contract-identities).

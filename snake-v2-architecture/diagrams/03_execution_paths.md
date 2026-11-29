@@ -1,5 +1,7 @@
 # 03 — Execution paths
 
+**Reading guide:** functional and state diagrams specify target contracts; the source alignment note identifies the current implementation subset and proof limits.
+
 [Architecture index](../README.md) · [Decisions](../decisions.md)
 
 ## 1. Same invocation contract, three target choices
@@ -123,3 +125,7 @@ New work can exclude A while cleanup routing remains. `:wait` permits existing s
 A remote worker changes Binding configuration and external lifecycle ownership, not generated binding semantics or portable target placement. Local direct, local attached, local verified owned and remote attached workers use the same call contract. Authentication is required; named loopback insecure mode is an explicit local test exception. The initial gRPC schema has four unary RPCs and pull cursors, not a push stream. A future binding or language guest must enforce the corresponding fences and advertise its actual profile.
 
 Next: [Runtime ownership and supervision](04_runtime_ownership_and_supervision.md).
+
+### Resource publication on the direct and pooled paths
+
+The selected implementation uses an owner-bound local confirmation, not a semantic result acknowledgment or a new wire RPC. For a resource result the Endpoint returns a `Core.Publication` envelope, retains original operation/owner/session/deadline and monitors the owner. The Pool only forwards; the original API consumer confirms at Endpoint. A failed/lost/stale handoff retires the affected session by default. Copied values follow ordinary settlement. See the concrete sequence in [current interfaces](../current-interfaces.md#3-execution-publication-and-session-transitions). Confirm/reply loss and competing task/deadline events remain mandatory deterministic acceptance cases. No local proxy completion proves Python cessation.

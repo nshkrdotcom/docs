@@ -1,10 +1,10 @@
 # Snakepit and SnakeBridge — Architecture
 
-**Architecture specification | Elixir/OTP and foreign execution | November 28, 2026**
+**Architecture specification | Elixir/OTP and foreign execution | November 28, 2026 — post-remediation reconciliation**
 
 Snakepit owns **language-neutral execution**: target resolution, endpoint admission, attempt settlement, resource routing, lifecycle authority and optional scheduling. SnakeBridge owns **Python meaning**: invocation lowering, guest semantics, environment compatibility, observation and reproducible binding generation. Neither a pool nor a compiler is required to make a direct call. Python over authenticated gRPC is the first concrete integration, not a definition of the neutral architecture.
 
-This specification describes the selected pre-implementation architecture and the revised source skeletons, not a finished product. A selected contract is normative even where a skeleton exposes only a minimal implementation. [Validation](validation.md) distinguishes observed behavior, static source evidence and unexecuted gates. The implementation-phase docset is maintained separately and may be placed alongside this bundle; it is not required to understand these contracts.
+This edition reconciles the supplied `snake-v2-architecture(4).zip`, the subsequent owner-adjudicated architecture, the remediation work packages and both remediated repository working trees. It retains the selected architecture as the normative target; implementation choices and gaps are recorded separately. The delivered source contains substantial corrections, but neither complete skeleton conformance nor runtime qualification is established. Read [implementation status](implementation-status.md), [current interfaces](current-interfaces.md) and [validation](validation.md) for the exact boundary. The complete remediation backlog is included in this bundle, followed by the original feature plan. [Change log](CHANGELOG.md) records edition changes.
 
 ## Architecture at a glance
 
@@ -38,9 +38,15 @@ The solid arrows are a functional flow, not a Mix dependency graph. Runtime neve
 | [05 Distribution and failure boundaries](diagrams/05_distribution_and_failure_boundaries.md) | Portable identity, wire session fences, uncertainty and future placement |
 | [06 Configuration, environments and generation](diagrams/06_configuration_environment_and_generation.md) | Explicit inputs, compatibility approvals, guest packaging and generation identity |
 | [07 Guest semantics and trust](diagrams/07_guest_semantics_and_trust.md) | One execution transaction, adapters, result policy, cursor and activity lifetime |
+| [Configuration standard](configuration.md) | Shared configuration conventions, defaults, ownership and precedence |
+| [Evolution contracts](evolution-contracts.md) | Recovery, publication, cleanup, custody and compatibility rules |
 | [Decisions](decisions.md) | Final contracts, tradeoffs, rejected mechanisms and adjudication history |
 | [Requirements](requirements.md) | Requirement traceability and historical falsification criteria |
-| [Validation](validation.md) | Reproducible checks and the exact status of the delivered skeletons |
+| [Validation](validation.md) | Current archive evidence, historical checks and unexecuted qualification |
+| [Implementation status](implementation-status.md) | C01–C12 and R00–R16 disposition; remaining source work and deferrals |
+| [Current interfaces](current-interfaces.md) | Concrete source identities, publication, wire, custody and ABI |
+| [Remediation plan](remediation-plan/README.md) | Complete execution backlog, original acceptance matrix and closure rules |
+| [Feature implementation plan](implementation-plan/README.md) | Subsequent feature and legacy recovery work |
 
 ## Composition
 
@@ -61,16 +67,16 @@ Each repository has a tooling-only root. Bridge also has two integration fixture
 
 ## Non-negotiable boundaries
 
-- **Explicit configuration:** zero required project-specific OS environment variables. Configure functions by arguments and processes by startup options; use host OTP configuration only for genuine host-wide settings. Standard tooling variables and essential, child-scoped external process overrides are exceptions, not an alternative configuration plane.
+- **Explicit centralized configuration:** the same owning-schema and resolution conventions in both products; immutable per-instance values, one source of defaults, no hidden global lookups or product-specific OS control variables. Use host OTP configuration only for genuine host-wide settings; child-scoped external environment and standard tooling remain separate.
 - **Admission:** Endpoint alone decides whether work can execute. Pool reservations and structural eligibility are advisory/accounting state. Reselect only a positively rejected, unscoped invocation within the original budget. Never replay uncertain work or migrate a live scope.
 - **Authority:** local Runtime references are symbolic and restart-stable; portable Targets and Scopes contain no local PID or Registry address. Guest objects have one strong-reference authority. A lost session revokes local access but does not prove remote cleanup.
-- **Custody:** owned workloads require durable intent, exclusive recovery-store authority and positive containment evidence before replacement. Attachment grants no OS kill rights. A best-effort process group is not an owned provider. Loss of custody authority never authorizes reclamation.
-- **Meaning:** a completed result, a rejected request and unknown execution are distinct. Initial Python profile is serial, with explicit scopes, copied values, handles and pull cursors. Ordinary awaitables are refused explicitly. An advanced item that cannot be published invalidates the cursor.
+- **Custody:** owned workloads require atomically published versioned intent, exclusive recovery-store authority, peer-to-launch proof before readiness and positive containment evidence before replacement. Compatible upgrades preserve existing custody identities. Attachment grants no OS kill rights. A best-effort process group is not an owned provider. Loss of custody authority never authorizes reclamation.
+- **Meaning:** a completed result, a rejected request and unknown execution are distinct from caller delivery and cleanup. Default to replacement after unresolved incarnation uncertainty and session retirement after unresolved publication; verified alternatives fit the same contracts. Initial Python profile is serial, with lossless supported values, explicit scopes, handles and pull cursors; unsupported activity is refused. Failed cleanup is monotonic; arbitrary finalizers are not implicitly replayed. An advanced item that cannot be published invalidates the managed cursor.
 - **Security:** trusted reflective Python and constrained named-operation services are distinct profiles; the guest enforces its own surface even when clients bypass the Elixir executor.
 - **Generation:** one pure Plan, explicit ABI, immutable output and non-circular generation identity. Deployment policy may approve the same generation across different Python/platform environments; observation provenance alone never proves compatibility.
 
 ## Scope and review
 
-Initially one BEAM node hosts local authority resolution. Its workers may be on other machines now. Distributed BEAM authority, callbacks, push/bidirectional streams, concurrent or embedded execution, bulk/zero-copy data planes and durable jobs are separately gated extensions, not hidden promises of the initial contracts. Detailed feature recovery, implementation sequencing and conditional profile work belong in the separate implementation-phase docset.
+Initially one BEAM node hosts local authority resolution. Its workers may be on other machines now. Distributed BEAM authority, callbacks, push/bidirectional streams, concurrent or embedded execution, bulk/zero-copy data planes and durable jobs are separately gated extensions, not hidden promises of the initial contracts. Detailed feature recovery and conditional profile work are retained in `implementation-plan/`; the integrated [skeleton remediation plan](remediation-plan/README.md) comes first. Its updated status ledger distinguishes authored corrections, remaining source obligations and evidence gates.
 
-The revised architecture resolves the later independent review and the six subsequent critiques, including the executive configuration override. See the [decision record](decisions.md) for the precise resolutions, and [requirements](requirements.md) for the preserved legacy and design requirements. `sources.json` and `evidence/source_inventory.json` preserve provenance and exact snapshot hashes. Source citations use repository-relative paths; the repository guides remain the authoritative operational instructions. The architecture bundle can be reviewed without fetching earlier design documents.
+The ten-component/two-product structure and owner-adjudicated decisions remain intact. Architect for legitimate alternatives; build simple ones now, defer complex ones without fake switches or generic frameworks. [Decisions](decisions.md) and [requirements](requirements.md) retain the normative contracts. `sources.json` and `evidence/current-source-inventory.json` identify the exact current archives, original working trees and changed paths. Earlier source inventories and audit logs are retained as historical evidence, not passing results for the current code. Source citations are repository-relative. The bundle is self-contained for architecture, planning and evidence review; repository guides remain the operational entry points.

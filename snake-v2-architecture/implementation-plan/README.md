@@ -1,6 +1,6 @@
 # Snakepit & SnakeBridge — Implementation-phase plan
 
-This companion is the feature and migration backlog after the architecture skeletons. It is not another architecture proposal or a release-readiness audit. The two source ZIPs define the ten-component dependency graph and authoritative execution, ownership, configuration, compiler and guest contracts. Implement functionality in those owners; do not reintroduce legacy duplicate authorities. Where a feature has an initial implementation in the skeleton, the item below covers its operational buildout, polish, additional semantic coverage or migration. Test the actual native code in the implementation environment; this is not a claim that every skeletal path has compiled.
+This companion is the feature and migration backlog after skeleton remediation and qualification. The integrated [remediation plan](../remediation-plan/README.md) takes precedence for incomplete source contracts. The [implementation status](../implementation-status.md) records the source-level corrections in the remediated repositories and the open R00–R16 obligations. The normative decisions define the ten-component dependency graph and execution, ownership, configuration, compiler and guest contracts. Implement functionality in those owners; do not reintroduce legacy duplicate authorities. Where a feature has an initial implementation in the skeleton, this backlog covers operational buildout, polish, semantic expansion or migration. Do not infer native compilation or readiness from authored source.
 
 ## Read in this order
 
@@ -27,7 +27,7 @@ Bridge: Runtime -> Pit Core (source) / public Pit (projected)
         composition -> Runtime + Compiler + Env + Observer
 ```
 
-No project-specific OS configuration variables; prefer arguments, startup options, explicit records and manifests. Use application environment only for genuine host-wide dependency configuration. Environment preparation is explicit. No best-effort owned ProcessGroup provider, scope migration, uncertain replay, second object table, scheduler, ABI Mix project, implicit package installer, or compiler hook. Environment compatibility is host policy, not frozen observation provenance. Standard synchronous Telemetry; structural eligibility only, with local pool reservations. Keep initial serial gRPC/pull profile. Extend capabilities without weakening containment or settlement guarantees.
+Follow [Configuration standard](../configuration.md) and [Evolution contracts](../evolution-contracts.md). No project-specific OS configuration variables; canonical owning definitions, explicit arguments, startup options, records and manifests. Use application environment only for genuine host-wide dependency configuration. Environment preparation is explicit. No best-effort owned ProcessGroup provider, scope migration, uncertain replay, second object table, scheduler, ABI Mix project, implicit package installer, or compiler hook. Environment compatibility is host policy, not frozen observation provenance. Standard synchronous Telemetry; structural eligibility only, with local pool reservations. Keep initial serial gRPC/pull profile. Extend capabilities without weakening containment or settlement guarantees.
 
 ## Complete coverage index
 

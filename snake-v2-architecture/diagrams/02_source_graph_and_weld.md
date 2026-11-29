@@ -1,5 +1,7 @@
 # 02 — Source graph and Weld composition
 
+**Reading guide:** functional and state diagrams specify target contracts; the source alignment note identifies the current implementation subset and proof limits.
+
 [Architecture index](../README.md) · [Decision record](../decisions.md)
 
 The source graph is an enforced architectural boundary. Dependency arrows below point **from dependent to dependency**. They are not call-flow arrows. Product composition, process topology and public distribution identity are separate decisions.
@@ -95,7 +97,7 @@ flowchart LR
     ST -. explicit external dependency substitution .-> PH
 ```
 
-The authored Runtime `mix.exs` has a fixed dependency `{:snakepit_core, path: "../../../snakepit/core/snakepit_core"}`. Bridge `scripts/prepare_publication.py` creates a new content-addressed stage beneath `.publication/`, substitutes exactly that declaration with `{:snakepit, "~> 1.0.0"}`, and checks authored staged files on reuse. The authored checkout remains unchanged. The root wrapper invokes actual Weld with the staged root. This is an explicit source adaptation, not an unsupported manifest key, app alias, environment selector or `MIX_ENV`-based product switch. The staging mechanism is exercised; actual Weld/native projection is not qualified in the current evidence.
+The authored Runtime `mix.exs` has a fixed dependency `{:snakepit_core, path: "../../../snakepit/core/snakepit_core"}`. Bridge `scripts/prepare_publication.py` creates a new content-addressed stage beneath `.publication/`, substitutes exactly that declaration with `{:snakepit, "~> 1.0.0"}`, and checks authored staged files on reuse. The authored checkout remains unchanged. The root wrapper invokes actual Weld with the staged root. This is an explicit source adaptation, not an unsupported manifest key, app alias, environment selector or `MIX_ENV`-based product switch. The staging mechanism was exercised on an earlier source snapshot; actual Weld/native projection is not qualified for the remediated repositories.
 
 The two actual flat manifests select `core/snakepit` and `apps/snakebridge`. Private component closures flatten to their respective product. Blitz/Weld remain tooling-only. Both projection guards include the two new private applications in the exclusion list. Detached consumers must observe public app identities only, correct asset ownership, one copy of neutral modules, and ordinary public version constraints. No artifact is claimed published.
 
@@ -112,3 +114,7 @@ The two actual flat manifests select `core/snakepit` and `apps/snakebridge`. Pri
 Source/private path resolution is based on actual owning application via module ownership, not hardcoded product app name or repository path. Observer asset lookup is independent of guest asset lookup. Flat projection must preserve these destinations. Semantic compiler identity does not depend on owning application/version. Canonical guest and channel source trees are assembled into Python packaging inputs; Observer and BEAM tooling are excluded.
 
 Next: [Execution paths](03_execution_paths.md).
+
+### Post-remediation source and projection status
+
+Observer now owns the sole `SnakeBridge.Build`, generation task and observer Python assets. The duplicate app copies were removed. The existing graph and public package adaptation remain normative; do not reintroduce a Runtime/Pit dependency for Observer or add another Hex package for the guest ABI. The independent guest assembly now checks the canonical descriptor; it is not an extra Mix project. Actual Weld projections, signed registry consumers and installed Python artifact remain unqualified. See [R01/R14](../remediation-plan/README.md) and [current interfaces](../current-interfaces.md#1-source-ownership-and-distribution).

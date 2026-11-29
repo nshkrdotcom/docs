@@ -1,12 +1,40 @@
 # Evidence, qualification and review
 
-## 1. Scope and status
+[Architecture](README.md) · [Implementation status](implementation-status.md) · [Current interfaces](current-interfaces.md) · [Acceptance matrix](remediation-plan/04-acceptance-matrix.md)
 
-This record is tied to `snakepit-final-architecture-skeleton.zip` and `snakebridge-final-architecture-skeleton.zip`, not to the original RFC commits alone. The input Git snapshots were based on `3d1129ab241ea0bdd7d2fbeeab321eea83b0ae7f` (Pit) and `dc49d6332a9832341e36facb0497fe4f6f4463f0` (Bridge); the revised ZIPs are subsequent source trees, not claims of new Git commit IDs. `evidence/source_inventory.json` hashes every archived file and records whole-archive identities. The architecture bundle contains documentation and evidence only, not replacement source files or a duplicate implementation-phase plan.
+## 1. Current edition: source baseline and status
 
-**Architecture contracts are selected; native execution is unqualified.** No release-readiness conclusion is implied. Verification tests demonstrate a contract only when actually executed; authored fixture existence and lexical inspection are not substitutes. Expected implementation-phase functionality is not a missing architecture requirement. The revised skeletons were not modified during this documentation refresh.
+**Substantial source remediation is present; complete skeleton conformance and qualification remain open.** This edition targets `snakepit-remediated.zip` and `snakebridge-remediated.zip`, compared with their exact original `*-20261128-215357.zip` inputs. They are uncommitted working-tree deliverables, not new commits or public releases. The older `*-210719.zip` audit is a separate historical baseline. No source files were changed in this documentation edition.
 
-## 2. Fresh checks on the delivered snapshots
+| Repository | Original → delivered files (excluding Git) | Changed paths | Git entries original / delivered | Static Python AST |
+|---|---|---|---|---|
+| snakepit | 92 → 93 | 1 added, 0 removed, 20 modified | 694 / 694 | 1 Python source files; 0 parse errors |
+| snakebridge | 123 → 114 | 0 added, 9 removed, 35 modified | 1305 / 1305 | 26 Python source files; 0 parse errors |
+
+The [current inventory](evidence/current-source-inventory.json) records whole ZIP SHA-256 and CRC verification, per-file hashes and modes, and exact changed paths. The [static check record](evidence/remediated-static-checks.json) reports original/delivered Git entries, content and selected ZIP metadata comparisons, plus Python parse results. These checks do not establish source compilation, executable behavior or a clean Git working tree. Archive inspection did not mutate any Git metadata.
+
+| Evidence or gate | Current status |
+|---|---|
+| Uploaded and delivered archive integrity | CRC checked in this edition; exact archive hashes recorded. |
+| Git preservation | Compared archived content hashes and selected entry metadata, including names, sizes, modes, timestamps and compression method. See machine-readable results. |
+| Python source syntax | AST parse only; no imports or test execution. |
+| Cross-language source review | Static inspection of key changed paths and contract identities. See [current interfaces](current-interfaces.md). |
+| Historical independent audit | 42 Python tests passed on earlier snapshot; wrapper blocked by absent native tooling. Four counterexample cases reproduced. [Historical log](evidence/current-audit/baseline-python-tests.txt), [probe](evidence/current-audit/reproduce.py), [output](evidence/current-audit/probe-results.txt). |
+| Elixir/Erlang/Mix, native syntax and compilation | Not executed; no installation attempted. |
+| Python test suite, live RPC/OTP tests | Not executed on the remediated archives. |
+| Actual Systemd containment, crash recovery and upgrades | Not executed; HMAC and record source mechanisms are not platform proof. |
+| Schema regeneration, actual Weld, independent artifacts and detached consumers | Not executed. |
+| Documentation checks | Local Markdown paths, code-fence structure and evidence JSON checked; Mermaid source retained and updated, not rendered. |
+
+The prior historical evidence below is preserved to explain original design and remediation requirements. It must never be presented as a current acceptance result.
+
+## Historical baseline: scope and status
+
+The historical record below is tied to `snakepit-final-architecture-skeleton.zip` and `snakebridge-final-architecture-skeleton.zip`, not to the original RFC commits alone. The input Git snapshots were based on `3d1129ab241ea0bdd7d2fbeeab321eea83b0ae7f` (Pit) and `dc49d6332a9832341e36facb0497fe4f6f4463f0` (Bridge); the revised ZIPs are subsequent source trees, not claims of new Git commit IDs. `evidence/source_inventory.json` hashes every archived file and records whole-archive identities. That historical bundle contained documentation and evidence only; this revision also retains the existing implementation-plan directory.
+
+**Architecture contracts are selected; native execution is unqualified.** No release-readiness conclusion is implied. Verification tests demonstrate a contract only when actually executed; authored fixture existence and lexical inspection are not substitutes. Expected implementation-phase functionality is not a missing architecture requirement. Those earlier documentation editions did not modify skeletons. The later implementation pass did; this edition does not modify them further.
+
+## 2. Historical checks on the earlier architecture skeletons
 
 | Check | Observed result | Meaning |
 | --- | --- | --- |
@@ -16,7 +44,7 @@ This record is tied to `snakepit-final-architecture-skeleton.zip` and `snakebrid
 | Python suite | **36 passed, no skips** | Ran from extracted revised archives |
 | `scripts/check_python.sh` overall | Exit 2 | All suites passed; subsequent native toolchain check blocked the wrapper |
 | Python AST and shell syntax | 27 Python files, 11 shell scripts; passed | Static syntax checks only |
-| Archive source inventory | 92 Pit + 114 Bridge files; CRC and per-file hashes | 206 archived files, 14 Mix files |
+| Earlier archive source inventory | 92 Pit + 114 Bridge files; CRC and per-file hashes | 206 archived files, 14 Mix files on that baseline only |
 | Explicit publication staging | Created and reused in disposable copy; correct public dependency substitution; authored Runtime declaration unchanged | Source adaptation only, no actual Weld run |
 | Independent guest assembly | Created self-contained source staging tree with two packages, recipe, license, schema identity | Assembly only, not wheel/sdist build or installation |
 | Native toolchain source profile | Blocked, exit 2 | Erlang, Elixir and Mix unavailable |
@@ -26,24 +54,9 @@ Python version 3.13.5, grpcio 1.80.0 and protobuf 6.33.6 were available. The Pyt
 
 The raw run output, toolchain reports, syntax and structure checks, assembly observations and file hashes are under `evidence/`. The documentation check is lexical/link verification; Mermaid was reviewed as source, not rendered by a renderer.
 
-## 3. Source-to-contract inspection anchors
+## 3. Current source-to-contract inspection anchors
 
-| Contract | Revised source path or symbol | Evidence boundary |
-| --- | --- | --- |
-| Neutral suitability and observation | Pit Core `eligibility.ex`, `requirements.ex`, `executor.ex`, `service.ex` | Bounded exact/nested-map matching, optional observation ports; native execution unrun |
-| Eligibility and safe reselection | Pit `core/snakepit_pool/lib/snakepit/{pool.ex,pool/model.ex}` | Structural token/source monitoring and filtered policy candidates; native race behavior unrun |
-| Binding loss | Pit gRPC `session.ex`, `binding.ex`, `codec.ex`, Worker `endpoint.ex` | Local hello and loss notifications, existing wire identity; native lease/endpoint integration unrun |
-| Warmup and drain | Worker `endpoint.ex`, Pool `exclude_member/2` | Administrative readiness and cleanup-preserving exclusion contracts; real workload behavior unrun |
-| Restart-stable composition | Pit `runtime.ex`, `executor.ex`, `snakepit.ex`; Bridge `context.ex` | Symbolic reference and local options propagation; native restart fixture execution unrun |
-| Custody/store | Worker `lifecycle.ex`, `systemd.ex`, `owned.ex` | Durable intent, store namespaces and authority predicate; real Systemd reclamation unrun |
-| Environment | Bridge `tools/snakebridge_env/lib/snake_bridge/env.ex`, `env/providers.ex` | Existing/uv/venv resolution and explicit preparation plans, generation/fence approval; native behavior unrun |
-| Guest trust and semantics | Bridge `core/snakebridge_runtime/priv/python/snakebridge_guest/{guest,router,values}.py` | Direct tests exercise semantic subset, no claim of complete authorization audit |
-| Independent guest deployment | Bridge `python/assemble.py`, `python/pyproject.toml`, composition `guest.ex` | Source assembly checked; actual package build/install and Elixir launch unrun |
-| Observer/Compiler | Bridge `tools/snakebridge_observer/`, `core/snakebridge_compiler/` | Observations tested in Python; Plan/emission/verification native path unrun |
-| Explicit configuration | Both configuration guides, Bridge `scripts/prepare_publication.py`, `check_runtime.sh` | Targeted scan of process-env use; explicit stage exercised |
-| Public composition | Both `build_support/weld.exs`, `scripts/check_projection.exs`, Bridge integration fixtures | Actual projection and downstream consumer qualification unrun |
-
-Repository-relative references use the revised source layout. A source anchor names the intended mechanism, not an assertion of complete correctness across all races or malformed inputs.
+The current code paths and actual contract identifiers are indexed in [current interfaces](current-interfaces.md). The [C01–C12/R00–R16 status crosswalk](implementation-status.md) records which mechanisms are present, what remains partial, and the necessary next tests. In particular, no HMAC handshake test alone establishes Systemd isolation; no file hash alone establishes provenance; no successful terminal frame alone proves original-caller delivery or cleanup; and no successful Python-only run establishes the BEAM↔Python ABI. Repository-relative paths are intended for review of the exact remediated archives, not the earlier source inventory.
 
 ## 4. Reproducible acceptance surfaces
 
@@ -78,35 +91,36 @@ These assertions describe the architecture to preserve when implementing and qua
 - **Pure generation:** missing required symbols and unapproved stub-only selection fail; optional omission explicit. Metadata and namespace collisions rejected. Generated/dynamic ABI validation is explicit. Compiler identity stable across projection; generation identity computed before emission; file hashes verified separately. Observer source closure excludes Runtime/Pit; installed guest artifact excludes Observer.
 - **Explicit config:** no custom dependency mode, global process topology switch or implicit interpreter fallback. Runtime, Env, compiler and build inputs supplied explicitly. Native publication output cannot contain private apps, source paths or duplicate neutral modules.
 
-## 6. Selected architecture versus minimal source implementation
+## 6. Retained acceptance additions from owner adjudication
 
-The architecture sets boundaries now while letting ordinary capabilities be built in the implementation phase. Current source implements minimal seams, not every richer behavior discussed during the review:
+Every selected correction C01–C12 must have a positive and a failure-path test; the detailed, ordered test backlog is in the [integrated skeleton remediation plan](remediation-plan/README.md). At minimum:
 
-| Selected boundary | Current minimal realization / limitation |
-| --- | --- |
-| Environment preparation | `:existing` resolution and uv/venv explicit command plans; no complete package installer/doctor or hardware policy |
-| Host compatibility | Optional `generation_approvals` on Context for generation-bearing invocations; dynamic calls and ordinary resource/cursor controls have their own semantics. Absence of approval policy is structural-only, not certification. Host refresh policy and stronger attestation are integration work. |
-| Named guest adapters | `GuestAdapter` minimal `namespaces/prepare/invoke` seam and copied result path; richer initialization/application-state helpers and constrained handle policy are not implemented by that seam alone |
-| Awaitables | Refuses awaitables; closes safe created coroutine from a known coroutine function; does not claim cancellation of arbitrary or externally owned activities |
-| Observation acquisition | Runtime observation plus normalized supplied evidence/failure records; full `.pyi`/docs providers and diagnostic stub emission are not present |
-| Generation planning | `:strict`/`:omit`, explicit stub allowance, `namespace`/`reserved_modules` options, deterministic Plan; richer discovery and host inventory acquisition remain explicit implementation work |
-| Recovery authority | Deployment-enforced exclusivity and optional predicate/explicit loss notification, not native kernel lock or automatic continuous fencing; Systemd user-manager support is conditional |
-| Pool/drain | Static topology, selection exclusion and drain initiation; no full dynamic cohort/autoscaling subsystem |
-| Telemetry | Injected synchronous sinks, initial events; complete spans/exporters and operational metrics are not implied |
-| Public products | Explicit real Weld wrappers and staging, not qualified Hex artifacts |
+- Endpoint/Registry/Session/Pool restarts and lease loss: unsafe incarnation cannot regain admission, clean handoff can when positively proven, verified replacement works, stale tokens fail; recovery never settles an old unknown call by inference.
+- Scope/handle publication barriers at guest commit, Endpoint settlement, proxy loss/deadline and caller return: known execution versus unknown delivery; session retirement default; no stranded inaccessible resource or replay. Original owner/operation correlation retained.
+- Finalizer fail/hang/ambiguous effects, bounded explicitly retry-safe case, and exhaustion/close/lease cleanup: no implicit replay of arbitrary code; historical failure retained, verified recovery distinguished.
+- Actual isolated owned deployment: wrong peer with plausible name/credentials rejected, original identity reclaimed, crash at record publish/launch/retire boundaries, compatible newer host recovers old record without destructive restart; unknown schema retained fail-closed.
+- Ordered dict/kwargs, supported numeric/type domains, omission/None, nested activity, raw/managed cursor boundary; symmetric tagged-value/negative vectors and real BEAM↔guest differential tests against native Python.
+- Same configuration conventions in both products: precedence, validation, redaction, instance isolation, no hidden defaults/global reads or nonfunctional policy options. Missing provider facts never become optimistic admission.
+- Independent artifact compatibility, clean Observer ownership, manifest/provenance/approval distinctions and fresh trace spans; test exact supported combinations and reject incompatible ones before ready.
 
-The separate implementation-phase plan records the remaining legacy feature recovery, additional capabilities and optional profiles. None of those detailed migration steps is duplicated here. The architecture remains the authority for how future work is integrated.
+These are proposed acceptance requirements, not observed results. Do not treat a passing Python-only test or a static projection check as proof of native runtime, real containment, graceful upgrades or library-wide fidelity.
 
 ## 7. Evidence index
 
 | File | Contents |
-| --- | --- |
-| [Source inventory](evidence/source_inventory.json) | Exact revised archive/file sizes and SHA-256 hashes |
-| [Source provenance](sources.json) | Historical and current review input records, with inherited versus refreshed hash status |
-| [Python gate](evidence/python_gate.txt) | Fresh suite output and blocked final native gate |
-| [Native gate](evidence/native_gate.json) / [generation gate](evidence/generation_gate.json) | Tool availability and explicitly unrun qualification |
-| [Native attempt](evidence/native_attempt.txt) | Fresh prerequisite check scope |
-| [Static syntax](evidence/static_syntax.json) / [structural checks](evidence/structural_checks.json) | Archive structure and lexical checks, not compilation |
-| [Assembly checks](evidence/assembly_checks.json) | Source-stage and Python package assembly observations |
-| [Review status](evidence/review_status.json) | Scope, limitations and observed results |
-| [Documentation checks](evidence/documentation_checks.json) | Local links, fence counts and inherited provenance checks |
+|---|---|
+| [Evidence provenance](evidence/README.md) | Current and historical scope separation |
+| [Current source inventory](evidence/current-source-inventory.json) | Original and delivered archive/file hashes, changed paths and Git comparison |
+| [Current static checks](evidence/remediated-static-checks.json) | Archive, Git entry and Python AST observations |
+| [Current documentation checks](evidence/post-remediation-documentation-checks.json) | Local path and lexical verification |
+| [Prior audit inventory](evidence/pre-remediation-source-inventory.json) | Historical exact input archive/file hashes |
+| [Earlier source inventory](evidence/source_inventory.json) | Earlier skeleton archive/file hashes |
+| [Source provenance](sources.json) | Inherited ledger, previous edition and current exact inputs |
+| [Earlier Python gate](evidence/python_gate.txt) | Historical suite output and blocked native gate |
+| [Native gate](evidence/native_gate.json) / [generation gate](evidence/generation_gate.json) | Historical tool availability and unrun qualification |
+| [Native attempt](evidence/native_attempt.txt) | Historical prerequisite check scope |
+| [Static syntax](evidence/static_syntax.json) / [structural checks](evidence/structural_checks.json) | Earlier structure and lexical checks |
+| [Assembly checks](evidence/assembly_checks.json) | Earlier source-stage and Python package assembly observations |
+| [Review status](evidence/review_status.json) / [documentation checks](evidence/documentation_checks.json) | Earlier scope and verification |
+
+All native and release gates must be re-run on the exact candidate artifacts. Preserve raw logs, input hashes, tool versions and profile selection. An environment blocker is a qualification blocker, not permission to change the invariant or fabricate a passing result.

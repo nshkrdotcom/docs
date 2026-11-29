@@ -1,0 +1,228 @@
+{
+  "scope": "Documentation reconciliation; archive reads and Python AST only; no tests, native compile, or deployment executed.",
+  "archive_integrity": [
+    {
+      "archive": "snake-v2-architecture(4).zip",
+      "bytes": 114154,
+      "sha256": "fabc3007395ac5bd7ba5763e8153ffd3e4f0922c579fc3eaf809d799a40f8e3b",
+      "zip_crc_check": "passed"
+    },
+    {
+      "archive": "snake-v2-architecture-revised (2).zip",
+      "bytes": 154502,
+      "sha256": "d1306a8fe8214fa0fccfb8dff5de229143b4cf92d2ddeef5c41f83f71052cc4d",
+      "zip_crc_check": "passed"
+    },
+    {
+      "archive": "snake-skeleton-remediation (1).zip",
+      "bytes": 38393,
+      "sha256": "e202c3a2921f894ecd148ef4f9aa5f3b06fb98f941f70d8d7bad0bbee5782c95",
+      "zip_crc_check": "passed"
+    },
+    {
+      "archive": "snakepit-20261128-215357.zip",
+      "bytes": 10296355,
+      "sha256": "9c1ee80fc6916756ec9b1c60c88d64a3647c9dd5c09058840c8277c83ea95743",
+      "zip_crc_check": "passed"
+    },
+    {
+      "archive": "snakebridge-20261128-215357.zip",
+      "bytes": 5045598,
+      "sha256": "950263c5271d15a7e569e1b44ed04bbd5d354beb6969d80bdb01684c32654c6e",
+      "zip_crc_check": "passed"
+    },
+    {
+      "archive": "snakepit-remediated.zip",
+      "bytes": 10302815,
+      "sha256": "23dd7240bae47b2fe84a0554a596856bd9ca635c1c555574791b454234587581",
+      "zip_crc_check": "passed"
+    },
+    {
+      "archive": "snakebridge-remediated.zip",
+      "bytes": 5033882,
+      "sha256": "721bf65bfccb4557008af98d3a4e1e0f1558a976a1967de15cd2cc8e1f08f266",
+      "zip_crc_check": "passed"
+    }
+  ],
+  "git_entries": {
+    "snakepit": {
+      "original_entries": 694,
+      "delivered_entries": 694,
+      "content_and_selected_entry_metadata_identical": true
+    },
+    "snakebridge": {
+      "original_entries": 1305,
+      "delivered_entries": 1305,
+      "content_and_selected_entry_metadata_identical": true
+    }
+  },
+  "python_ast": {
+    "snakepit": {
+      "parsed": 1,
+      "files": [
+        "scripts/check_toolchain.py"
+      ],
+      "errors": []
+    },
+    "snakebridge": {
+      "parsed": 26,
+      "files": [
+        "apps/snakebridge/priv/python/snakebridge_channel/__init__.py",
+        "apps/snakebridge/priv/python/snakebridge_channel/__main__.py",
+        "apps/snakebridge/priv/python/snakebridge_channel/lease.py",
+        "apps/snakebridge/priv/python/snakebridge_channel/protocol_pb2.py",
+        "apps/snakebridge/priv/python/snakebridge_channel/protocol_pb2_grpc.py",
+        "apps/snakebridge/priv/python/snakebridge_channel/server.py",
+        "apps/snakebridge/priv/python/snakebridge_channel/wire.py",
+        "apps/snakebridge/test/python/test_channel.py",
+        "apps/snakebridge/test/python/test_grpc_channel.py",
+        "core/snakebridge_runtime/priv/python/snakebridge_guest/__init__.py",
+        "core/snakebridge_runtime/priv/python/snakebridge_guest/guest.py",
+        "core/snakebridge_runtime/priv/python/snakebridge_guest/router.py",
+        "core/snakebridge_runtime/priv/python/snakebridge_guest/values.py",
+        "core/snakebridge_runtime/test/python/test_guest.py",
+        "integration/runtime/fixtures/managed_process.py",
+        "integration/runtime/fixtures/snakebridge_fixture.py",
+        "integration/runtime/fixtures/tcp_proxy.py",
+        "python/assemble.py",
+        "scripts/check_schema.py",
+        "scripts/check_toolchain.py",
+        "scripts/prepare_publication.py",
+        "tools/snakebridge_observer/priv/python/snakebridge_observe/__init__.py",
+        "tools/snakebridge_observer/priv/python/snakebridge_observe/__main__.py",
+        "tools/snakebridge_observer/priv/python/snakebridge_observe/etf.py",
+        "tools/snakebridge_observer/priv/python/snakebridge_observe/worker.py",
+        "tools/snakebridge_observer/test/python/test_observer.py"
+      ],
+      "errors": []
+    }
+  },
+  "source_changes": {
+    "snakepit": {
+      "added": [
+        "core/snakepit_core/lib/snakepit/core/publication.ex"
+      ],
+      "removed": [],
+      "modified": [
+        "core/snakepit/lib/snakepit/executor.ex",
+        "core/snakepit/lib/snakepit/runtime.ex",
+        "core/snakepit_core/lib/snakepit/core/binding.ex",
+        "core/snakepit_core/lib/snakepit/core/handle.ex",
+        "core/snakepit_core/lib/snakepit/core/request.ex",
+        "core/snakepit_core/lib/snakepit/core/scope.ex",
+        "core/snakepit_core/lib/snakepit/core/value.ex",
+        "core/snakepit_pool/lib/snakepit/pool.ex",
+        "core/snakepit_pool/lib/snakepit/pool/model.ex",
+        "core/snakepit_worker/lib/snakepit/worker/endpoint.ex",
+        "core/snakepit_worker/lib/snakepit/worker/lifecycle.ex",
+        "core/snakepit_worker/lib/snakepit/worker/systemd.ex",
+        "core/snakepit_worker/test/lifecycle_test.exs",
+        "core/snakepit_worker/test/owned_test.exs",
+        "extensions/snakepit_grpc/lib/snakepit/grpc/binding.ex",
+        "extensions/snakepit_grpc/lib/snakepit/grpc/codec.ex",
+        "extensions/snakepit_grpc/lib/snakepit/grpc/config.ex",
+        "extensions/snakepit_grpc/lib/snakepit/grpc/session.ex",
+        "guides/configuration.md",
+        "guides/grpc_protocol.md"
+      ],
+      "unchanged": 72
+    },
+    "snakebridge": {
+      "added": [],
+      "removed": [
+        "apps/snakebridge/lib/mix/tasks/snakebridge.check.ex",
+        "apps/snakebridge/lib/mix/tasks/snakebridge.generate.ex",
+        "apps/snakebridge/lib/snake_bridge/build.ex",
+        "apps/snakebridge/priv/python/snakebridge_observe/__init__.py",
+        "apps/snakebridge/priv/python/snakebridge_observe/__main__.py",
+        "apps/snakebridge/priv/python/snakebridge_observe/etf.py",
+        "apps/snakebridge/priv/python/snakebridge_observe/worker.py",
+        "apps/snakebridge/test/build_test.exs",
+        "apps/snakebridge/test/python/test_observer.py"
+      ],
+      "modified": [
+        "apps/snakebridge/lib/snake_bridge.ex",
+        "apps/snakebridge/lib/snake_bridge/guest.ex",
+        "apps/snakebridge/priv/python/snakebridge_channel/__main__.py",
+        "apps/snakebridge/priv/python/snakebridge_channel/lease.py",
+        "apps/snakebridge/priv/python/snakebridge_channel/server.py",
+        "apps/snakebridge/priv/python/snakebridge_channel/wire.py",
+        "apps/snakebridge/test/generated_binding_test.exs",
+        "apps/snakebridge/test/python/test_channel.py",
+        "apps/snakebridge/test/python/test_grpc_channel.py",
+        "core/snakebridge_compiler/lib/snake_bridge/compiler.ex",
+        "core/snakebridge_runtime/lib/snake_bridge/context.ex",
+        "core/snakebridge_runtime/lib/snake_bridge/python.ex",
+        "core/snakebridge_runtime/lib/snake_bridge/runtime.ex",
+        "core/snakebridge_runtime/priv/python/snakebridge_guest/guest.py",
+        "core/snakebridge_runtime/priv/python/snakebridge_guest/router.py",
+        "core/snakebridge_runtime/priv/python/snakebridge_guest/values.py",
+        "core/snakebridge_runtime/test/python/test_guest.py",
+        "core/snakebridge_runtime/test/resource_test.exs",
+        "core/snakebridge_runtime/test/runtime_test.exs",
+        "guides/architecture.md",
+        "guides/binding_compiler.md",
+        "guides/build_tools.md",
+        "guides/configuration.md",
+        "guides/python_semantics.md",
+        "integration/runtime/test/owned_test.exs",
+        "integration/runtime/test/remote_test.exs",
+        "integration/runtime/test/runtime_test.exs",
+        "python/assemble.py",
+        "scripts/check_boundaries.exs",
+        "tools/snakebridge_env/lib/snake_bridge/env.ex",
+        "tools/snakebridge_observer/lib/mix/tasks/snakebridge.generate.ex",
+        "tools/snakebridge_observer/lib/snake_bridge/build.ex",
+        "tools/snakebridge_observer/lib/snake_bridge/observer.ex",
+        "tools/snakebridge_observer/priv/python/snakebridge_observe/__main__.py",
+        "tools/snakebridge_observer/test/build_test.exs"
+      ],
+      "unchanged": 79
+    }
+  },
+  "source_structure": {
+    "snakepit": {
+      "mix_project_files": [
+        "core/snakepit/mix.exs",
+        "core/snakepit_core/mix.exs",
+        "core/snakepit_pool/mix.exs",
+        "core/snakepit_worker/mix.exs",
+        "extensions/snakepit_grpc/mix.exs",
+        "mix.exs"
+      ],
+      "python_cache_entries": [],
+      "boundary_scripts": [
+        "scripts/check_boundaries.exs",
+        "scripts/check_projection.exs",
+        "scripts/verify_weld.sh"
+      ]
+    },
+    "snakebridge": {
+      "mix_project_files": [
+        "apps/snakebridge/mix.exs",
+        "core/snakebridge_compiler/mix.exs",
+        "core/snakebridge_runtime/mix.exs",
+        "integration/consumer/mix.exs",
+        "integration/runtime/mix.exs",
+        "mix.exs",
+        "tools/snakebridge_env/mix.exs",
+        "tools/snakebridge_observer/mix.exs"
+      ],
+      "python_cache_entries": [],
+      "boundary_scripts": [
+        "scripts/check_boundaries.exs",
+        "scripts/check_projection.exs",
+        "scripts/verify_weld.sh"
+      ],
+      "build_module_definitions": [
+        "tools/snakebridge_observer/lib/snake_bridge/build.ex"
+      ],
+      "generation_task_files": [
+        "tools/snakebridge_observer/lib/mix/tasks/snakebridge.generate.ex"
+      ],
+      "observer_package_roots": [
+        "tools/snakebridge_observer/priv/python/snakebridge_observe"
+      ]
+    }
+  }
+}

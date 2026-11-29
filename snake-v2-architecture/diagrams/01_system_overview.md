@@ -1,5 +1,7 @@
 # 01 — System overview
 
+**Reading guide:** functional and state diagrams specify target contracts; the source alignment note identifies the current implementation subset and proof limits.
+
 [Architecture index](../README.md) · [Decisions](../decisions.md)
 
 ## 1. One system, independent execution and language semantics
@@ -99,3 +101,7 @@ Later: placement-aware Executor -> authenticated owner service -> same contract
 Future BEAM authority placement, alternate bindings, asynchronous/concurrent execution profiles, callbacks, streams or new data planes require explicit negotiated semantics and their own evidence. The neutral identity and outcome contract remains stable; no hidden distributed registry, generic task resurrection or speculative extra Mix project is introduced.
 
 Next: [Source graph and Weld](02_source_graph_and_weld.md).
+
+### Current skeleton alignment
+
+The ten source components remain unchanged. The actual remediated path uses Python ABI 2 through the neutral request/settlement model and body contract 2 over the existing frame envelope. `Core.Publication` is a local effect envelope within existing owners, not another application or scheduler. Observer is the single tooling source owner; launch and runtime remain distinct. This diagram describes the selected architecture, not a qualified deployment. See [current interfaces](../current-interfaces.md) and [implementation status](../implementation-status.md).

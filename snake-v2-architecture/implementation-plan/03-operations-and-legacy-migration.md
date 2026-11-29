@@ -1,5 +1,7 @@
 # Operations, developer experience and feature recovery
 
+**Post-remediation entry conditions.** The current source retains Endpoint publication state, guest unsafe-incarnation evidence and versioned custody records. Complete source and native fault obligations under R09–R11/R15 before exposing operational recovery, replacement or upgrade as supported. The feature recovery ledger below remains the destination map, not a current implementation checklist. See [implementation status](../implementation-status.md) and the [remediation plan](../remediation-plan/README.md).
+
 Recover the useful capabilities of the working legacy systems as requirements, not their duplicated state or accidental implementation coupling. Port isolated algorithms, functions, Python helpers and test cases where their semantics fit the designated owner. Redesign code that conflicts with endpoint admission, resource ownership, one compiler plan or uncertain outcomes. The architecture is greenfield: no legacy wire protocol, compatibility alias family, implicit installer or migration facade is required.
 
 ## Operational requirements
@@ -126,3 +128,7 @@ The following are concrete implementation areas from the working codebases that 
 | Operations | `lib/snakepit/telemetry/`, `telemetry_metrics.ex`, `runtime_cleanup.ex` | `lib/snakebridge/telemetry/`, `test_case.ex`, `runtime_context.ex` |
 
 Use actual code behavior and semantic test cases as migration inputs, not the old registries, lifecycle bookkeeping or mutable generation state.
+
+## Remediation prerequisites
+
+Complete C04, C05, C07, C09–C12 before broad operations tooling. Versioned durable records retain original custody identity across compatible updates; positive proof alone permits retirement. Operator commands distinguish volatile admission actions from durable desired topology. Qualify real Systemd, native supervision and independent artifacts; keep proof and unknowns visible, not masked by a retry or successful subsequent start.

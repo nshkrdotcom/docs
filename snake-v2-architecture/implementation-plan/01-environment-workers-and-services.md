@@ -1,5 +1,7 @@
 # Environment, workers and service implementation
 
+**Post-remediation entry conditions.** Env/Guest configuration and isolated launch, capability-aware routing and launch-bound custody now have concrete source mechanisms. Complete R02–R05, R09–R11 and R13/R14 safety/approval/qualification before claiming supported local, owned or remote profiles. E/W/N features below remain feature buildout, not a substitute for those gates. See [implementation status](../implementation-status.md) and the [remediation plan](../remediation-plan/README.md).
+
 These are implementation-phase requirements; the repository guides govern the settled skeleton contracts. Confidence is confidence in including the capability, not a completion score.
 
 ## E01 — Complete environment tooling
@@ -85,3 +87,7 @@ Offer optional backoff/circuit policy over endpoint availability and application
 ## N03 — Application adapter and helper development
 
 **93% | Guest and composition**. Build application-specific named operation handlers, initialization and teardown hooks, model caching and helper packages within the selected adapter seam. Preparation validates before semantic effects; Guest owns serial execution, settlement, resource staging and session cleanup. Adapters own only their application state. A standalone Python adapter SDK is optional (65%). Use bounded copied values by default; no duplicate object tables or unrestricted reflection under constrained service.
+
+## Remediation prerequisites
+
+Complete C01, C02, C04, C05, C07–C10 before expanding worker/environment operations. Centralized config defines policy and validated limits; owned readiness requires peer-to-launch proof; compatible upgrades preserve custody. Host desired policy is distinct from volatile drain/exclusion. Default recovery is replacement, with positively verified alternatives through the same owners. No speculative profile switches.

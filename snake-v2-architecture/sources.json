@@ -1,6 +1,6 @@
 {
-  "schema": "snake.architecture.sources/2",
-  "scope": "Latest skeleton archives are the primary source for this document refresh. Historical records preserve prior corpus provenance; they are not a claim of newly exhaustive review. Decisions include the independent review, subsequent critique and project owner configuration override.",
+  "schema": "snake.architecture.sources/3",
+  "scope": "Historical source ledger retained; previous_edition and current_edition distinguish archive identities and review scope.",
   "implementation_snapshots": [
     {
       "archive": "snakepit-final-architecture-skeleton.zip",
@@ -2671,5 +2671,98 @@
       "disposition_anchor": "requirements.md",
       "current_hash_verification": "not reverified in this refresh"
     }
-  ]
+  ],
+  "previous_edition": {
+    "status": "owner-adjudicated revision; original source ledger retained below as historical provenance",
+    "inputs": [
+      {
+        "archive": "snakepit-20261128-210719.zip",
+        "bytes": 10296355,
+        "sha256": "54d78496e8f430d507e0b5eab2a6b30c202e3dbf2a15b8de888e792c2ea42714",
+        "zip_crc_check": "passed"
+      },
+      {
+        "archive": "snakebridge-20261128-210719.zip",
+        "bytes": 5040149,
+        "sha256": "e7ef335897b56a61ebf590c0f94065de250a3109d8e286260dd4cb217bc59f57",
+        "zip_crc_check": "passed"
+      },
+      {
+        "archive": "snake-v2-architecture(3).zip",
+        "bytes": 114154,
+        "sha256": "b0360f3de58e0713b2c43f9e4fe5eaa52b27d654e498e8e1238ee66984ed2d30",
+        "zip_crc_check": "passed"
+      },
+      {
+        "archive": "20261127.zip",
+        "bytes": 343648,
+        "sha256": "235d2f4ec1f1a481565d5f03e8626d1f3a35a9f43993b429e2417632d2076b7e",
+        "zip_crc_check": "passed"
+      },
+      {
+        "archive": "snake20261128(1).zip",
+        "bytes": 726974,
+        "sha256": "ccd5ce68f37a5b6a0f870835b2fc203fe33cb43f65cd8c48772d9e11bdbd5572",
+        "zip_crc_check": "passed"
+      },
+      {
+        "archive": "snake-architecture-review-20261128.zip",
+        "bytes": 60279,
+        "sha256": "d9a9fff0aa45150ce13ffd7aa4c7c7e726cb989bf130a925214cde4038ece6cd",
+        "zip_crc_check": "passed"
+      }
+    ],
+    "current_inventory": "evidence/current-source-inventory.json",
+    "review": "Prior independent audit reports and subsequent user rulings in conversation; source files not modified."
+  },
+  "current_edition": {
+    "status": "post-remediation architecture reconciliation; normative owner decisions retained; implementation partial and unqualified",
+    "inputs": [
+      {
+        "archive": "snake-v2-architecture(4).zip",
+        "bytes": 114154,
+        "sha256": "fabc3007395ac5bd7ba5763e8153ffd3e4f0922c579fc3eaf809d799a40f8e3b",
+        "zip_crc_check": "passed"
+      },
+      {
+        "archive": "snake-v2-architecture-revised (2).zip",
+        "bytes": 154502,
+        "sha256": "d1306a8fe8214fa0fccfb8dff5de229143b4cf92d2ddeef5c41f83f71052cc4d",
+        "zip_crc_check": "passed"
+      },
+      {
+        "archive": "snake-skeleton-remediation (1).zip",
+        "bytes": 38393,
+        "sha256": "e202c3a2921f894ecd148ef4f9aa5f3b06fb98f941f70d8d7bad0bbee5782c95",
+        "zip_crc_check": "passed"
+      },
+      {
+        "archive": "snakepit-20261128-215357.zip",
+        "bytes": 10296355,
+        "sha256": "9c1ee80fc6916756ec9b1c60c88d64a3647c9dd5c09058840c8277c83ea95743",
+        "zip_crc_check": "passed"
+      },
+      {
+        "archive": "snakebridge-20261128-215357.zip",
+        "bytes": 5045598,
+        "sha256": "950263c5271d15a7e569e1b44ed04bbd5d354beb6969d80bdb01684c32654c6e",
+        "zip_crc_check": "passed"
+      },
+      {
+        "archive": "snakepit-remediated.zip",
+        "bytes": 10302815,
+        "sha256": "23dd7240bae47b2fe84a0554a596856bd9ca635c1c555574791b454234587581",
+        "zip_crc_check": "passed"
+      },
+      {
+        "archive": "snakebridge-remediated.zip",
+        "bytes": 5033882,
+        "sha256": "721bf65bfccb4557008af98d3a4e1e0f1558a976a1967de15cd2cc8e1f08f266",
+        "zip_crc_check": "passed"
+      }
+    ],
+    "current_inventory": "evidence/current-source-inventory.json",
+    "static_checks": "evidence/remediated-static-checks.json",
+    "review": "Source inspection and documentation only; no repository source modifications or runtime tests in this edition."
+  }
 }

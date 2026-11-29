@@ -1,5 +1,7 @@
 # Python interoperability and binding-generation implementation
 
+**Post-remediation entry conditions.** Current Python ABI 2 preserves ordered dict/keyword pair data, rejects unsupported managed activity and blocks ordinary managed cursor bypass. Compiler/Build now record explicit Plan and manifest identities. Complete R06–R08, R12–R14 and R16 before expanding generated APIs or managed activity profiles. The feature backlog below is not evidence that those mechanisms are qualified. See [implementation status](../implementation-status.md) and the [remediation plan](../remediation-plan/README.md).
+
 These are implementation-phase requirements; the repository guides govern the settled skeleton contracts. Confidence is confidence in including the capability, not a completion score.
 
 ## P01 — Native descriptors and a complete callable/attribute taxonomy
@@ -14,7 +16,7 @@ Record binding and unknown signatures even when a native callable cannot be safe
 
 ## P02 — Awaitable and async convenience
 
-**98% | Runtime/Guest**. The initial semantic policy refuses ordinary awaitables; never return an unexecuted coroutine as a successful handle. Complete ownership-aware diagnostics for created versus external awaitables. An opt-in asyncio profile is conditional: explicit event loop/task ownership, budget, cancellation, task-group cleanup and cessation; it need not permit parallel endpoint admission. Raw awaitable handles and async iterators require explicit activity lifetime contracts; do not enable by default.
+**98% | Runtime/Guest**. The initial managed synchronous policy refuses identifiable unsupported activity (ordinary awaitables, async generators/iterators and futures, including nested results); never return one as an ordinary successful managed handle. Complete ownership-aware diagnostics for created versus external awaitables. An opt-in asyncio profile is conditional: explicit event loop/task ownership, budget, cancellation, task-group cleanup and cessation; it need not permit parallel endpoint admission. Raw awaitable handles and async iterators require explicit activity lifetime contracts; do not enable by default.
 
 ## P03 — Cursor convenience and failure handling
 
@@ -122,4 +124,8 @@ Produce conservative `@spec` declarations and docs from the same binding Plan, w
 
 ## G08 — ABI conformance evolution
 
-**95% | Compiler/Runtime**. Keep versioned data descriptors (ABI 1), namespace and context/args/kwargs/receiver ABI, immutable generation ID and explicit rejection of unsupported versions. Extend shared conformance fixtures across dynamic and generated paths, value/activity profiles and version evolution. No separate ABI Mix project. ABI, protocol, observation schema and environment compatibility are independent.
+**95% | Compiler/Runtime**. Keep versioned data descriptors (ABI 2), namespace and context/args/kwargs/receiver ABI, immutable generation ID and explicit rejection of unsupported versions. Extend shared conformance fixtures across dynamic and generated paths, value/activity profiles and version evolution. No separate ABI Mix project. ABI, protocol, observation schema and environment compatibility are independent.
+
+## Remediation prerequisites
+
+Complete C03, C06, C08, C11 and C12 before broad wrapper and library expansion. Preserve ordered values and kwargs, define copied versus reference semantics, explicitly refuse unsupported managed activities and prevent managed cursor bypass. Cleanup history is monotonic; explicitly retry-safe operations only. Establish native-Python differential fixtures and verify both generated and dynamic paths. Semantic plan, generation artifact, provenance and approval are distinct; Observer solely owns Build/tasks/assets.

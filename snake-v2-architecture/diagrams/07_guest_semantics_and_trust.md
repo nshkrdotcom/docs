@@ -1,5 +1,7 @@
 # 07 — Guest semantics, trust and resources
 
+**Reading guide:** functional and state diagrams specify target contracts; the source alignment note identifies the current implementation subset and proof limits.
+
 [Architecture index](../README.md) · [Decisions](../decisions.md)
 
 ## 1. One semantic transaction and one resource authority
@@ -16,17 +18,18 @@ flowchart TD
     Commit --> Send[Send matching terminal outcome]
     Frame -->|failure| Abort[Discard pending exports; handle irreversible effects]
     Abort --> Error[Bounded completed error when deliverable]
-    Send -. delivery failure .-> Unknown[Host unknown outcome]
+    Send -. delivery failure .-> Unknown[Caller delivery unknown; no replay]
+    Unknown --> Retire[Retire affected session for unresolved resource publication]
 ```
 
-The channel authenticates and manages the exclusive lease; Guest owns the serial semantic lock, scopes, objects and settlement. Guest adapter preparation is performed before application effects; adapter invocation does not independently construct a wire outcome or maintain another resource table. A successful foreign operation followed by an encoding failure is not a pre-dispatch rejection. Actual response send occurs after final frame validation and resource publication; transport loss afterward remains uncertain to the caller.
+The channel authenticates and manages the exclusive lease; Guest owns the serial semantic lock, scopes, objects and settlement. Guest adapter preparation is performed before application effects; adapter invocation does not independently construct a wire outcome or maintain another resource table. A successful foreign operation followed by an encoding failure is not a pre-dispatch rejection. Actual response send occurs after final frame validation and guest-side commit. Commit, API-boundary publication and caller delivery are distinct. Preallocated owner-correlated operation identity allows the Endpoint to abandon unresolved publication; retire session by default. No Pool resource mirror.
 
 ## 2. Explicit trust profiles
 
 ```mermaid
 flowchart LR
     Auth[Authenticated session] --> Router[Exact versioned namespace authorization]
-    Router -->|trusted_ffi| Reflection[snakebridge.python/1]
+    Router -->|trusted_ffi| Reflection[snakebridge.python/2]
     Router -->|trusted_ffi| Resources[snakepit.resource]
     Router -->|registered in selected profile| Adapter[app.name/version]
     Router -->|unsupported / constrained reflection| Deny[Reject before import / lookup]
@@ -46,22 +49,22 @@ flowchart LR
 | `:ref` | Export root as scoped handle, requiring authorized scope |
 | materialize | Explicit copied snapshot of an existing authorized reference; does not release it |
 
-Runtime invocation controls live in Context and are lowered into a separate operation payload field, never a reserved key inside kwargs. Context changes preserve scope and all other controls. Explicit Python kwargs are literal string-key data. `nil` is Python `None`; absence means omission. Generated wrappers remain `/3` for ordinary calls and `/4` for receiver-bound calls. Native descriptors are classified by actual binding semantics, not receiver spelling. Cursor-control response envelopes remain copied control data; bounds continue to apply.
+Runtime invocation controls live in Context and are lowered into a separate operation payload field, never a reserved key inside kwargs. Context changes preserve scope and all other controls. Explicit Python kwargs are literal ordered unique string-name pairs, distinct from Context; ordinary unordered maps are a documented convenience without insertion-order preservation. Python dictionaries are ordered Python values, not neutral unordered maps. Supported types and exact values round trip; unsupported types are explicit, not silently coerced. `nil` is Python `None`; absence means omission. Generated wrappers remain `/3` for ordinary calls and `/4` for receiver-bound calls. Native descriptors are classified by actual binding semantics, not receiver spelling. Cursor-control response envelopes remain copied control data; bounds continue to apply.
 
-## 4. Ordinary awaitables are explicitly refused
+## 4. Synchronous managed activity profile
 
 ```mermaid
 flowchart TD
-    Call[Python invocation] --> Is{Result is awaitable?}
+    Call[Python invocation] --> Is{Unsupported activity object?}
     Is -->|no| Encode[Apply result policy]
     Is -->|yes| Owned{New coroutine safe to close?}
     Owned -->|yes| Close[Close coroutine]
     Owned -->|no| NoCancel[Do not assume ownership / cancel]
-    Close --> Fail[Completed unsupported_awaitable]
+    Close --> Fail[Completed unsupported activity error]
     NoCancel --> Fail
 ```
 
-Refusal does not undo earlier synchronous effects or assert task cessation. Ordinary awaitables are not silently exported as successful results. Event-loop ownership, asynchronous iteration, task cancellation and concurrency profiles require their own contract; allowing `asyncio` would not by itself authorize concurrent physical admission.
+Refusal covers identifiable unsupported awaitables, async iterators/generators and futures, including nested results; refusal does not undo earlier effects or assert activity cessation. Unrestricted trusted code may create unmanaged activity, and cannot be made globally quiescent by introspection. Unsupported managed activities are not silently exported as ordinary successful handles. Event-loop ownership, asynchronous iteration, task cancellation and concurrency profiles require their own contract; allowing `asyncio` would not by itself authorize concurrent physical admission.
 
 ## 5. Pull cursor failure is terminal after advancement
 
@@ -79,10 +82,14 @@ stateDiagram-v2
     Cleanup --> Unresolved: failed / uncertain
 ```
 
-Guest records irreversible advancement in the transaction. A failed value encode or `finalize(outcome)` after advancement discards pending exports, revokes the cursor and reports `cursor_item_encoding_failed` with `advanced: true`, `cursor_invalidated: true`, and cleanup status if an error can be delivered. The next pull cannot silently skip the lost item. Cleanup can itself invoke Python, fail or hang; Endpoint uses incarnation-level diagnostics and quarantine when appropriate. Final delivery loss may leave the cursor advanced even though the host lacks a result; unknown never authorizes replay. Normal exhaustion, iterator exception, encoding failure and unknown execution are distinct.
+Guest records irreversible advancement in the transaction. A failed value encode or `finalize(outcome)` after advancement discards pending exports, revokes the cursor and reports `cursor_item_encoding_failed` with `advanced: true`, `cursor_invalidated: true`, and cleanup status if an error can be delivered. The next pull cannot silently skip the lost item. Cleanup can itself invoke Python, fail or hang; Endpoint uses incarnation-level diagnostics and quarantine when appropriate. Failure is retained, tokens revoked, and arbitrary finalizers are not implicitly replayed; explicitly retry-safe cleanup may use bounded recovery. Managed cursors cannot escape through raw reflection while retaining managed guarantees; distinct trusted raw references have no transactional advancement promise. Final delivery loss may leave the cursor advanced even though the host lacks a result; unknown never authorizes replay. Normal exhaustion, iterator exception, encoding failure and unknown execution are distinct.
 
 ## 6. Resource routes, release and session loss
 
-A scope has one guest resource authority and one endpoint owner association. Direct and pool calls share routing and release/close settlement. Healthy pre-dispatch close rejection leaves a scope accessible to its original owner. Confirmed close removes it. Unknown or dispatched failed cleanup quarantines the incarnation. Session loss revokes local access but does not establish remote cleanup. Ownerless obligations are retained in bounded cleanup diagnostics rather than restored to a nonexistent caller. No duplicate registry, per-scope host resource mirror, automatic replay or invisible finalizer authority is introduced.
+A scope has one guest resource authority and one endpoint owner association. Direct and pool calls share routing and release/close settlement. Healthy pre-dispatch close rejection leaves a scope accessible to its original owner. Confirmed close removes it. Unknown or dispatched failed cleanup quarantines the incarnation until positively resolved; a later successful explicit recovery preserves failure history. Session loss revokes local access but does not establish remote cleanup. Ownerless obligations are retained in bounded cleanup diagnostics rather than restored to a nonexistent caller. No duplicate registry, per-scope host resource mirror, automatic replay or invisible finalizer authority is introduced.
 
 See [ownership](04_runtime_ownership_and_supervision.md), [failure boundaries](05_distribution_and_failure_boundaries.md), and the repository Python semantics and protocol guides for source-level details.
+
+### Current semantic ABI and cleanup mechanisms
+
+ABI 2 encodes Python dicts and ordered kwargs as `python/dict` extension pairs; an unordered map convenience cannot recover missing order. Unsupported awaitables, async iterables and futures are rejected, including within supported exact builtin containers. Managed iterator handles cannot bypass cursor operations through ordinary reflection or nested argument use. Cleanup revokes before finalizer, retains unresolved failures and prevents implicit arbitrary replay. The current serial profile is not proof that arbitrary trusted Python code lacks detached activity or side effects. Explicit raw FFI, retry-safe cleanup and additional semantic domains require their own supported contracts and tests. See [current interfaces](../current-interfaces.md#5-python-semantic-abi-2-and-supported-values) and [R06–R08](../remediation-plan/02-guest-runtime-custody.md).

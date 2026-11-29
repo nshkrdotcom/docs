@@ -1,6 +1,8 @@
 # Requirements reconciled against the design evidence
 
-This is the architecture requirements ledger. It fixes contract boundaries, not a feature completion checklist. **Selected** identifies a required architectural provision; **implementation-phase** identifies functionality to build within it; **conditional** identifies a future negotiated profile. A selected requirement need not be fully implemented by an architectural skeleton. [Validation](validation.md) separately records the evidence. The companion implementation-phase docset contains detailed migration/buildout work; it is intentionally not duplicated here.
+**Traceability rule.** The original 44-requirement disposition and C01–C12 correction requirements are preserved. Historical falsification criteria and proposed requirements are not passing tests. The [current implementation crosswalk](implementation-status.md) maps every C requirement and remediation work package to the delivered source, unresolved obligations and acceptance work. No requirement is waived to match a partial skeleton.
+
+This is the architecture requirements ledger. It fixes contract boundaries, not a feature completion checklist. **Selected** identifies a required architectural provision; **implementation-phase** identifies functionality to build within it; **conditional** identifies a future negotiated profile. A selected requirement need not be fully implemented by an architectural skeleton. [Validation](validation.md) separately records the evidence. The retained `implementation-plan/` contains feature migration/buildout work; the integrated skeleton remediation plan implements the corrections below.
 
 ## Initial scope and correction requirements
 
@@ -14,7 +16,7 @@ This is the architecture requirements ledger. It fixes contract boundaries, not 
 | Two public Hex products | Fixed authored graph; explicit publication stage; real flat Weld manifests | D-04 |
 | Host application owns OTP supervision | Explicit Runtime options, symbolic resolver reference, no autonomous Bridge tree | D-05 |
 | Portable identity, trace and deadlines | Bounded types, duration budgets, fenced session and resource identity | D-01, D-07, D-15 |
-| Greenfield names, explicit configuration | No legacy aliases/modes; no project-specific required OS environment variables | D-03 |
+| Greenfield names, centralized explicit configuration | Same owning-schema/default/validation/precedence convention per product; no legacy aliases or ambient product config | D-03 |
 | Evidence of source, projected and consumer forms | Distinct native/source, real transport and actual projection/consumer checks; not architecture gaps when unrun | [Validation](validation.md) |
 
 ## Consolidated 44-requirement disposition
@@ -40,7 +42,7 @@ The IDs below preserve the coverage of the architectural review, without treatin
 | N02 | Negotiated capabilities | Versioned neutral schema, exact semantic namespace enforcement; D-07 | 96% |
 | N03 | Guest adapter extension | One Guest authority, registered adapters; D-11 | 97% |
 | P01 | Native descriptor/callable taxonomy | Observer/Compiler receiver binding evidence, existing ABI; D-13 | 99% |
-| P02 | Awaitable semantics | Explicit initial refusal, ownership-aware coroutine cleanup; D-12 | 98% |
+| P02 | Awaitable semantics | Initial managed synchronous activity refusal, ownership-aware cleanup; D-12, C06 | 98% |
 | P03 | Cursor terminal semantics | Invalidate after irreversible advancement/encoding failure; D-12 | 99% |
 | P04 | Copied value coverage | Existing neutral tagged extensions; further Python values within Runtime/Guest; D-12 | 97% |
 | P05 | Copy/ref/materialization policy | Context result control, separate literal kwargs; D-12 | 96% |
@@ -56,7 +58,7 @@ The IDs below preserve the coverage of the architectural review, without treatin
 | G05 | Typespecs/docs/discovery metadata | Pure plan projections, no new runtime registry; implementation-phase | 95% |
 | G06 | Generation identity/namespace | Compiler identity, canonical plan/options, immutable output and reserved names; D-13 | 97% |
 | G07 | Independent observation/build tooling | New Observer component with direct Build relocation; D-02 | 95% |
-| G08 | Versioned binding ABI | Explicit descriptor ABI 1 and shared data contract, no extra app; D-13 | 98% |
+| G08 | Versioned binding ABI | Explicit descriptor ABI 2 and shared data contract, no extra app; D-13 | 98% |
 | O01 | Derived telemetry/status | Synchronous injected sink, direct composition dependency; D-14 | 98% |
 | O02 | Causal traces/deadline profiles | Existing portable trace/budget contract, workflows implementation-phase; D-15 | 96% |
 | O03 | Recovery inventory/store fencing | Exclusive lifetime authority, namespace, read-only inventory; D-09 | 99% |
@@ -68,7 +70,28 @@ The IDs below preserve the coverage of the architectural review, without treatin
 | F05 | Bulk/zero-copy | Conditional data plane, no false sharing guarantee | 95% |
 | F06 | Durable/distributed/resumable work | Separate future authority/acceptance contract; not implicit in initial profile | 98% |
 
-Additional owner override: **minimize environment variables** (D-03, D-04). Existing project-specific environment selectors for publication, consumers, remote and owned integration must not return. Standard tooling and necessary child-only external process configuration are explicitly distinguished from product configuration.
+Additional owner override: **centralized standardized explicit configuration, zero required product-specific environment variables** (D-03, D-04). Existing project-specific environment selectors for publication, consumers, remote and owned integration must not return. Standard tooling and necessary child-only external process configuration are explicitly distinguished from product configuration.
+
+## Owner-adjudicated correction requirements (additional, not a renumbering)
+
+These are selected provisions. Initial realization is required unless the row expressly identifies a conditional expansion. No confidence percentages are assigned to unexecuted tests.
+
+| ID | Contract / acceptance boundary | Decision / existing requirements |
+| --- | --- | --- |
+| C01 | Guest-side/recovery authority retains unsafe incarnation across host restart. Replacement default; clean handoff and qualified recovery possible only with positive proof. | D-05, D-07; W02, O03, F06 |
+| C02 | Separate settlement/delivery; preallocated operation/resource correlation; unresolved publication retires session. Future granular recovery not a ledger now. | D-07, D-08; W08, P06, F06 |
+| C03 | Revoke failed resource; preserve failure, no implicit arbitrary cleanup replay; bounded retry-safe recovery only with evidence. | D-07, D-12; P03, P07 |
+| C04 | Authenticate executing peer as exact owned launch; no readiness if relation missing. | D-09; E02, O03 |
+| C05 | Atomic versioned custody record, original identity, compatible updates, fail-closed unknown formats and positive retirement; case-specific migration later. | D-09, D-15; O03 |
+| C06 | Ordered Python dict/kwargs, exact supported domains, explicit unsupported values/activities, managed/raw separation and scaled differential testing. | D-11, D-12; P01–P10 |
+| C07 | Canonical configuration ownership and validation, explicit precedence/lifetime, per-instance isolation, safe diagnostics, no nonexistent policy switches. | D-03; E01, O04 |
+| C08 | Versioned interoperable tagged-body, capability and semantic contracts; closed shapes, limits, negotiated matrix and actual BEAM↔Python fixtures. | D-01, D-04, D-06, D-07; N02, G08 |
+| C09 | Operation-aware advisory routing, separate request/attempt/selection identities and proven non-dispatch, bounded ingress/control progress. | D-06, D-07, D-14; W01, W06, W08, O02 |
+| C10 | Volatile operational action vs host desired policy; drain/exclusion/retirement cannot bypass resource/custody authority. | D-05, D-08, D-09; W05, O03 |
+| C11 | Semantic identity/artifact/provenance/approval separation; manifest verification ≠ authenticity; actual import evidence; tested independent artifacts. | D-04, D-10, D-13; E04, E05, G06–G08 |
+| C12 | One Observer implementation, one resource/admission owner, subtractive refactors and trust-aware telemetry. | D-02, D-11, D-13, D-14; G07, O01 |
+
+See [Configuration standard](configuration.md), [Evolution contracts](evolution-contracts.md), and [Validation](validation.md) for exact policy and acceptance boundaries.
 
 ## Runtime audit falsification criteria
 
