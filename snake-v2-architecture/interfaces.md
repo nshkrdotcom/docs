@@ -1,95 +1,203 @@
 # Interfaces and contract identities
 
-[Architecture](README.md) · [Architecture contracts](decisions.md) · [Qualification](qualification.md)
+[Architecture](README.md) · [Architecture contracts](decisions.md) · [Diagram atlas](diagrams/README.md)
 
-The interface reference names the boundaries, version identifiers, data and effect contracts for the initial profile. Repository-relative module locations identify ownership, not separate public distributions. The [lifetime contracts](evolution-contracts.md) govern uncertainty and recovery.
+This specification defines the data, effect and compatibility boundaries of Snakepit and SnakeBridge. The skeleton profile uses one local BEAM routing authority, authenticated unary gRPC, exclusive guest sessions, serial managed execution and scoped resources. Guest placement is independent of BEAM authority placement. The same neutral contracts serve direct invocation and optional pooled selection.
 
-## 1. Source ownership and distribution
+## 1. Component interfaces and ownership
 
-The system comprises ten component projects, two tooling roots and two Bridge integration fixtures. The single source owner of `SnakeBridge.Build`, the generation Mix task and `snakebridge_observe` is `tools/snakebridge_observer/`. Composition does not define an alternate entry path. Bridge composition can expose the owner module through product projection, but cannot replicate it. The runtime guest package belongs to `core/snakebridge_runtime/priv/python/snakebridge_guest`; channel and launch belong to `apps/snakebridge/priv/python/snakebridge_channel` and `apps/snakebridge/lib/snake_bridge/guest.ex`. The independent Python distribution assembles only the guest and channel, not Observer. Pit owns the canonical schema. `Core.Publication` is an effect-local Core contract.
+The ten components form two public Hex products. Component interfaces preserve source-level responsibilities after product projection. The independent Python guest distribution contains the semantic runtime and channel, without host tooling.
 
-| Repository / owner | Concrete anchor |
-|---|---|
-| Pit neutral | `core/snakepit_core/lib/snakepit/core/{request,publication,binding,value,scope,handle}.ex` |
-| Pit admission and custody | `core/snakepit_worker/lib/snakepit/worker/{endpoint,lifecycle,systemd,owned}.ex` |
-| Pit scheduling | `core/snakepit_pool/lib/snakepit/{pool.ex,pool/model.ex}` |
-| Pit host | `core/snakepit/lib/snakepit/{runtime,executor}.ex` |
-| Pit transport | `extensions/snakepit_grpc/lib/snakepit/grpc/{binding,codec,config,session}.ex` |
-| Bridge semantic ABI | `core/snakebridge_runtime/lib/snake_bridge/{context,python,runtime}.ex` and guest Python package |
-| Bridge generation | `core/snakebridge_compiler/lib/snake_bridge/compiler.ex`; `tools/snakebridge_observer/lib/snake_bridge/{build,observer}.ex` |
-| Bridge environment | `tools/snakebridge_env/lib/snake_bridge/env.ex`; composition `guest.ex` |
-| Bridge distribution | `python/assemble.py`, `python/pyproject.toml`, both product Weld wrappers |
+| Component | Interface and responsibility |
+| --- | --- |
+| Snakepit Core | Portable execution data, pure validation and settlement, Executor, Service and Binding ports |
+| Snakepit Worker | Endpoint service, admission, scope routes, lifecycle, containment and custody provider |
+| Snakepit Pool | Pool service, requirements-based selection, reservations and bounded queueing |
+| Snakepit gRPC | Binding implementation, authenticated channel, wire encoding and leased sessions |
+| Snakepit composition | Runtime, Executor implementation, symbolic local resolution and supervision |
+| SnakeBridge Runtime | Context, Python values and operations, descriptor invocation and guest semantics |
+| SnakeBridge Compiler | Pure observation normalization, binding plan, identity and source emission |
+| SnakeBridge Env | Explicit environment specification, resolution, evidence and compatibility policy |
+| SnakeBridge Observer | Observation acquisition, Build, generation task and immutable publication |
+| SnakeBridge composition | Guest launch profile, Python channel and public product composition |
 
-Braced path notation is a list of filenames, not a literal repository path.
+Snakepit owns the canonical protobuf schema. SnakeBridge Runtime owns the Python semantic guest; SnakeBridge composition owns its channel and launcher. Observer owns `SnakeBridge.Build` and `snakebridge_observe`. Tooling is not a runtime dependency of the semantic guest. The [source and distribution graph](diagrams/02_source_graph_and_weld.md) defines the dependency and artifact boundaries.
 
 ## 2. Independent contract identities
 
-| Boundary | Contract identifier | Compatibility meaning |
-|---|---|---|
-| Protobuf envelope | `Frame.protocol = 1` | Four unary RPCs, same frame envelope; not body compatibility by itself. |
-| Hello/body | `snakepit.body/2` | Exact body profile required in Hello by both sides; mismatched body rejected. |
-| Python operations | `snakebridge.python/2` | Versioned advertised semantic namespace. |
-| Generated descriptor | integer `abi: 2` | Runtime rejects other generated descriptor ABIs; emitted module reports ABI 2. |
-| Runtime ABI label | `snakebridge.abi/2` | Compiler and independent guest metadata identity. |
-| Compiler | `snakebridge.compiler/2` | Semantic compiler identity, independent of Hex release version. |
-| Plan encoding | `snakebridge.plan.etf/1` | Deterministic ETF Plan bytes with explicit encoding label; not arbitrary unversioned term encoding. |
-| Manifest | `snakebridge.generation/2` | Immutable generation manifest with plan/options/input/file hashes. |
-| Systemd record | `snakepit.systemd.intent/1` | Exact known shape and bounded safe ETF decode. Unknown/unversioned record is not automatically adopted. |
-| Systemd identity algorithm | `etf-sha256/1` | Original namespace/intent and resolved unit/cgroup identities recorded; compatibility beyond this algorithm unqualified. |
+| Contract | Identifier | Interpretation |
+| --- | --- | --- |
+| Protobuf envelope | `Frame.protocol = 1` | Shared frame for the four unary RPCs |
+| Hello/body | `snakepit.body/2` | Tagged body, fencing, correlation and negotiation semantics |
+| Future capability namespace | `snakepit.future/1` | Capability description and required guarantees |
+| Python operation namespace | `snakebridge.python/2` | Python semantic operations advertised by the guest |
+| Generated descriptor | integer `abi: 2` | Descriptor and generated-call convention |
+| Runtime ABI | `snakebridge.abi/2` | Semantic ABI identity in compiler and guest artifacts |
+| Compiler | `snakebridge.compiler/2` | Binding planning and emission semantics |
+| Plan encoding | `snakebridge.plan.etf/1` | Deterministic ETF identity encoding |
+| Generation manifest | `snakebridge.generation/2` | Immutable artifact, identity and integrity record |
+| Systemd intent | `snakepit.systemd.intent/1` | Persistent owned-launch record format |
+| Systemd identity algorithm | `etf-sha256/1` | Original containment identity derivation |
 
-A product-version change does not automatically change any row. Conversely an incompatible semantic row cannot be hidden behind a compatible product version. The initial profile requires exact body and ABI matching; dual-reader compatibility is a separately qualified profile. Compatible custody readers are required to preserve original recorded identity even when ordinary release versions change. The [evolution rules](evolution-contracts.md) govern any future widening.
+Each identity governs its own boundary. Product release numbers, deployment approval, observation provenance and custody authority are independent. The skeleton requires exact body and descriptor ABI compatibility and a supported custody reader. Compatible releases preserve the meaning of a contract identity and the original identities of existing custody obligations. See [wire compatibility](diagrams/10_wire_and_compatibility.md) and [lifetime and compatibility contracts](evolution-contracts.md).
 
-## 3. Execution, publication and session transitions
+## 3. Neutral execution ports
 
-`Request.resource/4` centralizes resource-operation construction. The request includes `request_id`, `attempt_id`, operation, positive remaining `budget_ms`, trace, optional scope and requirements. Scope/handle routing identities are distinct from local owner PIDs, publication refs and deadlines. `Request.default_budget_ms/0` is 5,000 and `maximum_budget_ms/0` is 86,400,000. Bridge Context supplies its own explicit call budget. `Outcome.valid_for?` and transport/Endpoint checks correlate settlements; a request ID is not a deduplication token.
+`Snakepit.Core` defines the ports; implementations perform effects. The Core depends on neither service discovery, transport, OTP process topology nor Python. Its portable values and pure reducers are shared by all execution profiles.
 
-The effect-local `%Snakepit.Core.Publication{owner, result, confirm}` is not a portable value, durable record or semantic acknowledgment of all results. In `endpoint.ex`, `publish_result` creates a monitor and timer tied to original owner and request deadline. Direct callers receive/confirm locally; pooled calls forward the envelope and the original caller confirms it. `confirm_publication` checks token, caller PID, session and deadline. A late or failed confirmation, owner death or loss of the binding with pending publication triggers conservative quarantine. The closure catches Endpoint exit. The Pool continues to own jobs, task references, reservation and queue deadlines, not object state. A lost confirmation reply, proxy death or competing deadline must preserve the same publication invariants.
+### Executor and Service
+
+`Core.Executor` resolves a portable `Target` under explicit host policy. `Core.Service` operates on an effect-local service handle resolved at the owning authority. An Endpoint and a Pool implement the same service interface.
+
+| Operation | `Core.Executor` | `Core.Service` | Result |
+| --- | --- | --- | --- |
+| Invoke | `invoke(target, request, opts)` | `invoke(handle, request, opts)` | Correlated `Outcome` |
+| Open scope | `open_scope(target, owner_id, opts)` | `open_scope(handle, owner_id, opts)` | `{:ok, scope}` or `{:error, error}` |
+| Close scope | `close_scope(target, scope, opts)` | `close_scope(handle, scope, opts)` | Correlated `Outcome` |
+| Release objects | `release(target, scope, handles, opts)` | `release(handle, scope, handles, opts)` | Correlated `Outcome` |
+| Describe (optional) | `describe(target, opts)` | `describe(handle)` | Eligibility snapshot or error |
+| Subscribe (optional) | `subscribe(target, pid, opts)` | `subscribe(handle, pid)` | Subscription reference, source PID and snapshot, or error |
+| Unsubscribe (optional) | `unsubscribe(target, ref, opts)` | `unsubscribe(handle, ref)` | `:ok` |
+
+Resource options carry `:budget_ms`, `:trace`, `:request_id` and `:attempt_id`; the effect owner allocates omitted identities once before dispatch. Trusted `:caller` metadata preserves the original local consumer across forwarding. It is not a portable credential. A failed or unconfirmed scope creation does not publish a scope descriptor; uncertain creation is represented by `scope_open_unknown` with available operation correlation.
+
+`Snakepit.Executor` resolves targets through the configured `Snakepit.Runtime.Ref`. Its `Target.node` support is `:local`; a non-local placement is rejected with `unsupported_placement`. An observation is advisory, not a reservation or admission decision. Pool selects eligible members and maintains local logical reservations; Endpoint performs final physical admission. Scoped operations resolve the original route rather than selecting a replacement worker.
+
+### Binding
+
+`Core.Binding` carries foreign execution effects. A connected binding is local to the Endpoint that owns it.
+
+| Operation | Contract |
+| --- | --- |
+| `connect(config)` | Establish authenticated peer identity, compatible capabilities and any required session; return `{:ok, binding, hello}` or `{:error, error}` within the readiness budget. |
+| `execute(binding, request)` | Return a matching `Outcome` or `{:error, :not_dispatched \| :possibly_dispatched, error}`. |
+| `disconnect(binding)` | Request orderly close; return `:ok` or an error. Acknowledgment of close does not prove finalization or physical absence. |
+| `abandon(binding)` | Withdraw a session without advertising clean handoff. Required for a session-bearing profile whose safety depends on retirement after uncertainty. |
+| `connect_owned(config, launch_secret)` | Establish ordinary channel identity plus launch-bound peer proof. Required for the owned profile. |
+
+Hello supplies worker and incarnation identity, capabilities and the binding-specific session and event-source information. A session-bearing binding reports fenced loss to its connecting owner as `{:snakepit_binding_event, binding_ref, {:session_lost, fence}}`. Only current binding observations affect admission. Connection establishment can be retried according to its contract; possible execution dispatch cannot be inferred safe to retry.
+
+```mermaid
+flowchart LR
+    C[Host or Bridge Context] --> X[Core Executor]
+    X --> R[Authority resolver]
+    R -->|Direct Service| E[Endpoint]
+    R -->|Pool Service| P[Pool]
+    P --> E
+    E --> B[Core Binding]
+    B --> G[Foreign guest]
+    E -. fenced facts .-> A[Core Attempt reducer]
+    A -. effect intents .-> E
+```
+
+The [functional core](diagrams/12_functional_core.md) defines pure decisions and effect ownership. The [distributed execution profile](future/05-distributed-execution.md) extends resolution and remote ingress without serializing local service handles or adding another physical admission authority.
+
+## 4. Portable data and execution settlement
+
+| Contract | Fields and interpretation |
+| --- | --- |
+| `Target` | `authority_id`, `selector`, `node`; selector identifies a worker, pool or supported service kind. Node places the BEAM authority, not the guest. |
+| `Operation` | Namespace, operation name and bounded neutral payload. |
+| `Request` | `request_id`, `attempt_id`, `operation`, `budget_ms`, `trace`, optional `scope` and `requirements`. |
+| `Outcome` | `status`, request and attempt identity, trace, value or structured error, optional worker identity. |
+| `Error` | Bounded code, message and structured details under the active trust profile. |
+| `Eligibility` | Current fenced identity, lifecycle, transport, readiness, admission, capabilities and structural facts. |
+| `Requirements` | Explicit host selection and admission predicates; not portable authorization credentials. |
+| `Scope` | `authority_id`, `authority_epoch`, `worker_id`, `incarnation_id`, `id`, `owner_id`, `generation`, optional pool route. |
+| `Handle` | Authority, epoch, worker, incarnation, scope ID and generation, owner ID, object ID and kind. |
+| `Trace` | Diagnostic correlation, independent of authority, request deduplication or replay policy. |
+
+All authority-bearing data is validated at its boundary. Possession of a scope or handle is not authorization. Scope access requires current authority, incarnation, generation, session association and owner checks. Scope and handle identities do not contain PIDs, local service handles, publication closures or absolute monotonic deadlines.
+
+`Request.resource/4` constructs neutral resource operations. The Core default invocation budget is 5,000 ms, with a maximum of 86,400,000 ms; Bridge Context supplies its own explicit duration. A single remaining duration is consumed across resolution, queueing, dispatch and delivery. Local owners measure deadlines on their own monotonic clocks; a forwarded call does not restart the budget. See [configuration](configuration.md).
+
+| Settlement | Meaning |
+| --- | --- |
+| `rejected` | Positive evidence that the operation was not dispatched. |
+| `completed` | A matching terminal outcome, including a semantic error from executed work. |
+| `unknown` | Non-dispatch or completion cannot be established at the observing boundary. |
+
+`Core.Attempt.step/2` is a deterministic settlement reducer. The Endpoint supplies correlated observations and interprets effect intents. `Outcome.valid_for?/2` participates in correlation; the binding and Endpoint also enforce their own current fences. Settlement is terminal for the caller. Late evidence can inform safety and diagnostics but cannot retroactively authorize replay or resurrect a resource. Request and attempt IDs correlate effects; they are not deduplication keys.
+
+## 5. Resource publication and session lifetime
+
+Physical execution, guest export commitment, original-owner publication and cleanup are separate facts. Guest owns objects and staged exports. Endpoint owns local routes, attempt settlement and pending publication. Pool owns selection, reservations and forwarding, not guest objects.
+
+`%Snakepit.Core.Publication{owner, result, confirm}` is a bounded effect-local handoff. The Endpoint binds confirmation to the operation, original owner, current session and deadline. The original API consumer resolves confirmation before exposing a usable resource result. A forwarding proxy cannot confirm on the consumer's behalf. A copied result without resources uses ordinary outcome delivery.
 
 ```mermaid
 sequenceDiagram
-    participant C as Original caller
-    participant P as Pool (optional)
-    participant E as Endpoint
+    participant C as Original consumer
+    participant E as Endpoint (via optional Pool)
     participant G as Guest
-    C->>P: Original operation and budget
-    P->>E: Forward owner, IDs, remaining budget
-    E->>G: Fenced request
-    G-->>E: Matching terminal result after export/frame validation
-    E-->>P: Local Publication envelope if resource result
-    P-->>C: Forward envelope, no confirmation by proxy
-    C->>E: Confirm token as original owner
-    alt Same owner, session, deadline
-        E-->>C: Confirmation, resource usable at API boundary
-    else Abandoned / lost / stale
-        E->>E: Retire affected session; preserve settlement fact
-        E-->>G: Abandon session / stop renewal
+    C->>E: Operation, owner and remaining budget
+    E->>G: Fenced invocation
+    G->>G: Execute, stage exports and validate terminal frame
+    G-->>E: Matching terminal with committed exports
+    E-->>C: Owner-bound publication
+    C->>E: Confirm receipt
+    alt Publication resolved within current fence and deadline
+        E-->>C: Confirmed resource result
+    else Publication unresolved
+        E->>E: Revoke routes and retire session
+        E->>G: Abandon session or cease renewal
     end
 ```
 
-The direct path omits Pool. Qualification covers failures at every transition. Scalar copied outcomes do not require a publication acknowledgment. Endpoint owns admission and physical settlement; the Guest owns objects. A Pool timeout cannot establish cessation or non-dispatch after possible submission. A new host authority epoch cannot repair an uncertain guest execution.
+Direct and pooled paths preserve the same identity and original consumer. Owner death, delivery-path loss, deadline expiry and uncertain confirmation trigger the same safety rule when publication cannot be resolved: withdraw admission and retire the affected session. Known physical settlement remains known. A positively rejected creation does not retire a healthy session.
 
-`Binding.abandon/1` is a binding-specific capability; the gRPC implementation abandons the Session without a clean Close. `Binding.connect_owned/2` is a provider-specific capability required for owned readiness. Session-bearing bindings must support fail-closed abandonment without claiming clean disconnect; a binding without that guarantee cannot serve the corresponding profile.
+The guest lease distinguishes clean voluntary close from involuntary loss or unsafe closure. `Close` acknowledges closure, not cleanup completion. Clean handoff requires positively established cessation, resolved managed resources and activities, fencing of the old session and authorized new admission. Expiry, reconnection or a new host authority epoch cannot clear an unsafe-incarnation fact. The skeleton recovery policy is verified replacement after unresolved uncertainty. The [publication and recovery diagrams](diagrams/08_publication_and_recovery.md) specify the complete transitions.
 
-Guest `Lease` distinguishes live same-claim Hello, voluntary close, active/expired/unsafe close and failed cleanup. `_unsafe` persists beyond successful cleanup of a retired session; `open` refuses the incarnation. Clean voluntary close plus successful cleanup can clear a session without clearing any prior unsafe fact. An expired idle session is conservatively retired. `Close` acknowledges closing, not cleanup completion; actual new admission depends on retained guest state and the selected proof model. Transport reconnection or a new lease cannot prove the old uncertain attempt resolved. No asynchronous cancellation of arbitrary Python is inferred.
+## 6. Owned lifecycle and custody
 
-## 4. Owned lifecycle and persistent custody
+Owned readiness requires current exclusive custody authority, a durable original launch intent, a verified containment receipt and authenticated proof that the executing peer belongs to that launch. An attached session grants no authority over the operating system process. Lifecycle owns custody and the launch credential; Binding establishes peer proof; Endpoint owns readiness and admission.
 
-`Lifecycle.launch_proof/1` exposes the fresh per-launch secret to the connecting owned Endpoint only while the claim is eligible; Lifecycle stores the receipt, validates the launch-verified identity when claiming, and clears its secret after claim. `Systemd` provides `LoadCredential=snakepit-launch-proof:<ephemeral path>` using a fresh private source under `/dev/shm`; the durable record contains the credential reference, not the secret. The Python channel reads the credential at launch, then returns HMAC-SHA256 of length-prefixed UTF-8 claim nonce, worker ID, incarnation ID and session ID. Pit gRPC Session verifies the proof before accepting Hello. This is additive to ordinary channel authentication, not an alternative to TLS/token policy. The HMAC establishes possession in the configured trust boundary; actual credential isolation and containment/reclamation are external facts requiring real manager tests.
+The Systemd provider uses the system manager and unified cgroup v2. Its fresh launch credential is provisioned through `LoadCredential=snakepit-launch-proof:<private source>`; the durable intent contains only the nonsecret reference. The owned Hello proof is HMAC-SHA256 over the ordered UTF-8 fields `launch_challenge`, `worker_id`, `incarnation_id`, `session_id`, each prefixed by its unsigned 32-bit big-endian byte length. The proof is encoded as lowercase hexadecimal and bound to the current claim. Channel authentication and launch proof are both required. Credential isolation and the trusted containment provider are part of the deployment trust boundary.
 
-The Systemd record includes format, algorithm, manager domain, store namespace, intent ID, unit, control group/root, launch-proof reference, user, command, working directory, environment file and stop/memory/task limits. `immutable_record` writes a private exclusive pending file, syncs it, publishes a non-overwriting hard link and removes the pending name. `persist_intent` then syncs the recovery directory before launch. A matching existing record can be reused; incompatible or malformed records fail closed. `decode_record` bounds size and rejects compressed ETF. `inventory` reconstructs a known-format plan from record fields and compares its record and name. Record readers preserve original resolved identities rather than recomputing them from current algorithms or defaults. Unsupported formats require explicit qualified migration. `retire_record` checks authority and positive absence before deletion and directory sync. Filesystem crash ordering, retention of unknown obligations and manager job/cgroup absence require real provider qualification.
+The `snakepit.systemd.intent/1` record is an immutable, bounded, uncompressed safe ETF map with an explicit `etf-sha256/1` identity algorithm. It captures the original manager domain, store namespace, intent ID, unit, control group/root, nonsecret credential reference, account, command, working directory, environment file and resource limits. A complete durable record precedes launch. Recovery uses the original recorded identity, not current desired topology or new identity defaults. Positive absence and current exclusive authority precede durable retirement. Unknown records remain unresolved; they cannot be silently discarded or adopted.
 
-## 5. Python semantic ABI 2 and supported values
+The [owned containment and custody specification](diagrams/09_owned_custody.md) defines the provider profile, record fields, crash ordering, readiness and reclamation. The [distributed authority contract](future/05-distributed-execution.md) governs any future transfer of custody between BEAM authorities.
 
-Neutral map keys and metadata ordering do not define Python dict ordering. Python dict values are `Extension("python", "dict", [[key, value], ...])`, with encoded keys/values in original order. `SnakeBridge.Python.dict/1` constructs this representation. Keyword arguments use ordered pairs with string keys; duplicate keys are rejected. The map input convenience uses `Map.to_list` and therefore cannot recover insertion order that did not exist in the input. Use pairs for order-sensitive calls. Omission is absent input, not Python `None` or a reserved keyword. Control options belong to Context/descriptor, never to the keyword data.
+## 7. Wire and Python semantic ABI
 
-The guest keeps distinction among None, bool, int, text, bytes, finite float, explicitly tagged nonfinite float, list, tuple, set, frozenset, ordered dict and scoped reference. Unsupported extensions, cyclic copies, value bounds and duplicate dictionary keys are rejected. `copy` may include scoped references for opaque leaves; `strict_copy` must not; `ref` requires a real scope. Managed cursor handles use `next` and `close_cursor`, not reflective ordinary receiver, nested argument or materialization routes. Advancing an iterator then failing to publish/encode invalidates the managed cursor. Awaitables, async iterables and futures (including nested exact builtin containers) are refused; user object internals or hidden native activity are not proof of managed quiescence. The explicit raw trusted-FFI policy and any future asynchronous profile require separate contracts; constrained named-service execution remains distinct.
+The gRPC profile authenticates every RPC. `Hello`, `Invoke`, `Renew` and `Close` use the same protobuf frame and bounded `snakepit.body/2` JSON representation. Hello establishes the current fence, supported capabilities and agreed limits before readiness. A request carries its correlation, remaining budget, operation, trace and optional scope; the transport supplies the session fence. Host-local requirements and service handles are not serialized as guest authorization. Both peers enforce authority-bearing structure and value bounds. See the [wire specification](diagrams/10_wire_and_compatibility.md).
 
-Cleanup revokes handle usability before finalization, keeps failed obligations and sets monotonic `cleanup_failed`. Guest lease cleanup cannot reopen unsafe incarnation. Repeated close of an unresolved revoked object cannot replay its finalizer. Explicit retry-safe behavior is restricted to declared operations with bounded retry and positive resolution; it is not a generic retry switch. Physical destruction is not equivalent to successful Python finalization.
+Python ABI 2 uses the `snakebridge.python/2` operation namespace and explicit descriptor ABI. Python values are layered over neutral tagged values; Core does not interpret Python extensions.
 
-## 6. Generation, environments and release artifacts
+| Python semantic domain | Representation or rule |
+| --- | --- |
+| None, bool, int, text, bytes | Distinct neutral null, boolean, bounded integer, UTF-8 text and bytes. |
+| Float | Finite neutral float; explicitly tagged nonfinite values. |
+| List, tuple, set, frozenset | Ordered list or distinct Python extension preserving container kind. |
+| Dict | `Extension("python", "dict", [[key, value], ...])`; ordered encoded pairs with Python key semantics. |
+| Keyword arguments | Ordered string-key pairs; duplicates rejected. Map convenience does not preserve insertion history. |
+| Omission | Absent argument, distinct from Python None. Invocation controls are Context/descriptor data, not reserved Python kwargs. |
+| Opaque objects | Scoped references under explicit result policy; identity and ownership checked before use. |
 
-`Compiler.plan/3` is pure. `plan_digest` hashes deterministic ETF of encoding, bindings and canonical options; `generation_id` derives from compiler ID, runtime ABI, plan encoding and plan digest before emission. Generated module metadata includes `__snakebridge_abi__/0`, `__snakebridge_generation__/0` and exports. `Build.generate/4` requires explicit namespace and reserved-module inventory; it reads bounded uncompressed safe ETF inputs, writes a new destination, writes manifest last by same-directory rename, and never rewrites a current pointer. `Build.verify/2` checks manifest shape, identity consistency and file set/hashes; pinned manifest hash and input context are distinct checks. `verify_reproducibility/4` reconstructs Plan, identity and output. A self-consistent unsigned manifest is not authenticated provenance; verify against trusted pinned data or reproducible input as appropriate. Canonical identity must cover every semantic input and declared provenance field.
+`SnakeBridge.Python.dict/1` constructs the ordered dictionary representation. Unsupported extensions, cyclic copies, invalid dictionary keys, duplicate keys and exceeded bounds are explicit errors. Copied values are snapshots, not general object-graph identity preservation. `copy` permits scoped references for opaque leaves; `strict_copy` requires copied values throughout; `ref` requires a valid scope. These policies do not grant authority over a different scope.
 
-`Env.existing/2` resolves only an explicit interpreter and records operator-attested evidence; `valid_resolution?/1` validates explicit Resolution shape without discovery. Import-affecting environment overrides are rejected; bundled launch uses isolated Python and checks package origins, installed launch uses `-I -m snakebridge_channel --installed`. `Guest.profile/1` accepts exactly one of interpreter or Resolution, validates distribution/security/bounds and builds command/args/env without launching. The actual interpreter, environment files, dependency set and import evidence still need verification at the appropriate deployment boundary. `Env.Compatibility.approve/4` is explicit host policy; Context's generation approval map is generation/fence scoped. `nil` means structural-only checking, not approval. Approval snapshots include policy identity; withdrawal and revocation follow the explicit admission and context refresh rules.
+The serial managed profile refuses identifiable awaitables, async iterables and futures, including nested supported builtin containers. A managed cursor is advanced by its explicit cursor operation and closed through its managed lifecycle; it is not an ordinary reflective receiver, nested raw argument or materialization input. If advancement occurred but export or terminal encoding fails, invalidate the cursor. Arbitrary trusted Python or native activity does not establish managed quiescence merely because a call returned. Trusted FFI and constrained named-service execution have distinct authorization policies.
 
-`python/assemble.py` requires explicit canonical Pit proto and local `protoc`, compares normalized descriptor to authored Python descriptor plus RPC service/method mapping, and records schema/descriptor/binding hashes along with protocol/body/ABI. It does not install prerequisites. The independent distribution excludes Observer. Qualification exercises descriptor generation, wheel/sdist build and isolated installation, and actual Weld projection.
+Resource revocation precedes managed finalization. Finalizer failure leaves a known unresolved obligation and historical failure; an automatic later sweep cannot replay arbitrary Python finalizers. Explicit retry-safe cleanup, where supported, is operation-specific and bounded. Physical destruction establishes reclamation, not successful finalization. See [guest semantics](diagrams/07_guest_semantics_and_trust.md) and [lifetime contracts](evolution-contracts.md).
+
+## 8. Generation, environment and deployment contracts
+
+| Interface | Input and output contract |
+| --- | --- |
+| `SnakeBridge.Env.existing/2` | Explicit interpreter and environment policy to Resolution with operator-attested evidence. |
+| `Env.valid_resolution?/1` | Structural validation of a supplied Resolution, without interpreter discovery. |
+| `Env.Compatibility.approve/4` | Explicit host approval of generation/environment compatibility under the active policy. |
+| `SnakeBridge.Guest.profile/1` | Exactly one interpreter or Resolution, distribution and channel policy to resolved launch profile; no implicit launch. |
+| `SnakeBridge.Observer` | Bounded observation acquisition under an explicit resolved environment. |
+| `SnakeBridge.Compiler.plan/3` | Recorded observations, selection and canonical options to deterministic Plan. Pure and free of host discovery. |
+| `SnakeBridge.Build.generate/4` | Explicit inputs and namespace inventory to a new immutable generation directory. |
+| `SnakeBridge.Build.verify/2` | Manifest and output integrity verification under supplied expectations. |
+| `SnakeBridge.Build.verify_reproducibility/4` | Offline regeneration and comparison of Plan, identity and output. |
+
+Generated callable descriptors use ABI 2 and explicit Context, positional arguments, keyword arguments and optional receiver. Generated metadata exposes `__snakebridge_abi__/0` and `__snakebridge_generation__/0`. Runtime validates ABI before dispatch. Required operation capabilities flow to final admission.
+
+Plan identity covers canonical bindings, semantic options and recorded input identity using the declared encoding. The generation ID derives from compiler identity, runtime ABI, plan encoding and plan digest before source emission. The manifest records these identities, namespace, options, observation provenance and file/module/export inventory and hashes. The manifest is published last; a generation is immutable. Integrity verification, reproducibility, compiled export compatibility and authenticated provenance are different guarantees. A self-consistent unsigned manifest alone cannot establish origin.
+
+Environment Resolution describes an explicit executable, evidence and child-only overrides; it neither discovers a fallback interpreter nor installs dependencies. Bundled and installed guest distributions preserve import isolation. Environment evidence and host approval are separate. Context approval snapshots are scoped to generation, execution fence and policy identity. Structural-only checking is not deployment approval. Policy withdrawal and fence change require explicit refresh and admission decisions.
+
+The independent Python wheel/sdist contains the guest and channel. Its release metadata records canonical protobuf schema, actual descriptor and binding identities alongside body and ABI. Descriptor and RPC mapping must correspond to the canonical Pit schema. Packaging and deployment do not require Observer in the guest. The [environment and generation diagrams](diagrams/06_configuration_environment_and_generation.md), [deployment lifecycle](diagrams/11_configuration_and_deployment.md) and [qualification specification](qualification.md) define the associated artifact and release contracts.
