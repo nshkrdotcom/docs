@@ -7,7 +7,7 @@ Snakepit is the language-neutral execution and lifecycle substrate for foreign w
 The architecture supports local and remote Python guests, independently operated services, explicitly owned workers, direct invocation, optional scheduling and scoped foreign objects. The initial execution profile uses authenticated unary gRPC, exclusive leased sessions, serial semantic execution and pull cursors. Additional languages, transports and execution profiles use the neutral interfaces subject to their own negotiated guarantees.
 
 ```mermaid
-flowchart LR
+flowchart TD
     App[Host application] --> RT[SnakeBridge Runtime]
     RT --> X[Core Executor]
     X -->|direct| EP[Worker Endpoint]
