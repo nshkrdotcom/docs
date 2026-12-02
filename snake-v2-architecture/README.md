@@ -1,6 +1,8 @@
 # Snakepit and SnakeBridge
 
-## Decision under review
+SnakeBridge provides the Python FFI. Snakepit manages workers, optional pooling and scoped sessions. An explicit durable submission is called a job.
+
+## Durable-job storage decision under review
 
 **Required behavior.** An acknowledged job remains discoverable after a BEAM restart. A surviving worker can finish it and publish its result while the host is down. If the worker dies after a possible side effect and before recording the outcome, recovery reports `unknown` and never silently replays the job.
 

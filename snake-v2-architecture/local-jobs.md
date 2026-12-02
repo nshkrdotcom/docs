@@ -8,6 +8,16 @@
 
 The prototype demonstrates asynchronous jobs on a trusted Linux host. The acceptance boundary is the commit of a SQLite row. A client can die immediately afterward and recover the same ID by submitting the same key, operation and budget. After dispatch, a surviving interpreter finishes the original attempt and commits the copied value or error directly. Loss of a dispatched interpreter before that commit leaves the effects unknown.
 
+## Release identity at claim
+
+A durable job is an explicit asynchronous submission with a stable ID. Ordinary FFI calls use direct or pooled workers, with sessions and affinity for live objects. Release pinning applies to queued durable submissions.
+
+The host records the required workload release as part of acceptance. The same submission key with a different release is a conflict. The deployment supplies its worker with the corresponding immutable release ID, covering the application code, Python dependencies and any model artifacts whose versions affect the operation. The host is responsible for assigning distinct IDs when those inputs change. A process restart can retain the same release ID and gets a fresh incarnation ID.
+
+The storage owner checks exact release equality in the atomic transition from queued to running. A mismatched worker skips the job and can claim later matching work. Status exposes the required release. The original deadline continues to run. Any store implementation can enforce this rule.
+
+The SQLite prototype upgrades version 1 stores only after all old jobs are terminal. Drain or cancel queued jobs and settle active attempts using the original deployment before upgrading clients and workers. Historical results retain their IDs and report a null release. Retained keys continue to prevent duplicate submission.
+
 ## Ownership and cost
 
 | Fact | Authority | Recovery evidence |
@@ -26,8 +36,8 @@ The frozen Core value representation validates input and output. Bridge lowers P
 ## Operations
 
 1. Create a mode-0700 directory on a persistent local filesystem with functioning file locks and fsync. The host and the service run under the same trusted account. Write access grants the ability to submit trusted Python operations and read every result. Use a separate store per trust boundary. Keep the directory and database at stable paths and never swap or restore them under a live worker.
-2. Call `Snakepit.Jobs.open(directory)` to initialize the schema. Configure the service manager to run the configured interpreter with `-m snakebridge_channel.jobs /absolute/store` at boot. Use the assembled guest distribution or the welded product's `priv/python`. Set `Restart=on-failure`, `KillMode=control-group`, memory and task limits. The independent service lifetime lets accepted work continue during BEAM shutdown. An enabled persistent unit also restarts the worker after reboot.
-3. Call `SnakeBridge.submit(store, key, module, member, args, kwargs, budget_ms)` or `Snakepit.submit(store, key, operation, budget_ms)`. Identical submissions return the stored ID. A changed operation or budget yields a conflict. Save the key before submitting. Caller death detaches the waiter.
+2. Call `Snakepit.Jobs.open(directory)` to initialize the schema. Configure the service manager to run the configured interpreter with `-m snakebridge_channel.jobs /absolute/store --release-id RELEASE` at boot. Use the assembled guest distribution or the welded product's `priv/python`. Set `Restart=on-failure`, `KillMode=control-group`, memory and task limits. The independent service lifetime lets accepted work continue during BEAM shutdown. An enabled persistent unit also restarts the worker after reboot.
+3. Call `SnakeBridge.submit(store, key, release_id, module, member, args, kwargs, budget_ms)` or `Snakepit.submit(store, key, release_id, operation, budget_ms)`. Identical submissions return the stored ID. A changed release, operation or budget yields a conflict. Save the key before submitting. Caller death detaches the waiter.
 4. Use `Snakepit.status(store, id)`, `Snakepit.result(store, id)` and `Snakepit.cancel(store, id)`. Queued cancellation is terminal. Running cancellation records intent and allows a known result to win. The process timer bounds trusted native calls. On hard timeout Systemd replaces the interpreter and unfinished effects become unknown. Applications needing resumable effects must supply their own transactional checkpoint.
 5. Bound storage at 1,024 records per store including terminals. The caller supplies one budget of 1–86,400,000 ms covering waiting and execution. A persisted UTC deadline requires a correctly maintained host clock. Coordinate maintenance with `Snakepit.Jobs.prune/1` to remove terminal records at least seven days old. Pruning also ends key deduplication. Full stores reject additional jobs. Store loss destroys the recovery authority.
 
@@ -37,6 +47,7 @@ The frozen Core value representation validates input and output. Bridge lowers P
 |---|---|
 | Before acceptance commit | No accepted row. Resubmission under the same key is safe. |
 | After acceptance, before claim | The original ID and queue position survive. Worker claims it or expires it. |
+| J accepted for release A, then worker B starts before claim | B makes zero calls for J. A fresh A worker may claim J under its original ID before the original deadline. Otherwise J expires without dispatch. |
 | BEAM or registry dies during Python | Worker retains its incarnation, active attempt and interpreter state. Any trusted client can reopen the same store. |
 | Guest dies after claim, including after an external effect | Exclusive successor marks the original ID unknown. No automatic replay. |
 | Result committed before client reads | Identical result remains available until retention expires. |
