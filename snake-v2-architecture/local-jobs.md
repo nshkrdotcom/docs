@@ -6,7 +6,7 @@
 
 **Proposed mechanism.** The skeleton demonstrates one trusted Linux worker and its BEAM clients sharing a SQLite database on a local filesystem. Should the first welded release adopt that ownership and storage model? SQLite, direct guest writes, and a shared filesystem are choices to review together. The recovery guarantees above are the criteria for evaluating alternatives.
 
-The prototype demonstrates asynchronous jobs on a trusted Linux host. The acceptance boundary is the commit of a SQLite row. A client can die immediately afterward and recover the same ID by submitting the same key, operation and budget. After dispatch, a surviving interpreter finishes the original attempt and commits the copied value or error directly. Loss of a dispatched interpreter before that commit leaves the effects unknown.
+The prototype demonstrates asynchronous jobs on a trusted Linux host. The acceptance boundary is the commit of a SQLite row. A client can die immediately afterward and recover the retained ID by looking up its original submission key. After dispatch, a surviving interpreter finishes the original attempt and commits the copied value or error directly. Loss of a dispatched interpreter before that commit leaves the effects unknown.
 
 ## Release identity at claim
 
@@ -37,7 +37,7 @@ The frozen Core value representation validates input and output. Bridge lowers P
 
 1. Create a mode-0700 directory on a persistent local filesystem with functioning file locks and fsync. The host and the service run under the same trusted account. Write access grants the ability to submit trusted Python operations and read every result. Use a separate store per trust boundary. Keep the directory and database at stable paths and never swap or restore them under a live worker.
 2. Call `Snakepit.Jobs.open(directory)` to initialize the schema. Configure the service manager to run the configured interpreter with `-m snakebridge_channel.jobs /absolute/store --release-id RELEASE` at boot. Use the assembled guest distribution or the welded product's `priv/python`. Set `Restart=on-failure`, `KillMode=control-group`, memory and task limits. The independent service lifetime lets accepted work continue during BEAM shutdown. An enabled persistent unit also restarts the worker after reboot.
-3. Call `SnakeBridge.submit(store, key, release_id, module, member, args, kwargs, budget_ms)` or `Snakepit.submit(store, key, release_id, operation, budget_ms)`. Identical submissions return the stored ID. A changed release, operation or budget yields a conflict. Save the key before submitting. Caller death detaches the waiter.
+3. Call `SnakeBridge.submit(store, key, release_id, module, member, args, kwargs, budget_ms)` or `Snakepit.submit(store, key, release_id, operation, budget_ms)`. Identical submissions return the stored ID. A changed release, operation or budget yields a conflict. Save the key before submitting. If the reply is lost, call `Snakepit.Jobs.lookup(store, key)` to obtain `{:ok, job_id}` with a read alone. A successful read returning `{:error, :job_not_found}` means the store currently retains no row for that key. A concurrent submission may still commit, and pruning removes earlier records. Storage errors propagate separately. Caller death detaches the waiter.
 4. Use `Snakepit.status(store, id)`, `Snakepit.result(store, id)` and `Snakepit.cancel(store, id)`. Queued cancellation is terminal. Running cancellation records intent and allows a known result to win. The process timer bounds trusted native calls. On hard timeout Systemd replaces the interpreter and unfinished effects become unknown. Applications needing resumable effects must supply their own transactional checkpoint.
 5. Bound storage at 1,024 records per store including terminals. The caller supplies one budget of 1–86,400,000 ms covering waiting and execution. A persisted UTC deadline requires a correctly maintained host clock. Coordinate maintenance with `Snakepit.Jobs.prune/1` to remove terminal records at least seven days old. Pruning also ends key deduplication. Full stores reject additional jobs. Store loss destroys the recovery authority.
 
@@ -46,6 +46,7 @@ The frozen Core value representation validates input and output. Bridge lowers P
 | Crash boundary | Observable result after recovery |
 |---|---|
 | Before acceptance commit | No accepted row. Resubmission under the same key is safe. |
+| Acceptance reply lost on A, client restarts on B with only the key | Lookup in the same store returns the retained job ID. Recovery issues zero new submissions and preserves the original release and state. |
 | After acceptance, before claim | The original ID and queue position survive. Worker claims it or expires it. |
 | J accepted for release A, then worker B starts before claim | B makes zero calls for J. A fresh A worker may claim J under its original ID before the original deadline. Otherwise J expires without dispatch. |
 | BEAM or registry dies during Python | Worker retains its incarnation, active attempt and interpreter state. Any trusted client can reopen the same store. |

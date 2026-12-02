@@ -206,4 +206,4 @@ The independent Python wheel/sdist contains the guest and channel. Its release m
 
 [Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
 
-Snakepit composition exposes submit, status, result and cancel against an explicit store. Bridge lowers a module call into a strict-copy operation. A durable ID belongs to that store. See the [single-host job contract](local-jobs.md).
+Snakepit composition exposes submit, read-only lookup by submission key, status, result and cancel against an explicit store. Bridge lowers a module call into a strict-copy operation. A durable ID belongs to that store. See the [single-host job contract](local-jobs.md).
