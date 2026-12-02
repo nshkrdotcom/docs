@@ -170,3 +170,8 @@ J01 covers committed acceptance, key conflict and concurrent submission. J02 kil
 J07 covers a deployment change before claim. Queue work for releases A and B in that order. A B worker must skip the first job and execute the second. After a fresh A worker starts, the first job may run once if its original budget remains. Reusing the submission key with another release must report a conflict.
 
 J08 loses the acceptance reply on A and restarts the client on B with only the submission key. Lookup returns the original retained ID without submitting or dispatching work. After authorized pruning, lookup reports a miss.
+
+| Host outbox crash case | Required observation |
+|---|---|
+| J09. Crash after committing invoice 73 and its outbox entry, before submitting to Snakepit. | On restart the invoice and pending entry both exist. Dispatch the saved release and inputs and record the accepted job ID. Rolling back the original transaction instead leaves neither record and triggers zero submissions. |
+| J10. Crash after Snakepit accepts the request, before the host records delivery. | Within key retention, two dispatchers repeating the saved request obtain the same original ID and the host records one delivery. If recovery instead occurs after pruning, a lookup miss leaves the entry unresolved and triggers zero automatic submissions. |

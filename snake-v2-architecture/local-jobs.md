@@ -41,6 +41,14 @@ The frozen Core value representation validates input and output. Bridge lowers P
 4. Use `Snakepit.status(store, id)`, `Snakepit.result(store, id)` and `Snakepit.cancel(store, id)`. Queued cancellation is terminal. Running cancellation records intent and allows a known result to win. The process timer bounds trusted native calls. On hard timeout Systemd replaces the interpreter and unfinished effects become unknown. Applications needing resumable effects must supply their own transactional checkpoint.
 5. Bound storage at 1,024 records per store including terminals. The caller supplies one budget of 1–86,400,000 ms covering waiting and execution. A persisted UTC deadline requires a correctly maintained host clock. Coordinate maintenance with `Snakepit.Jobs.prune/1` to remove terminal records at least seven days old. Pruning also ends key deduplication. Full stores reject additional jobs. Store loss destroys the recovery authority.
 
+## Host integration with a transactional outbox
+
+Suppose creating invoice 73 also requires a Python pricing job. In the same host database transaction, insert the invoice and an outbox entry for its pricing request. A rollback discards both. Give the entry a unique submission key such as `invoice-73/price/1`, the target store identity, approved workload release, copied operation and budget. Save the actual pricing inputs so a later invoice edit or application deployment cannot change the pending request.
+
+After commit, a host dispatcher reads the entry and submits the saved request to its original store. On acceptance it records the job ID and marks the entry delivered in one host transaction. Delivered means Snakepit accepted the job. The application can track execution separately through status and result.
+
+If the dispatcher restarts with an entry still pending, it can submit the identical request again while the store guarantees key retention. Concurrent dispatchers converge on the same job ID. A submission conflict requires investigation. Bound automatic resubmission by the guaranteed retention window, measured conservatively from the earliest possible submission. After that window, use read-only lookup: a hit recovers the ID, while a miss leaves prior acceptance uncertain and requires application reconciliation before another submission. The host owns the outbox and its dispatcher. This pattern works with the existing job API.
+
 ## Failure matrix
 
 | Crash boundary | Observable result after recovery |
