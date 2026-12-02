@@ -201,3 +201,9 @@ Plan identity covers canonical bindings, semantic options and recorded input ide
 Environment Resolution describes an explicit executable, evidence and child-only overrides; it neither discovers a fallback interpreter nor installs dependencies. Bundled and installed guest distributions preserve import isolation. Environment evidence and host approval are separate. Context approval snapshots are scoped to generation, execution fence and policy identity. Structural-only checking is not deployment approval. Policy withdrawal and fence change require explicit refresh and admission decisions.
 
 The independent Python wheel/sdist contains the guest and channel. Its release metadata records canonical protobuf schema, actual descriptor and binding identities alongside body and ABI. Descriptor and RPC mapping must correspond to the canonical Pit schema. Packaging and deployment do not require Observer in the guest. The [environment and generation diagrams](diagrams/06_configuration_environment_and_generation.md), [deployment lifecycle](diagrams/11_configuration_and_deployment.md) and [qualification specification](qualification.md) define the associated artifact and release contracts.
+
+## Asynchronous single-host interface
+
+[Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
+
+Snakepit composition exposes submit, status, result and cancel against an explicit store. Bridge lowers a module call into a strict-copy operation. A durable ID belongs to that store. See the [single-host job contract](local-jobs.md).

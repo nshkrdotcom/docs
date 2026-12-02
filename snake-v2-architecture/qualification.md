@@ -160,3 +160,9 @@ Select representative supported operations and classify coverage for each librar
 - Release/periodic extended: full supported-version matrix and larger randomized/stress cases, repeated resource creation/release, long-running model state, bounded payloads, recovery and deployment artifact form. Compare resource growth/latency and semantics to baseline; record regression thresholds derived from measurements, not invented universal tolerances.
 
 Exit report shows totals by library/version/feature and exact/matched-tolerance/explicit-unsupported/fail/skipped, minimized discrepancy and fixture, profile and environment. A claim of support requires executed positive and negative coverage at that combination. No silent lossy path or unexplained regression in the supported domain. Broader library coverage is qualified incrementally.
+
+## Local durable job gates
+
+[Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
+
+J01 covers committed acceptance, key conflict and concurrent submission. J02 kills the entire BEAM after a side effect and requires the guest to commit its result while the host is down. J03 challenges a live worker with a second authority. J04 kills the guest before terminal commit and verifies one recorded effect and an unknown result. J05 covers cancellation, deadline and storage failure. J06 requires persistent-media reboot qualification. Run the process gates on the installed welded consumer using SnakeBridge’s scripts/check_job_recovery.py. Report host capabilities and observed results separately from this required matrix. See the [single-host job contract](local-jobs.md).

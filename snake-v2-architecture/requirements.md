@@ -110,3 +110,9 @@ The following properties apply in addition to the capability requirements. They 
 | Validation | Dynamic/generated calls share outcomes. Native consumers, actual Python channel and real provider evidence are distinct from pure model tests. |
 
 See [future capabilities](future/README.md) for the functional extensions, [interfaces](interfaces.md) for contract identities and [qualification](qualification.md) for observable acceptance cases.
+
+## Durable work in the initial release
+
+[Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
+
+An acknowledged job survives a BEAM restart. A surviving worker can finish during host downtime. A guest crash after possible dispatch produces a discoverable unknown outcome. See the [single-host job contract](local-jobs.md).

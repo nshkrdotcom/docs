@@ -42,7 +42,7 @@ Specify trace root, child span creation and parent relation across logical call,
 
 **Owner: owned lifecycle provider and host composition**
 
-Expose read-only recovery inventory, explicit authorized reconciliation/reclamation and actionable reports of unresolved containment identity, permissions and state. Operators must not need to edit a ledger by hand or blindly kill Python processes. Records retire only on positive evidence. Deployment-enforced lifetime store exclusivity prevents concurrent owners; store-namespaced containment identities prevent accidental cross-store collisions. Loss of authority withdraws admission and quarantines locally; never reclaim without current authority. Stronger claim providers are optional, not assumed native BEAM locks. Durable obligations survive removal from desired topology.
+Expose read-only recovery inventory, explicit authorized reconciliation/reclamation and actionable reports of unresolved containment identity, permissions and state. Operators must not need to edit a ledger by hand or blindly kill Python processes. Records retire only on positive evidence. Kernel-enforced local store exclusivity prevents concurrent owners; store-namespaced containment identities prevent accidental cross-store collisions. Loss of authority withdraws admission and quarantines locally; never reclaim without current authority. Stronger claim providers are optional, not assumed native BEAM locks. Durable obligations survive removal from desired topology.
 
 ## O04 — Composition and lifecycle helpers for scripts and application tests
 
@@ -97,7 +97,7 @@ The capability map identifies the contracts and owners for user-facing functiona
 | Strict/offline generation, regeneration, manifests/locks | Immutable selected generations plus G06/G08 identity contract. |
 | Python/Elixir telemetry, logging, correlation and GPU metrics | O01/O02 and W03; optional derived exporters. |
 | Zero-copy/large ML arrays and embedded runtime alternatives | F04/F05 explicit future profiles; no false locality or lifetime guarantee. |
-| Durable jobs, distributed control plane and automatic failover | F06; independent conditional contract, not synchronous call retries. |
+| Distributed jobs, distributed control plane and automatic failover | F06; independent conditional contract, not synchronous call retries. |
 
 ## Cross-component operational contracts
 

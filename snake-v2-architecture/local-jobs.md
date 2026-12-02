@@ -1,0 +1,51 @@
+# Single-host durable jobs
+
+## Decision under review
+
+**Required behavior.** An acknowledged job remains discoverable after a BEAM restart. A surviving worker can finish it and publish its result while the host is down. If the worker dies after a possible side effect and before recording the outcome, recovery reports `unknown` and never silently replays the job.
+
+**Proposed mechanism.** The skeleton demonstrates one trusted Linux worker and its BEAM clients sharing a SQLite database on a local filesystem. Should the first welded release adopt that ownership and storage model? SQLite, direct guest writes, and a shared filesystem are choices to review together. The recovery guarantees above are the criteria for evaluating alternatives.
+
+The prototype demonstrates asynchronous jobs on a trusted Linux host. The acceptance boundary is the commit of a SQLite row. A client can die immediately afterward and recover the same ID by submitting the same key, operation and budget. After dispatch, a surviving interpreter finishes the original attempt and commits the copied value or error directly. Loss of a dispatched interpreter before that commit leaves the effects unknown.
+
+## Ownership and cost
+
+| Fact | Authority | Recovery evidence |
+|---|---|---|
+| Submission, immutable input, absolute deadline, cancellation intent | Snakepit composition, local SQLite transaction | Committed row in the configured private store |
+| Physical admission and warm Python state | One independent, serial guest per directory | Exclusive lifetime flock on the directory and random incarnation recorded with each claim |
+| Possible dispatch | Guest updates queued to running before foreign code | The job ID identifies the only allowed attempt. A replacement holding the lock marks old running and cancel-requested attempts unknown. |
+| Result | Executing guest conditionally commits against ID, state and incarnation | Terminal transaction with strict copied value or bounded semantic error |
+| Process and descendants | Service manager | Dedicated persistent Linux unit, control-group teardown, bounded restart and configured resource limits |
+| Scoped handles, cursors, stream consumers, callbacks | Existing synchronous endpoints and their owners | Outside the durable value contract |
+
+SQLite is the local protocol between these processes. A single result commit serves as both publication and durable receipt. Multiple host clients can submit concurrently. Each opens a short-lived connection. The guest polls the bounded queue while idle and runs outside any database transaction. One directory selects one explicitly deployed environment. Independent stores provide parallel interpreters. Queued durable jobs never enter the synchronous pool queue.
+
+The frozen Core value representation validates input and output. Bridge lowers Python arguments through its ordinary lowering function and executes through the ordinary semantic guest. The jobs table constrains legal state transitions. SQLite, clocks, random IDs, filesystem locks, process termination and scheduling belong to the effectful owners. Core, Compiler, Pool and the synchronous wire protocol gain zero job-specific responsibilities. The composition gains one native SQLite dependency; the worker uses Python's standard library SQLite and flock.
+
+## Operations
+
+1. Create a mode-0700 directory on a persistent local filesystem with functioning file locks and fsync. The host and the service run under the same trusted account. Write access grants the ability to submit trusted Python operations and read every result. Use a separate store per trust boundary. Keep the directory and database at stable paths and never swap or restore them under a live worker.
+2. Call `Snakepit.Jobs.open(directory)` to initialize the schema. Configure the service manager to run the configured interpreter with `-m snakebridge_channel.jobs /absolute/store` at boot. Use the assembled guest distribution or the welded product's `priv/python`. Set `Restart=on-failure`, `KillMode=control-group`, memory and task limits. The independent service lifetime lets accepted work continue during BEAM shutdown. An enabled persistent unit also restarts the worker after reboot.
+3. Call `SnakeBridge.submit(store, key, module, member, args, kwargs, budget_ms)` or `Snakepit.submit(store, key, operation, budget_ms)`. Identical submissions return the stored ID. A changed operation or budget yields a conflict. Save the key before submitting. Caller death detaches the waiter.
+4. Use `Snakepit.status(store, id)`, `Snakepit.result(store, id)` and `Snakepit.cancel(store, id)`. Queued cancellation is terminal. Running cancellation records intent and allows a known result to win. The process timer bounds trusted native calls. On hard timeout Systemd replaces the interpreter and unfinished effects become unknown. Applications needing resumable effects must supply their own transactional checkpoint.
+5. Bound storage at 1,024 records per store including terminals. The caller supplies one budget of 1–86,400,000 ms covering waiting and execution. A persisted UTC deadline requires a correctly maintained host clock. Coordinate maintenance with `Snakepit.Jobs.prune/1` to remove terminal records at least seven days old. Pruning also ends key deduplication. Full stores reject additional jobs. Store loss destroys the recovery authority.
+
+## Failure matrix
+
+| Crash boundary | Observable result after recovery |
+|---|---|
+| Before acceptance commit | No accepted row. Resubmission under the same key is safe. |
+| After acceptance, before claim | The original ID and queue position survive. Worker claims it or expires it. |
+| BEAM or registry dies during Python | Worker retains its incarnation, active attempt and interpreter state. Any trusted client can reopen the same store. |
+| Guest dies after claim, including after an external effect | Exclusive successor marks the original ID unknown. No automatic replay. |
+| Result committed before client reads | Identical result remains available until retention expires. |
+| Cancellation races with terminal commit | SQLite orders both. A running cancellation alone never frees capacity. |
+| Storage refuses a write | Failed acceptance has no acknowledgement. Failed terminal commit leaves the original claim for reconciliation. |
+| Host reboot | Persistent queued and terminal rows survive subject to filesystem guarantees. A new worker settles interrupted claims as unknown. |
+
+## Consumer scope
+
+At DSPex commit `f82e937`, `lib/dspex.ex` constructs `dspy.LM` and `dspy.Predict` and configures interpreter-local state. These calls require explicit synchronous context, object scope and affinity when migrated. For durable prediction, expose a single Python entry point that owns model setup and returns copied prediction data. A warm interpreter may cache the model across jobs; a fresh incarnation must initialize its own model. The old context-free facade and bang functions require downstream migration. Pull cursors remain session-local. Host callbacks and push streaming require their own capability and backpressure tests. No migration claim follows from the presence of a wrapper or a documentation example.
+
+The release gate runs the same recovery fixture against a detached welded consumer. See [qualification](qualification.md).

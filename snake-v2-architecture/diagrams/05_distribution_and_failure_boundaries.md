@@ -28,7 +28,7 @@ flowchart TD
 | BEAM execution authority | Local, explicitly resolved Runtime and Service. | Authenticated remote authority resolution and ingress. |
 | Guest transport | Unary gRPC or a compatible explicitly configured Binding. | Additional transports under their own negotiated contracts. |
 | Guest custody | External attachment or verified Systemd-owned containment. | Additional providers or qualified custody transfer. |
-| Work acceptance | Bounded synchronous invocation and scoped resources. | Separate durable job submission, retrieval and recovery. |
+| Work acceptance | Bounded synchronous invocation, scoped resources and [local durable jobs](../local-jobs.md). | Multi-host job ownership and recovery. |
 
 The dimensions are independent. A network guest is not a distributed BEAM service; a distributed BEAM service does not require durable jobs. The [functional core](12_functional_core.md) defines the common data and ports.
 

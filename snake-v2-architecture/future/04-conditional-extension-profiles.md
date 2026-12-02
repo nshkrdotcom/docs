@@ -29,9 +29,9 @@ A future data-plane capability must specify element/shape/stride metadata as nee
 
 Bulk transfer improvements can precede zero-copy; the initial copied-value contract remains the default.
 
-## F06 — Durable jobs, multi-BEAM management and resumption
+## F06 — Distributed durable jobs, multi-BEAM management and resumption
 
-Durable jobs, multiple BEAM management authorities, resumption and automated failover have different acceptance and ownership contracts. Stored acceptance, progress/results, cancellation, replay, authenticated remote owner placement, membership and fencing must be designed independently. Trace IDs and retries cannot reconstruct arbitrary Python heaps. Reconnecting after an unknown result does not prove cessation; no same-incarnation resumption by default.
+[Single-host durable jobs](../local-jobs.md) are a required recovery capability with a proposed local storage implementation. Distributed jobs, multiple BEAM management authorities, resumption and automated failover have different acceptance and ownership contracts. Stored acceptance, progress/results, cancellation, replay, authenticated remote owner placement, membership and fencing must be designed independently. Trace IDs and retries cannot reconstruct arbitrary Python heaps. Reconnecting after an unknown result does not prove cessation; no same-incarnation resumption by default.
 
 Distributed BEAM execution placement remains outside the initial local executor; same-incarnation recovery after uncertain execution is a designed alternative but requires separately established, negotiated positive recovery evidence; verified replacement is the default. Clean voluntary handoff can be supported without a general recovery mechanism.
 

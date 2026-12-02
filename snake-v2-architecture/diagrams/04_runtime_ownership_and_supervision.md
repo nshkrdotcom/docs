@@ -53,7 +53,7 @@ An attached endpoint has no OS kill authority, regardless of whether its guest i
 
 ```mermaid
 flowchart TD
-    Start[Explicit lifecycle store declaration] --> Exclusive[Deployment guarantees exclusive custody]
+    Start[Explicit lifecycle store declaration] --> Exclusive[Acquire store and manager namespace locks]
     Exclusive --> Rec[Reconcile every declared store before workers]
     Rec --> Launch[Persist intent, launch, inspect]
     Launch --> Active[Retain custody through workload lifetime]

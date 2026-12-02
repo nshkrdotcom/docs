@@ -95,3 +95,9 @@ The owning definitions and conformance cases establish this contract without an 
 | Compiler / Build | Explicit namespace and reserved module inventory | Immutable per generation; no ambient application scan. |
 
 These parameter definitions establish the starting profile; implementation-specific public options must declare any additional constraints at their owning boundary. No independent host/guest defaults may disagree on one negotiated fact. See [wire protocol](diagrams/10_wire_and_compatibility.md) for effective bounds and [conformance](qualification.md) for required validation.
+
+## Durable worker configuration
+
+[Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
+
+Configure a private persistent directory, trusted service account, interpreter and independent service-manager unit. One serial worker serves the directory. Ordinary invocation requires no store. See the [single-host job contract](local-jobs.md).

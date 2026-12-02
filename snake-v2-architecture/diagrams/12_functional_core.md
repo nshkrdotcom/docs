@@ -100,3 +100,9 @@ flowchart TD
 | Local monotonic deadline and portable duration | Remaining duration at each boundary; independent caller timer |
 
 A distributed executor and authority protocol are outside the skeleton. They are defined in [Distributed execution](../future/05-distributed-execution.md). Remote Python guests are already represented by the Binding boundary; multi-BEAM control is a separate dimension. The two are composable without moving transport, Python semantics or distributed coordination into Core.
+
+## Durable work
+
+[Decision status](../local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
+
+Host submission → SQLite acceptance → guest claim → existing semantic guest → conditional terminal commit → host retrieval. Only the composition and guest perform I/O. The durable row survives every client and directly enforces the allowed transitions. See the [single-host job contract](../local-jobs.md).

@@ -1,5 +1,11 @@
 # Snakepit and SnakeBridge
 
+## Decision under review
+
+**Required behavior.** An acknowledged job remains discoverable after a BEAM restart. A surviving worker can finish it and publish its result while the host is down. If the worker dies after a possible side effect and before recording the outcome, recovery reports `unknown` and never silently replays the job.
+
+**Proposed mechanism.** The skeleton demonstrates one trusted Linux worker and its BEAM clients sharing a SQLite database on a local filesystem. Should the first welded release adopt that ownership and storage model? SQLite, direct guest writes, and a shared filesystem are choices to review together. The recovery guarantees above are the criteria for evaluating alternatives.
+
 ## System architecture specification
 
 [Snakepit](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture) is the language-neutral execution and lifecycle substrate for foreign workloads. [SnakeBridge](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture) defines Python interoperability, environments, guest semantics and reproducible binding generation on that substrate. The host application owns its topology and supervision. A direct worker invocation requires neither a pool nor a compiler.
@@ -93,6 +99,7 @@ The skeleton execution profile is one local BEAM routing authority with local or
 | Rich Python semantics, resource conveniences and binding generation | [Python semantics and generation](future/02-python-semantics-and-generation.md) |
 | Operational tools, diagnostics and application conveniences | [Operations](future/03-operations.md) |
 | Streaming, callbacks, concurrency, embedded runtimes and bulk data | [Additional execution profiles](future/04-conditional-extension-profiles.md) |
-| Multi-BEAM execution, placement, failover and durable jobs | [Distributed execution](future/05-distributed-execution.md) |
+| Single-host durable jobs | [Local jobs](local-jobs.md) |
+| Multi-BEAM execution, placement, failover and distributed jobs | [Distributed execution](future/05-distributed-execution.md) |
 
 The distributed execution profile extends the effectful Executor/composition boundary. The pure functional core, local Endpoint admission, Pool selection, guest ownership and custody invariants are retained. No live-handle migration, automatic uncertain replay or arbitrary foreign-code cancellation is implied.
