@@ -44,6 +44,19 @@ Specify trace root, child span creation and parent relation across logical call,
 
 Expose read-only recovery inventory, explicit authorized reconciliation/reclamation and actionable reports of unresolved containment identity, permissions and state. Operators must not need to edit a ledger by hand or blindly kill Python processes. Records retire only on positive evidence. Kernel-enforced local store exclusivity prevents concurrent owners; store-namespaced containment identities prevent accidental cross-store collisions. Loss of authority withdraws admission and quarantines locally; never reclaim without current authority. Stronger claim providers are optional, not assumed native BEAM locks. Durable obligations survive removal from desired topology.
 
+### Research candidate for controller commands
+
+Compare MuonTrap and the sibling `execution_plane_process` command runner with
+`Snakepit.Worker.Command` for short-lived `systemctl` and `systemd-run` calls.
+A candidate must bound total output as it arrives, honor the remaining command
+deadline and stop the controller if the BEAM caller disappears or its deadline
+expires. Measure how much code and which native dependencies the substitution
+introduces. The sibling `SystemdUser` uses the user manager. For owned workers,
+Snakepit uses the system manager and checks invocation identity, pending manager
+jobs and recursive cgroup emptiness before replacement. Include the lost launch
+reply case in the comparison. Controller exit alone cannot establish reclamation.
+[MuonTrap](https://hexdocs.pm/muontrap/MuonTrap.html) · [Sibling systemd provider](https://github.com/nshkrdotcom/execution_plane/blob/1bc770f/runtimes/execution_plane_process/lib/execution_plane/process/containment/systemd_user.ex)
+
 ## O04 — Composition and lifecycle helpers for scripts and application tests
 
 **Owner: public composition convenience layer**

@@ -37,6 +37,7 @@ The acceptance cases below define observable required behavior. A supporting pro
 
 | ID | Stimulus | Required result |
 |---|---|---|
+| W00 | Regenerate Pit's Elixir frame and RPC bindings with protoc-gen-elixir 0.17.1 | Complete generated tree matches checked-in files byte for byte. Python descriptor, RPC paths and BEAM/Python wire vectors agree. |
 | W01 | Shared positive value vectors, reserved tag escape, bytes/text, typed extension, neutral map | Both languages normalize identical specified semantics; canonical bytes only where contractual |
 | W02 | Extra fields on authority-bearing tags, duplicate JSON fields, malformed handle/scope/outcome | Symmetric reject with bounded safe error; no extra field discarded silently |
 | W03 | Huge decimal, structural uint/budget limits, deep nesting, bad base64, float special cases | Bounded conversion, exact supported values, explicit unsupported/rejected domain |

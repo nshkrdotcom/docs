@@ -49,6 +49,19 @@ Each identity governs its own boundary. Product release numbers, deployment appr
 
 `Core.Executor` resolves a portable `Target` under explicit host policy. `Core.Service` operates on an effect-local service handle resolved at the owning authority. An Endpoint and a Pool implement the same service interface.
 
+A runtime may host several named pools. To change member selection alone,
+supply a pure `Pool.Policy`. To replace queuing, fairness or dispatch, register
+a supervised `Core.Service` using the pool's `implementation:` option and
+forward through the injected executor. A host with its own dispatcher may
+address worker targets directly. Each endpoint arbitrates admission across all
+callers. A scheduler forwards the original owner and remaining budget, routes
+scope operations to their owning worker and preserves uncertainty after possible
+dispatch. A coordinator can restart independently of the workers.
+
+A replacement should demonstrate that a call pinned to busy worker A can wait
+while an unscoped call proceeds on idle B, including when a second pool or a
+direct caller is using A. This is a conformance case for third-party schedulers.
+
 | Operation | `Core.Executor` | `Core.Service` | Result |
 | --- | --- | --- | --- |
 | Invoke | `invoke(target, request, opts)` | `invoke(handle, request, opts)` | Correlated `Outcome` |

@@ -49,6 +49,21 @@ After commit, a host dispatcher reads the entry and submits the saved request to
 
 If the dispatcher restarts with an entry still pending, it can submit the identical request again while the store guarantees key retention. Concurrent dispatchers converge on the same job ID. A submission conflict requires investigation. Bound automatic resubmission by the guaranteed retention window, measured conservatively from the earliest possible submission. After that window, use read-only lookup: a hit recovers the ID, while a miss leaves prior acceptance uncertain and requires application reconciliation before another submission. The host owns the outbox and its dispatcher. This pattern works with the existing job API.
 
+### Research candidate for hosts using Oban
+
+An application already using Oban with its Ecto repository could use
+`Oban.insert/3` in the same `Ecto.Multi` as its business write. The inserted
+dispatch job carries the immutable request, release, store identity, key and
+earliest possible submission time. Oban can dispatch that row after commit.
+The worker records the accepted Snakepit ID in the host database before
+acknowledging delivery. On restart it can recover an accepted ID by lookup.
+Bound resubmission by the original key retention deadline even if Oban still
+has retries available. A later lookup miss goes to host reconciliation.
+
+Evaluate the crash between acceptance and saving the ID, rollback of the host
+transaction, and recovery after key expiry. This integration belongs to host
+applications that opt into durable submissions. [Oban transactional insertion](https://hexdocs.pm/oban/Oban.html#insert/3) · [Ecto.Multi](https://hexdocs.pm/ecto/Ecto.Multi.html)
+
 ## Failure matrix
 
 | Crash boundary | Observable result after recovery |

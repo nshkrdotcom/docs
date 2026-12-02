@@ -28,6 +28,12 @@ Both products use the same explicit, centralized configuration convention in [Co
 
 ## D-04. Fixed source graph; explicit publication adaptation
 
+The frame and RPC definitions have one editable source, `snakepit_channel.proto`.
+Pit checks in the output of `protoc-gen-elixir` 0.17.1 with the gRPC plugin.
+Bridge's schema gate regenerates the complete Elixir tree and compares its bytes
+before checking the Python descriptor and wire vectors. The binding owns
+authentication, limits and session fencing.
+
 Pit owns neutral modules and canonical `snakepit_channel.proto`; Bridge owns semantic guest and Python channel bindings. No neutral module copies in Bridge. The `.proto` is not duplicated as an authored source. The normal Bridge Runtime Mix declaration always names the sibling `:snakepit_core` path. Publication substitutes it with ordinary `{:snakepit, "~> 1.0.0"}` in an isolated staged workspace. `scripts/prepare_publication.py` checks the exact authored declaration, constructs content-addressed source staging under `.publication/`, and validates staged authored files before reuse. Staged build caches/lock resolution are separate. `scripts/weld.sh` operates on the staged root with real Weld. This avoids dependency mode environment variables, unsupported manifest keys and mistaken app aliases. The authored checkout is not mutated.
 
 The published products must contain their own internal closure only, with public app identities and correctly mapped private assets. Both projection guardrails reject leaked private component apps. The source graph can require explicit Pit composition in a host that chooses the standard Pit Executor. At publication Bridge depends on the complete Pit package. Independently deployed guests use a staged Python distribution built from canonical guest/channel trees and schema identity; they need neither the BEAM checkout nor Observer. Source asset lookup uses actual owning module/application and becomes the flat app's `priv` lookup after projection. See [02](diagrams/02_source_graph_and_weld.md) and [06](diagrams/06_configuration_environment_and_generation.md).

@@ -98,6 +98,22 @@ The authored Runtime `mix.exs` has a fixed dependency `{:snakepit_core, path: ".
 
 The two flat manifests select `core/snakepit` and `apps/snakebridge`. Private component closures flatten to their respective product. Blitz/Weld remain tooling-only. Projection guards exclude all private component application identities from the public dependency closure. Detached consumers must observe public app identities only, correct asset ownership, one copy of neutral modules, and ordinary public version constraints.
 
+### Research question for the first weld
+
+Can the release check preserve Runtime's Core-only dependency after staging
+makes the entire public Snakepit application visible? A direct Runtime call to
+`Snakepit.Core.Request.validate/1` should pass. A direct call to
+`Snakepit.Worker.Endpoint` should fail even when that module resolves. G03
+runs on the staged graph, so passing it alone cannot establish this property.
+
+Compare checking static references during the projected compilation with using
+Boundary in the calling native project. Boundary supports cross-application
+rules when configured explicitly. The flat project has its own compiler list,
+so qualification would need to exercise the chosen rule on the projected
+sources as well. Weld's file ownership inventory is one possible way to
+identify Runtime callers. This is a design question for release qualification.
+[Boundary external dependencies](https://hexdocs.pm/boundary/Boundary.html#module-external-dependencies)
+
 ## 5. Asset ownership and packaging
 
 | Asset | Authoritative source directory | Flat or installed destination |
