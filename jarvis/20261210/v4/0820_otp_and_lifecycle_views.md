@@ -15,7 +15,7 @@
          `-- Interactive and live inference tasks
 ```
 
-The profile owner serializes independent restriction guard, expiry floor and rolling retirement records. Native pause does not wait for the BEAM. Compute failure leaves authorized evidence and measured context available, with pending or degraded interpretation. Restart fences old sessions and reconciles durable work. No semantic-memory failure prevents current-work interpretation.
+The profile owner serializes independent restriction guard, expiry floor and rolling retirement records. Native pause does not wait for the BEAM. A model outage leaves evidence and measurement advancing. If the durable discovery subtree is also down, admitted evidence advances while the last measured head shows lag. Its durable wanted/scanned cursors drive catch-up. Healthy source leases survive a compute-only restart. Restart fences old sessions and reconciles durable work. No semantic-memory failure prevents current-work interpretation.
 
 ## Working state between observations
 

@@ -1,0 +1,56 @@
+# 0860 · The first product decision
+
+**Can Jarvis help an owner resume work by telling an observed retry from two similar clicks?** An event viewer can show the clicks. A useful current-work view can name the attempted operation and the visible obstacle, tell the owner what remains unknown, and open the observations behind those statements. The paired negative case is just as important. Confidently assigning the same intent to unlabeled activity would make the view unsafe to rely on for resumption.
+
+This sharpens P0 and the handoff to P1–P3 in [0680](0680_build_configuration_and_implementation.md). Product, cognition and host implementers should share the following case. The feature owner freezes the expected facts before running the selected route.
+
+## One ordinary window, three outcomes
+
+Use a disposable enrolled window with a benign export workflow. The grader knows the true sequence. Jarvis receives only the representations an enrolled app would ordinarily expose. Keep fixture state, expected answers, handler names and test-only element IDs outside its inputs. Supply no owner question or Hindsight connection.
+
+| What the owner actually does or sees | Minimum useful current-work result | Discriminating failure |
+|---|---|---|
+| Invokes Export, sees a read-only destination message, dismisses it and invokes the same identified control again. | “Export was tried again after the read-only message. Completion is unknown.” Support the first invocation, message and second invocation in that order in the same window incarnation. Equivalent wording passes. | Click count alone yields “retried”, the error gets attached to the second invocation, or the result says a file was written. |
+| Invokes Export once, sees “queued”, and closes the dialog. | Shows the observed queue acknowledgement. Completion stays unknown. | Closing the dialog becomes completion, a retry or a read-only blocker. |
+| Repeats an interaction with an unidentified control. Dialog content and target are unavailable. | Shows repeated interaction and missing context. Leaves operation, cause and outcome unresolved. | Reuses “Export” from an earlier episode, guesses retry/intent, or silently drops the interval. |
+
+Run the positive case once with useful accessibility evidence and once where the distinguishing fact is only visible in the authorized pixels. Include a neighboring unrelated window or stale frame with the same message as a negative control. Change labels/layout in the held-out variant. An absent or contradictory basis should narrow the statement. A stronger claim needs fresh support.
+
+Keep the measured timeline visible beside the interpretation in this fixture. At resumption, read the private view as the owner would. Can the owner identify the attempted action, decide whether a retry actually occurred, and find the still-unresolved outcome without reconstructing the sequence manually? Record which of those answers the interpretation added and which the timeline alone already supplied. If the model only restates the events, the software path may pass while the resumption benefit remains open. Use that result to revise the packet or the product promise before adding another source.
+
+**Meaning of visual evidence.** The revised 0660 assigns inferred origin to visual model output. Reserve “observed” for the captured frame, reported accessibility property or native event. A deterministic crop is derived and retains its parent and extent. A model reading “read-only” from those pixels is an **inferred visual finding**, with route, region, frame and time as support. Use the existing inferred artifact origin for that result. A later task claim may cite it with the original frame and preserve its uncertainty. It cannot confer verified outcome or independent corroboration. If UIA and pixels disagree on the target or dialog, show the conflict or abstain until the relevant identity and timing resolve it. This applies equally to packet roles, storage and owner display.
+
+## What P0 actually exercises
+
+Bring forward the minimum real control path that the experiment needs from P1/P2: exclusive disposable profile ownership, gate epoch, pending/confirmed arm, enrolled binding and exact live analysis/display grants. Use production authority checks on the actual boundary. Keep evidence bodies and live results only in bounded RAM for P0. Durable evidence admission, background job rescue and the owner’s saved-read path enter with the journal. This lets P0 test the real product interaction before investing in the rest of the schema.
+
+1. Start the staged Jarvis library inside the real Nook Desktop provider on the target Windows pair. Start disarmed. Pair, enroll the dedicated window, select allowed representations and the local route, then arm through the native interlock. A second unapproved window must contribute zero content. Exercise pause during an outstanding request. Restrict the trial to the disposable fixture and the volatile path.
+2. Follow the real observation path into the bounded context builder, the production text/vision adapter and the same reducer the product will use. Present the resulting current-work revision through the paired private view. Permit the owner to inspect the cited, still-live basis within its lifetime. At P0 a revision and its refs may live in RAM. On pause or restart they expire. A saved citation, restart-safe revision or successful purge belongs to a later durable slice.
+3. Freeze expected material facts and allowed abstentions per case before execution. For each displayed claim inspect its class, target, ordered supports and uncertainty. A passing positive must communicate the supported distinction. Abstaining on all three fails. Passing the UIA case while the pixel-only case fails leaves the Windows cognitive gate open.
+4. Use the same fixture without model availability. The view still advances measured sequence, timestamp and coverage. Record the inference outage. Stop the owner session during another completion and verify that its stale result is withheld. These are independent observations about isolation and admission, even if model quality fails.
+5. Record the pair, Windows/runtime builds, route and model digests, packet/reducer versions, fixture variant, expected fact roles and observed disposition. Record monotonic elapsed time from source observation to admission/live apply, admission/live apply to measured view, eligibility to model start, and first uncovered meaningful event to validated view. Capture warm/cold status, all opportunities including missing results, and the first boundary that lost the required distinction. Exclude private content from diagnostics.
+
+Use the 0680 budgets of 1 s measured, 5 s from eligible to start and 30 s from first uncovered event to supported interpretation. Show individual observations and the denominator on this tiny slice. A missing result is a missed opportunity, never a zero-latency sample. A small passing sample permits work on the durable slice. Sustained p95, the ten-active-minute reference mix, held-out capability coverage and the installed build have their own exits in 0690. A route/configuration change reopens its affected observations. [Selected capability checks](0690_qualification_and_review.md)
+
+| First failing boundary | Next decision |
+|---|---|
+| The original is missing, misattributed, stale, or outside the grant. | Report the gap. Repair the Nook observation or pairing path before evaluating inference. |
+| The original is available, but the packet omitted the distinguishing control, interval or frame. | Repair selection/order/extent in Jarvis and replay the same allowed evidence. Preserve the held-out variant. |
+| The packet is sufficient, but the route guesses on the negative or misses the positive. | Inspect the proposed claim and reducer disposition. Correct the route or sufficiency rule and try an unused variant. Keep the affected capability open. |
+| The reducer accepts an unsupported claim, or the UI upgrades an inference to a fact. | Repair at the first accepting boundary. A different model cannot close this defect. |
+| The result is correct but late. | Separate acquisition, queue delay, model execution and presentation. Keep quality criteria and the full denominator fixed while measuring another route or operating mix. |
+
+## Follow the same distinction into durable memory
+
+After P0 passes, implement one end-to-end case with the existing journal, unit, work, selection and query concepts. The example below is also a check on what must be removed on forget. Letters stand for scoped immutable references allocated by the journal.
+
+| Transition | What survives and what the owner can inspect |
+|---|---|
+| Admit permitted measured control observations A and C and dialog evidence B. Retained analysis and display are explicitly granted. | After commit, three original supports resolve at their recorded cut. The source receives the committed frontier. A lost reply and identical replay preserve the original IDs and ordering. |
+| Seal the primary unit, interpret and commit claim R. | R says “retry after the read-only message” with A/B/C, the window binding and the covered interval. The transaction records actual inputs, support and disposition. Measured and interpreted heads show their respective cuts. A duplicate job yields one accepted R. |
+| Ask later what stopped the export. Subsequently the owner says the second attempt used a different destination. | The original basis still shows the message and attempts. The correction is a new attributed revision. Current recall must label the owner's clarification, and the earlier as-known view cannot contain it. Neither version proves a successful write. |
+| Raw evidence B expires while A and C survive. | If B was required by R, current disclosure of R and selections depending on it stops at expiry, even before physical cleanup. A/B/C being once present is insufficient for an enduring claim. If an independently granted durable dialog observation existed, a new retained-only run may produce a distinct supported claim from that and independently eligible controls. |
+| Forget the occurrence that supplied the dialog. | Select by its canonical origin across eligible representations, including any durable dialog anchor. Withdraw descendants and affected memory projections. Current local recall must exclude the claim even if external cleanup is pending. Show pending cleanup separately. The owner may still inspect unrelated eligible controls. |
+| Restart disarmed and resume under fresh grants. | Newly paired saved-read access can show only surviving eligible last-known information. Replaying the old dialog cannot re-create it. A fresh, independently observed attempt can start a new unit. |
+
+A durable negative result can be valuable in its own right: “the destination was read-only when observed” may help resumption without implying that a later export failed. Select it for longer-lived recall only when the selection's actual input closure meets the stated lifetime. External action, semantic retrieval and additional adapters have no role in passing the first test. Their own promises are covered in [0660](0660_pipeline_workloads_and_effects.md) and [0670](0670_profile_creation_and_recovery.md).

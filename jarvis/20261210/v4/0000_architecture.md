@@ -2,6 +2,20 @@
 
 Jarvis continuously observes authorized work on the Windows desktop, interprets changes with local inference, and maintains a working view of what the owner is doing. It can follow interactions across ordinary Windows applications before the owner asks a question. Application integrations supply finer evidence where they exist. The owner can inspect what changed, how Jarvis reached its interpretation and where coverage is incomplete.
 
+This is the current target for the 10 December design. The [docset index](README.md) identifies the controlling contract for each boundary and the [first owner story](0500_delivery_and_qualification.md#one-owner-story-through-the-release) connects live interpretation to later recall.
+
+## Fundamentals for every feature
+
+| Question | Decision shared by adapters, storage, cognition and UI |
+|---|---|
+| Who can obtain or use this information? | Nook authenticates the owner, resolves the physical object and can stop acquisition locally. Jarvis checks subject, scope, representation, purpose, destination and current fence. Recheck on admission, model issue and final disclosure. Enrollment permits configuration. A grant names an actual use. |
+| What happened once? | Bind a source occurrence to its original revision and upstream origin. Several permitted representations, delivery attempts, model passes or citations may describe that occurrence. Give each retained representation an independent ID and lifetime. Show a gap when identity or coverage cannot be established. |
+| What is known? | Keep observed source values, deterministic measurements, model inferences, owner declarations and independently verified outcomes distinguishable in the owner's view. A window image establishes the captured pixels. A model's account of that image carries its own fallible interpretation and the same underlying evidence. |
+| When was it known? | Effective time locates an event in the owner's work. Admission order determines what was available at a given recording cut. Current authority and expiry still govern disclosure of a historical view. A late observation can explain last Tuesday while remaining absent from the account Jarvis could give on Tuesday. |
+| What can survive failure? | The BEAM process holding a lease, live context or owner session can disappear. A SQLite commit fixes the retained cursor and result. A new owner resumes that cursor with a fresh fence. An external call may still be running after its worker exits. Reconcile its outcome before releasing capacity or issuing another effect. |
+| What justifies long-term memory? | Preserve the complete actual-input lineage separately from the subset cited to the owner. Durable learning requires independent, authorized support of the necessary lifetime. A forget follows origin and dependency edges across representations and projections. |
+| What makes the system useful? | A current or historical account names the relevant work, opens the supporting revision, distinguishes an unresolved question from an outcome and respects corrections. Measure accepted coverage and freshness with failed and pending work visible. The owner decides whether the account enabled resumption. |
+
 ## Runtime in one view
 
 ```text

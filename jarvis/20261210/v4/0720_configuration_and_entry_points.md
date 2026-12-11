@@ -1,6 +1,6 @@
 # Configuration and entry points
 
-**The product has zero operator-set environment variables.** From a clean terminal, the default build produces the Jarvis-enabled Nook desktop. Installation creates a fresh, disarmed profile. Subsequent starts use the installed settings. The build, test suite, tray, optional-service setup and documentation all follow this contract.
+**The product has zero operator-set environment variables.** From a clean terminal, the default build produces the Jarvis-enabled Nook desktop. The installed tray creates a fresh, disarmed profile on a deliberate first-run owner gesture. Subsequent starts use the installed settings. The build, test suite, tray, optional-service setup and documentation all follow this contract.
 
 ## What the developer and owner actually do
 
@@ -12,10 +12,12 @@ These are entry points to implement in the existing scripts. Today the checked-i
 | Build the standalone generic provider | `.\build.ps1 -Variant Generic` | An explicit optional build argument selects the generic desktop. It needs only the Nook checkout. |
 | Test a feature | Run mix test in its owning project, or pass the affected test file or line | ExUnit runs only fast async cases by default. Optional external checks require an explicit filter and justification in the test. |
 | Work on Jarvis alone | From the Jarvis root, `mix setup --locked`, `mix test`, `mix quality --release` | The workspace owns its dependencies and locks. Tests allocate synthetic profiles and pass their options directly. |
-| Install and start | `.\scripts\install.ps1`, then open Menu Nook from its installed shortcut | Install the verified build from the standard output directory. The first-run UI creates the profile, generates local secrets and offers source enrollment. Subsequent launches use the same shortcut. |
+| Install and start | `.\scripts\install.ps1`, then open Menu Nook from its installed shortcut | Install the verified build from the standard output directory. Choose Create private profile in the unlocked tray. After verified creation, pair the console to enroll a source. Subsequent launches use the same shortcut. |
 | Change sources, model or service | Use the paired console's settings | Select the actual source or installed model. Nook probes and saves the selection. The owner explicitly grants access and arms capture. |
 
 A missing compiler, signed artifact, checkout or selected external service gets a specific diagnostic. The driver handles conventional tool discovery. A custom checkout location is an optional command argument such as `-JarvisPath`; the default is the sibling Jarvis checkout. The checkout supplies source for staging. The signed release manifest identifies the actual source revisions and content digests. The operator does not type revisions or paths on each build.
+
+For a release build the Nook checkout owns the pair descriptor. It pins the full Jarvis commit and expected package/contract versions. Derive the Nook commit from the checked-out source when building. The descriptor need not embed the hash of its own containing commit. Stage tracked source from exactly those commits with their lockfiles. Reject mismatched sibling source before packaging. Record both commit IDs, target variant, lock digests, staged package digest and actual native/provider artifact digests in the signed output manifest. Verify that manifest before installation or activation. Local feature tests still use their own isolated source trees. The Windows capability result must identify the pair that actually ran.
 
 ## Elixir configuration boundaries
 
@@ -24,7 +26,7 @@ A missing compiler, signed artifact, checkout or selected external service gets 
 | Build graph | Checked-in desktop `mix.exs`, pair descriptor, locks and the named build target | Desktop Mix project during dependency resolution. |
 | Shared application defaults | Desktop `config/config.exs` with `import Config`; `config_env()` for test-specific defaults where needed | Nook configures its Phoenix endpoint, PubSub and other application-wide defaults. |
 | Values needed at VM boot | Desktop `config/runtime.exs` for genuine boot-time values, such as a fresh endpoint signing secret | Mix or the release evaluates this at boot. Keep it independent of Mix APIs, profile discovery and source enrollment. |
-| Machine and profile settings | Nook-owned, versioned profile manifest created by the installer/first-run flow under the current user's protected application directory | ProfileOwner resolves the installation and profile, loads the file once and validates the closed manifest fields and types before starting private children. |
+| Machine and profile settings | Immutable Nook-owned settings snapshots under the current user's protected application directory, first published by ProfileOwner at explicit create and selected by the journal’s config revision and digest | ProfileOwner resolves the installation and profile, loads the file once and validates the closed manifest fields and types before starting private children. |
 | Instance and worker options | A validated per-instance config value, adapter handles and explicit constructor arguments | The desktop passes them to `Jarvis.child_spec(opts)`, the named Repo/Oban pair, workers and source adapters. Tests supply different values for separate instances in the same VM. |
 | Credentials and grants | Host-protected credential references and scoped SQLite grants respectively | The host resolves a credential only at its use boundary. Jarvis checks current grants for every sensitive operation. |
 
@@ -68,6 +70,21 @@ Use fast injected-options tests for runtime behavior. Actual release assembly, O
 2. Install into a fresh Windows user profile, start from the shortcut, enroll a synthetic source, restart Windows and start again from the shortcut. Verify persisted settings, disarmed restart and exact build identity. A missing optional service disables its own capability.
 3. For an explicitly selected packaging check, launch the build as a child with deliberately invalid obsolete selector values scoped to that child. Product build, startup and configuration must produce the same result. Scan the owned Elixir project files, config, library modules, examples and tests for OS environment reads/writes, including `System` and `:os` calls. Check startup arguments at the single configuration boundary and prohibit ambient per-profile lookups.
 4. Start two test instances in one VM with different profiles, routes and limits. Each must retain its own values without changing process environment or global application config. A malformed current profile reports its validation error. An unrecognized file is rejected before writing.
+
+## Activating a settings revision
+
+The signed installation manifest names the build. The host's protected active-profile locator names the profile, journal and guard. Inside that profile the journal selects exactly one settings snapshot by revision and SHA-256 of its exact UTF-8 file bytes. These are three different decisions. On first create, ProfileOwner stages and flushes the initial snapshot in the protected profile directory before initializing the journal row at revision 1 with its digest. Publish the active-profile locator last. On ordinary boot, read the selected journal identity and digest under the lock, locate that exact immutable snapshot, verify the digest and validate its fields before starting private services. Unreferenced staged settings cannot activate themselves.
+
+For a paired owner's settings edit, validate the proposed closed config, fixed profile identity, locator refs and applicable capability probes. Stage it under a fresh immutable content-addressed name, flush and read it back. Through the host's authenticated settings command commit the expected revision/digest CAS, new digest, next revision and idempotent receipt in one short journal transaction. Keep affected issue/disclosure locally fenced during activation. Install the committed config in the instance and require matching revisions on worker issue and settlement. Reopen only when the host and Gate agree on the committed snapshot. Changing a route requires its own eligible destination grant. A retention restriction or revoke still uses its dedicated guarded command. A settings edit cannot repoint an existing granted locator, enable collection, or relax retention by rebinding an opaque reference.
+
+| Interruption or conflict | Recovery under the profile lock |
+|---|---|
+| File staged, DB still selects old digest | Use the old snapshot. The unused file is reclaimable after checking pending operations and backup references. |
+| DB CAS committed, process died before updating live config or replying | Boot disarmed, load the new digest. The same authorized command ID/digest yields the committed revision. Prior-revision workers cannot settle. |
+| Two edits from the same expected revision | Exactly one CAS commits. The other gets conflict and rereads. No later file rename can choose the winner. |
+| Selected snapshot missing, damaged or disagrees with the active profile identity | Report recovery_required and keep private services closed. Use verified matching recovery material. Picking the newest file by time could activate a losing edit. |
+
+Use the ordinary paired command and protected profile file operations. Include the exact selected snapshot and credential references in coherent managed backup. Restore verifies the matching digest before activation. Keep secrets in the host vault. Measure staged file storage and reclaim obsolete snapshots when current operation and backup obligations permit.
 
 ## Owner settings for long-running operation
 
