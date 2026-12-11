@@ -9,7 +9,7 @@ The first branch decision is whether the owner can resume one interrupted activi
 | `6812062d` | Use the source README and its ownership index as the entrance to the set. Each normative change lands in its owning specification. | Keep 0850–0890 for implementation decisions, examples and interruption cases. |
 | `fdd95bdc` | Use one occurrence HMAC, a representation-bound revision HMAC and sorted six-field origin tuples. The SQL column is `stream.writer_generation`. Use the same binding after a display rename or reconnect. | Retain the exact-ACK versus new-position replay and the two possible writer orders. Both branches consume the one 0710 byte recipe. |
 | `93a84f47` | Reserve up to four pages and 1 MiB before reading. Carry a reservation through downstream settlement. Treat a model's pixel reading as inferred. Measure the opportunities that missed the deadline. | Retain the late-stop and stale-frame negatives and the separate measured versus interpreted view. |
-| `e1835bde` | Create a profile only from the unlocked tray's deliberate first-use action. Tie each entry decision to the expected owner-visible result and actual pair. | Keep all three Jarvis package file selectors in the release check. Require exact event/value pairs for the 3/5/7 chronology. |
+| `e1835bde` | Create a profile as part of the first unlocked owner launch. Tie each entry decision to the expected owner-visible result and actual pair. | Keep all three Jarvis package file selectors in the release check. Require exact event/value pairs for the 3/5/7 chronology. |
 | `edf6c6d7` | Separate build identity, active-profile locator and the journal-selected immutable settings snapshot. A settings change commits revision, exact digest and receipt together. Damaged selected bytes close private startup. | Keep the independent guard, live issue fence and effective arm handshake. A replacement route still needs a destination grant. |
 
 ## Implementation sequence and review boundaries
@@ -30,3 +30,7 @@ Tasks 1, 2 and the pure portion of 4 can be developed with synthetic inputs whil
 Record the two SHAs, native/provider and model digests, fixture variant, input roles, expected and displayed claims, cited refs, and first failing boundary. Record due opportunities at a frozen cutoff, how many became supported views in budget, and the late, pending, withheld and failed counts. The ambiguity case passes only if the view preserves what was observed and leaves intent unresolved. For the ordinary-use assessment, ask the owner which task they actually resumed, which evidence they reopened and which claim they corrected. Attach that result to its evidence cut and coverage. A pass on synthetic resumption is a reason to try this assessment.
 
 The [branch contract guide](0910_branch_contracts_and_next_changes.md) gives the actual callable modules, test instructions and next integration changes. The [worklog](WORKLOG.md) identifies the executable portions and their observed results on the two branches.
+
+## Desktop recording release gate
+
+Run the [desktop recording cases](0920_desktop_recording_defaults.md#when-this-feature-is-ready) before claiming the shipped desktop path. A passing one-window cognition fixture or a generic dashboard test covers only its own boundary.

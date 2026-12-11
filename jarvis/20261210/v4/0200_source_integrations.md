@@ -6,7 +6,7 @@ The installed-source limitations below apply to actual feature use. Develop each
 
 ## Desktop observation and complementary feeds
 
-The first slice follows an authorized desktop interaction in an application with no dedicated adapter. Native event-level input and window state establish sequence and focus. Read-only accessibility and authorized frame context add control/visible state. Browser, editor, terminal and conversation sources enrich that same context. Select these sources as capabilities of the full system. Owner enrollment determines which specific windows, representations and sources run on a workstation.
+The first slice follows an authorized desktop interaction in an application with no dedicated adapter. Native event-level input and window state establish sequence and focus. Read-only accessibility and authorized frame context add control/visible state. Browser, editor, terminal and conversation sources enrich that same context. Select these sources as capabilities of the full system. The built-in desktop source automatically follows every ordinary window on the owner’s unlocked desktop. Optional external accounts and app integrations use their own access contracts.
 
 | Source and selected implementation | Interface to Nook | Original, checkpoint and limitation |
 |---|---|---|

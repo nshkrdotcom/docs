@@ -16,7 +16,7 @@ These steps resolve the two startup descriptions in 0640 and 0710. They fit the 
 
 ## Arm requires two acknowledgements
 
-The J4 handshake in 0620 commits the host's ready state before native confirmation. The 0640 profile diagram describes effective readiness after confirmation. Treat the stored ready row as one prerequisite. Expose effective readiness only when the stored gate generation, live registered host, current scope policy and live native armed acknowledgement all match. The browser's paired arm request and native consent must refer to the same pending interaction. On its own, any one of these observations is insufficient.
+The J4 handshake in 0620 commits the host's ready state before native confirmation. The 0640 profile diagram describes effective readiness after confirmation. Treat the stored ready row as one prerequisite. Expose effective readiness only when the stored gate generation, live registered host, current scope policy and live native armed acknowledgement all match. The host preparation and native launch request must refer to the same unlocked session and pending interaction. Browser pairing controls private views independently. On its own, any one of these observations is insufficient.
 
 | Host evidence | Current native evidence | Effective state |
 |---|---|---|

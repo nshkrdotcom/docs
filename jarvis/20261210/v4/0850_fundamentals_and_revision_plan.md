@@ -1,6 +1,6 @@
 # 0850 · What has to be true before Jarvis is worth building
 
-**Decision.** Start with one owner returning to an interrupted task. In an enrolled ordinary Windows app, Jarvis should be able to show what the owner just tried, what is still unresolved, and which observation supports each statement. It should update before the owner asks. A product that can search a large history but confidently misreads a dialog fails this test. The first implementation decision is whether the real Windows and local inference path can make that distinction. The first storage decision is what that observation will still mean on replay, correction and deletion.
+**Decision.** Start with one owner returning to an interrupted task. In an ordinary Windows app, Jarvis should be able to show what the owner just tried, what is still unresolved, and which observation supports each statement. It should update before the owner asks. A product that can search a large history but confidently misreads a dialog fails this test. The first implementation decision is whether the real Windows and local inference path can make that distinction. The first storage decision is what that observation will still mean on replay, correction and deletion.
 
 ## Which documents govern the build
 

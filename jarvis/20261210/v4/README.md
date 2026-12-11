@@ -1,6 +1,6 @@
 # Jarvis desktop design, 10 December 2026
 
-**Use v4 for implementation planning.** The first product should help its owner answer “What changed, what do I have evidence for, and where can I resume?” after a week of ordinary work. Start with one authorized Windows application. Follow an interaction from acquisition to an inspectable account of the work, including the case where there is too little evidence to infer intent. Additional sources extend that capability. The original requirements also explain the longer workstation ambition. [Product requirements](references/0909_initial_product_requirements.md) · [Integration scope](references/0910_personal_workstation_intelligence_and_integrations.md)
+**Use v4 for implementation planning.** The first product should help its owner answer “What changed, what do I have evidence for, and where can I resume?” after a week of ordinary work. Opening the installed product covers the owner’s ordinary Windows desktop, including windows opened after launch. The first cognition fixture uses a single application. Follow an interaction from acquisition to an inspectable account of the work, including the case where there is too little evidence to infer intent. Additional sources extend that capability. The original requirements also explain the longer workstation ambition. [Product requirements](references/0909_initial_product_requirements.md) · [Integration scope](references/0910_personal_workstation_intelligence_and_integrations.md)
 
 `v1_slop`, `v2` and `v3` preserve earlier editions. The review baseline for the two source repositories is Jarvis `0a665c6` and Menu Nook `f49a08d`. Pin those revisions when comparing behavior. File assignments, schemas, commands and supervision trees in v4 describe the target unless explicitly identified as existing code or an executed observation. [Repository disposition](0100_repository_disposition.md) · [Recorded dependency results](0700_dependency_trial.md)
 
@@ -31,7 +31,7 @@ The following order follows the cost of getting a decision wrong. Each row names
 
 ## Design disposition
 
-The next implementation run can start P0. Its deliverable is an automatically produced live account of a synthetic export attempt in an enrolled Windows app, a distinct result for a queued operation, and an unresolved result for ambiguous input. The local stop, actual UIA and pixels branches, real route and inspectable evidence all participate. The P1 journal and wider integration work follow that decision. [Entry decision and exit conditions](0680_build_configuration_and_implementation.md#entry-decision-for-the-implementation-run) · [Story through installed resumption](0500_delivery_and_qualification.md#one-owner-story-through-the-release)
+The next implementation run can start P0. Its deliverable is an automatically produced live account of a synthetic export attempt in an ordinary Windows app, a distinct result for a queued operation, and an unresolved result for ambiguous input. The local stop, actual UIA and pixels branches, real route and inspectable evidence all participate. The P1 journal and wider integration work follow that decision. [Entry decision and exit conditions](0680_build_configuration_and_implementation.md#entry-decision-for-the-implementation-run) · [Story through installed resumption](0500_delivery_and_qualification.md#one-owner-story-through-the-release)
 
 | Design question closed in this revision | Controlling decision |
 |---|---|
@@ -45,4 +45,4 @@ Structural checks exercised the revised SQLite DDL and identity vectors. The rem
 
 ## Windows branch implementation notes
 
-The [foundations review](0850_fundamentals_and_revision_plan.md) and [paired implementation plan](0900_paired_implementation_plan.md) connect these contracts to the Windows code branches. The [branch contract guide](0910_branch_contracts_and_next_changes.md) links each executable seam to its next caller and first failing case. The [worklog](WORKLOG.md) records executed checks and branch milestones.
+The [desktop recording defaults](0920_desktop_recording_defaults.md) define what starts automatically and how full input survives a stalled reader. The [foundations review](0850_fundamentals_and_revision_plan.md) and [paired implementation plan](0900_paired_implementation_plan.md) connect these contracts to the Windows code branches. The [branch contract guide](0910_branch_contracts_and_next_changes.md) links each executable seam to its next caller and first failing case. The [worklog](WORKLOG.md) records executed checks and branch milestones.

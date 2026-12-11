@@ -57,7 +57,7 @@ Nook owns Windows observation and hosting. Jarvis interprets the authorized cont
                     Paired release manifest
 ```
 
-The default build stages the complete Jarvis package in the Nook Desktop release. The named generic provider build omits Jarvis. Windows APIs stay behind the Nook host and native executable. Use verified paired build inputs and installed dependency identities. Install verifies the signed pair. First run requires a local Create private profile gesture, then pairing, scoped enrollment and explicit arm. A later boot opens the existing profile disarmed.
+The default build stages the complete Jarvis package in the Nook Desktop release. The named generic provider build omits Jarvis. Windows APIs stay behind the Nook host and native executable. Use verified paired build inputs and installed dependency identities. Install verifies the signed pair. First unlocked owner launch creates the profile and starts the built-in desktop source after verification. Later owner launches use the same startup path with the existing profile. Each fresh Gate begins closed until the native handshake completes.
 
 ```text
  Observations -> measured context -> primary interpretation units

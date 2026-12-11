@@ -1,6 +1,6 @@
 # Configuration and entry points
 
-**The product has zero operator-set environment variables.** From a clean terminal, the default build produces the Jarvis-enabled Nook desktop. The installed tray creates a fresh, disarmed profile on a deliberate first-run owner gesture. Subsequent starts use the installed settings. The build, test suite, tray, optional-service setup and documentation all follow this contract.
+**The product has zero operator-set environment variables.** From a clean terminal, the default build produces the Jarvis-enabled Nook desktop. The installed tray creates a fresh, disarmed profile on the owner’s first unlocked launch. Subsequent starts use the installed settings. The build, test suite, tray, optional-service setup and documentation all follow this contract.
 
 ## What the developer and owner actually do
 
@@ -12,8 +12,8 @@ These are entry points to implement in the existing scripts. Today the checked-i
 | Build the standalone generic provider | `.\build.ps1 -Variant Generic` | An explicit optional build argument selects the generic desktop. It needs only the Nook checkout. |
 | Test a feature | Run mix test in its owning project, or pass the affected test file or line | ExUnit runs only fast async cases by default. Optional external checks require an explicit filter and justification in the test. |
 | Work on Jarvis alone | From the Jarvis root, `mix setup --locked`, `mix test`, `mix quality --release` | The workspace owns its dependencies and locks. Tests allocate synthetic profiles and pass their options directly. |
-| Install and start | `.\scripts\install.ps1`, then open Menu Nook from its installed shortcut | Install the verified build from the standard output directory. Choose Create private profile in the unlocked tray. After verified creation, pair the console to enroll a source. Subsequent launches use the same shortcut. |
-| Change sources, model or service | Use the paired console's settings | Select the actual source or installed model. Nook probes and saves the selection. The owner explicitly grants access and arms capture. |
+| Install and start | `.\scripts\install.ps1`, then open Menu Nook from its installed shortcut | Install the verified build from the standard output directory. The same shortcut creates or validates the private profile and starts visible desktop recording automatically. Ordinary windows opened later are included. Accessing a private browser view is a separate operation. |
+| Change sources, model or service | Use the paired console's settings | Additional connectors and routes use their own contracts. The built-in desktop source runs with the shipped defaults and needs no settings page. |
 
 A missing compiler, signed artifact, checkout or selected external service gets a specific diagnostic. The driver handles conventional tool discovery. A custom checkout location is an optional command argument such as `-JarvisPath`; the default is the sibling Jarvis checkout. The checkout supplies source for staging. The signed release manifest identifies the actual source revisions and content digests. The operator does not type revisions or paths on each build.
 
@@ -67,7 +67,7 @@ Do not implement a new generic settings framework. Nook gets one boot assembly p
 Use fast injected-options tests for runtime behavior. Actual release assembly, OS install and reboot below concern packaging or installation only and are outside plain mix test and routine CI. Each exceptional automated case uses an explicit live or slow tag and states the concrete behavior being qualified.
 
 1. From a fresh shell and sibling checkouts, run the product build and generic build through their named commands. Inspect release contents and confirm the intended package set for each. Use the packaging commands only when verifying packaging. The default test path performs no release build. Check build composition when changing packaging, with no product-specific environment entries or dotenv file.
-2. Install into a fresh Windows user profile, start from the shortcut, enroll a synthetic source, restart Windows and start again from the shortcut. Verify persisted settings, disarmed restart and exact build identity. A missing optional service disables its own capability.
+2. Install into a fresh Windows user profile, start from the shortcut, observe a synthetic desktop event, restart Windows and start again from the shortcut. Verify persisted settings, disarmed restart and exact build identity. A missing optional service disables its own capability.
 3. For an explicitly selected packaging check, launch the build as a child with deliberately invalid obsolete selector values scoped to that child. Product build, startup and configuration must produce the same result. Scan the owned Elixir project files, config, library modules, examples and tests for OS environment reads/writes, including `System` and `:os` calls. Check startup arguments at the single configuration boundary and prohibit ambient per-profile lookups.
 4. Start two test instances in one VM with different profiles, routes and limits. Each must retain its own values without changing process environment or global application config. A malformed current profile reports its validation error. An unrecognized file is rejected before writing.
 
