@@ -11,7 +11,7 @@
 
 ## Commands and results
 
-All Mix commands used `FOUNT_SYSTEM_ONE_SDK_PATH=/home/home/p/g/n/system_one_sdk/packages/system_one_sdk` and `ERL_FLAGS='+S 4'`, the established local SDK path. The first focused Mix attempt without the SDK path stopped at dependency resolution; it did not alter source. No live provider call was made.
+All Mix commands used `FOUNT_SYSTEM_ONE_SDK_PATH=../system_one_sdk/packages/system_one_sdk` and `ERL_FLAGS='+S 4'`, the established local SDK path. The first focused Mix attempt without the SDK path stopped at dependency resolution; it did not alter source. No live provider call was made.
 
 | Gate | Actual result |
 |---|---|

@@ -28,15 +28,15 @@ Six phases separate the two large former Foundation and Execution deliveries. Ph
 
 | Purpose | Absolute path |
 | --- | --- |
-| Fount code checkout | `/home/home/p/g/n/fount` |
-| Operational docset path | `/home/home/jb/docs/20260928/fount` |
-| Same docset, canonical checkout path | `/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount` |
-| Docset Git repository | `/home/home/p/g/n/brainstorms` |
-| System One SDK | `/home/home/p/g/n/system_one_sdk` |
-| Inference | `/home/home/p/g/n/inference` |
-| Agent Session Manager | `/home/home/p/g/n/agent_session_manager` |
+| Fount code checkout | `../fount` |
+| Operational docset path | `../brainstorms/nshkrdotcom/docs/20260928/fount` |
+| Same docset, canonical checkout path | `../brainstorms/nshkrdotcom/docs/20260928/fount` |
+| Docset Git repository | `../brainstorms` |
+| System One SDK | `../system_one_sdk` |
+| Inference | `../inference` |
+| Agent Session Manager | `../agent_session_manager` |
 
-`/home/home/jb` was verified as a symlink to `/home/home/p/g/n/brainstorms/nshkrdotcom`. Both docset paths identify the same files. Every phase handoff must repeat these absolute paths. In web chat they describe the receiving machine; they are not assumed to exist in its sandbox.
+Resolve these paths from the docs repository root. Both docset paths identify the same files. Every phase handoff must repeat these workspace-relative paths. In web chat they describe the receiving machine; they are not assumed to exist in its sandbox.
 
 ## Reading map
 

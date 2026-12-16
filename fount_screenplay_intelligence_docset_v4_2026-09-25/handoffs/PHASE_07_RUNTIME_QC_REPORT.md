@@ -12,7 +12,7 @@
 
 ## Commands and actual results
 
-All Mix commands used `FOUNT_SYSTEM_ONE_SDK_PATH=/home/home/p/g/n/system_one_sdk/packages/system_one_sdk` and `ERL_FLAGS='+S 4'`, the established local SystemOneSDK 0.6.0 path. No live provider was called.
+All Mix commands used `FOUNT_SYSTEM_ONE_SDK_PATH=../system_one_sdk/packages/system_one_sdk` and `ERL_FLAGS='+S 4'`, the established local SystemOneSDK 0.6.0 path. No live provider was called.
 
 | Gate | Result |
 |---|---|

@@ -2,7 +2,7 @@
 
 ## Package layout
 
-Implement `FountRun` in `/home/home/p/g/n/fount/packages/fount_run` in Phase 02, after Phase 01 establishes Core approval safety. Add the writer host at `/home/home/p/g/n/fount/apps/fount_web` in Phase 06. Both are independent Mix projects in the poncho workspace, not an umbrella. Register them explicitly in root `mix.exs` and update package-count assertions, CI, architecture checks, release lists and Repomix coverage when each appears.
+Implement `FountRun` in `../fount/packages/fount_run` in Phase 02, after Phase 01 establishes Core approval safety. Add the writer host at `../fount/apps/fount_web` in Phase 06. Both are independent Mix projects in the poncho workspace, not an umbrella. Register them explicitly in root `mix.exs` and update package-count assertions, CI, architecture checks, release lists and Repomix coverage when each appears.
 
 ```text
 FountWeb → FountRun → FountWorkshop → FountIntelligence → FountObserve
@@ -21,16 +21,16 @@ Use existing Mix conventions and compatible installed versions. At inspection, t
 
 | Capability | Actual source / contract |
 | --- | --- |
-| Core SQL persistence | `/home/home/p/g/n/fount/packages/fount/lib/fount/persistence.ex`; `create/4`, `save/4`, `save_edit/4`, `accept_candidate/3` |
-| Core review gate | `/home/home/p/g/n/fount/packages/fount/lib/fount/writing/review_gate.ex`; currently consumes maps and a writer actor |
-| Schema | `/home/home/p/g/n/fount/packages/fount/priv/repo/migrations`; existing tables use UUIDs and composite screenplay identity |
-| Workshop sessions | `/home/home/p/g/n/fount/packages/fount_workshop/lib/fount_workshop/session.ex`; `preflight/3`, `open/4`, `start/4`, `resume/3`, `get/2` |
-| Route generation/materialization | `/home/home/p/g/n/fount/packages/fount_workshop/lib/fount_workshop/strategy.ex`; `generate/5`, `materialize/4` |
-| Store boundary | `/home/home/p/g/n/fount/packages/fount_workshop/lib/fount_workshop/store.ex`; `%Store{repo: repo}`, whitelisted actions |
-| Review/export | `/home/home/p/g/n/fount/packages/fount_workshop/lib/fount_workshop/review.ex`; `packet/2`, `accept/4`, `export/4` |
-| Other acceptance entry | `/home/home/p/g/n/fount/packages/fount_workshop/lib/fount_workshop/acceptance.ex`; forwards through Store |
-| Rebase | `/home/home/p/g/n/fount/packages/fount_workshop/lib/fount_workshop/rebase.ex`; `run/5` with explicit choices |
-| Invocation budget | `/home/home/p/g/n/fount/packages/fount_workshop/lib/fount_workshop/writing/budget.ex`; in-memory inference/measurement counters, not a durable run budget |
+| Core SQL persistence | `../fount/packages/fount/lib/fount/persistence.ex`; `create/4`, `save/4`, `save_edit/4`, `accept_candidate/3` |
+| Core review gate | `../fount/packages/fount/lib/fount/writing/review_gate.ex`; currently consumes maps and a writer actor |
+| Schema | `../fount/packages/fount/priv/repo/migrations`; existing tables use UUIDs and composite screenplay identity |
+| Workshop sessions | `../fount/packages/fount_workshop/lib/fount_workshop/session.ex`; `preflight/3`, `open/4`, `start/4`, `resume/3`, `get/2` |
+| Route generation/materialization | `../fount/packages/fount_workshop/lib/fount_workshop/strategy.ex`; `generate/5`, `materialize/4` |
+| Store boundary | `../fount/packages/fount_workshop/lib/fount_workshop/store.ex`; `%Store{repo: repo}`, whitelisted actions |
+| Review/export | `../fount/packages/fount_workshop/lib/fount_workshop/review.ex`; `packet/2`, `accept/4`, `export/4` |
+| Other acceptance entry | `../fount/packages/fount_workshop/lib/fount_workshop/acceptance.ex`; forwards through Store |
+| Rebase | `../fount/packages/fount_workshop/lib/fount_workshop/rebase.ex`; `run/5` with explicit choices |
+| Invocation budget | `../fount/packages/fount_workshop/lib/fount_workshop/writing/budget.ex`; in-memory inference/measurement counters, not a durable run budget |
 
 `Session.open` performs no generation but creates its own ID. `Session.resume` can execute the whole saved operation. Neither proves a durable run-stage boundary nor closes the session-link crash window. Phase 03 adds narrow supported Workshop seams for idempotent open/link and operation recovery. Phase 04 adds preparation-only execution and selected-route materialization where needed. Preserve standalone Workshop workflows and their tests. Never call a private function from Run or regenerate strategies merely to cross a checkpoint.
 

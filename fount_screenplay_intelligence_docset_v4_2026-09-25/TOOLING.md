@@ -5,13 +5,13 @@ Tools require Python 3.10+ and use the standard library. They manage documentati
 The tooling behavior checks run with `PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_docset.py`. They exercise automatic routing, missing evidence, phase order, completed-plan termination, complete reproducible ZIPs, integrity drift, broken links, retained docset paths and exclusion/preservation of generated Repomix exports using temporary copies. They do not mutate real phase state or fabricate runtime evidence.
 
 ```bash
-cd /home/home/jb/docs/20260928/fount
+cd ../brainstorms/nshkrdotcom/docs/20260928/fount
 python3 scripts/docset.py refresh
 python3 scripts/docset.py validate
 python3 scripts/docset.py next
 ```
 
-Agents edit `state.json`, evidence and traceability, then refresh. Validation checks ordered six-phase state and active spec paths, required evidence references, absolute paths in handoffs, relative Markdown links, valid JSON, exact generated current views and a complete file hash inventory. A completed phase needs a real runtime report, a verified code commit and `required_gates_passed: true`. That flag is the runtime agent's attestation; validation cannot prove tests were run. Read the evidence.
+Agents edit `state.json`, evidence and traceability, then refresh. Validation checks ordered six-phase state and active spec paths, required evidence references, workspace-relative paths in handoffs, relative Markdown links, valid JSON, exact generated current views and a complete file hash inventory. A completed phase needs a real runtime report, a verified code commit and `required_gates_passed: true`. That flag is the runtime agent's attestation; validation cannot prove tests were run. Read the evidence.
 
 Generate the complete revised docset ZIP outside the tree, substituting the selected phase number:
 
@@ -26,7 +26,7 @@ The web agent builds its code overlay using the current source's `handoff/apply_
 After local commits, prepare next inputs:
 
 ```bash
-python3 /home/home/jb/docs/20260928/fount/scripts/prepare_inputs.py --output /tmp/fount-run-next-inputs
+python3 ../brainstorms/nshkrdotcom/docs/20260928/fount/scripts/prepare_inputs.py --output /tmp/fount-run-next-inputs
 ```
 
 The directory must be new. The command runs Repomix five times and the existing Fount sealer five times, refusing dirty in-scope source, unsafe destination placement or any failure. Raw XMLs and `PACKET_MANIFEST.json` stay local; upload the five sealed `fount.xml`, `system_one_sdk.xml`, `inference.xml`, `agent_session_manager.xml`, `docset.xml`. Every packet is fresh; never reuse pre-QC Fount XML.

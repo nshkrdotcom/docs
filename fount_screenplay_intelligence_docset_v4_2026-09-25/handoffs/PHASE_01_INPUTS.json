@@ -11,28 +11,28 @@
       "uploaded_name": "fount(20260928-202841).xml",
       "bytes": 3396668,
       "sha256": "e0c159ccc415a4d85478360088d1509aa45a88361fe66c839a6f9a3f2f23ba44",
-      "source_root": "/home/home/p/g/n/fount",
+      "source_root": "../fount",
       "git_commit": "not_embedded_in_supplied_repomix"
     },
     "docset": {
       "uploaded_name": "docset.raw(20260928-202846).xml",
       "bytes": 197059,
       "sha256": "92451fc693a7cdd1db8f5922fcd4cf262cba796d8b00ba866b4b71e5b674dd61",
-      "source_root": "/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount",
+      "source_root": "../brainstorms/nshkrdotcom/docs/20260928/fount",
       "git_commit": "not_embedded_in_supplied_repomix"
     }
   },
   "not_supplied": {
     "system_one_sdk": {
-      "source_root": "/home/home/p/g/n/system_one_sdk",
+      "source_root": "../system_one_sdk",
       "status": "not_supplied_not_required_for_phase_01"
     },
     "inference": {
-      "source_root": "/home/home/p/g/n/inference",
+      "source_root": "../inference",
       "status": "not_supplied_not_required_for_phase_01"
     },
     "agent_session_manager": {
-      "source_root": "/home/home/p/g/n/agent_session_manager",
+      "source_root": "../agent_session_manager",
       "status": "not_supplied_not_required_for_phase_01"
     }
   },

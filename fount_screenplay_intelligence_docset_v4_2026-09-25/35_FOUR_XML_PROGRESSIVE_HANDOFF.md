@@ -52,7 +52,7 @@ Required top-level fields:
 
 Each file entry contains `path`, `action` (`add`, `modify`, `delete`), `original_sha256`, `result_sha256`, and integer `mode` (420 for 0644 or 493 for 0755). Additions have null original hashes. Modifications and deletions require known original byte hashes. Deletions have null result hashes and no payload. Nondeleted payload hashes must match their complete final bytes.
 
-No glob deletions, symlinks, absolute paths, path traversal, directory entries, duplicate paths, self-hashed manifest entry, or unlisted payloads. Enumerate every deleted Probe file from the source inventory in Phase 1. Omitting a file from a changed-files ZIP does not delete it.
+No glob deletions, symlinks, workspace-relative paths, path traversal, directory entries, duplicate paths, self-hashed manifest entry, or unlisted payloads. Enumerate every deleted Probe file from the source inventory in Phase 1. Omitting a file from a changed-files ZIP does not delete it.
 
 If original byte identity is unavailable, stop packaging that change and report the missing source metadata. Do not invent a hash or use a wildcard fallback. The existing applier has an explicit terminal-LF review option; use it only when the user has reviewed that exact difference, never as permission for arbitrary normalization.
 
@@ -99,15 +99,15 @@ Fount now supplies `scripts/seal_handoff_snapshot.py`. Run Repomix with parsable
 
 Use Fount's `repomix.config.json` for Fount, this docset's `repomix.config.json` for the complete docset, and `templates/DEPENDENCY_REPOMIX_CONFIG.json` for the three dependency repositories. Output files belong outside the source repositories.
 
-Example, replacing the directory variables with actual absolute paths:
+Example, replacing the directory variables with actual workspace-relative paths:
 
 ```bash
 packet_dir=$(mktemp -d /tmp/fount-phase-inputs-XXXXXX)
-fount_dir=/home/home/p/g/n/fount
-sdk_dir=/home/home/p/g/n/system_one_sdk
-inference_dir=/home/home/p/g/n/inference
-asm_dir=/home/home/p/g/n/agent_session_manager
-docset_dir=/home/home/jb/docs/20260925/fount_screenplay_intelligence_docset_v4_2026-09-25
+fount_dir=../fount
+sdk_dir=../system_one_sdk
+inference_dir=../inference
+asm_dir=../agent_session_manager
+docset_dir=../brainstorms/nshkrdotcom/docs/20260925/fount_screenplay_intelligence_docset_v4_2026-09-25
 
 repomix "$fount_dir" --config "$fount_dir/repomix.config.json" --output "$packet_dir/fount.raw.xml"
 repomix "$sdk_dir" --config "$docset_dir/templates/DEPENDENCY_REPOMIX_CONFIG.json" --output "$packet_dir/system_one_sdk.raw.xml"

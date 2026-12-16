@@ -2,13 +2,13 @@
 
 ## Runtime destinations
 
-- fount: `/home/home/p/g/n/fount`
-- docset: `/home/home/jb/docs/20260928/fount`
-- docset_canonical: `/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount`
-- docset_git_root: `/home/home/p/g/n/brainstorms`
-- system_one_sdk: `/home/home/p/g/n/system_one_sdk`
-- inference: `/home/home/p/g/n/inference`
-- agent_session_manager: `/home/home/p/g/n/agent_session_manager`
+- fount: `../fount`
+- docset: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- docset_canonical: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- docset_git_root: `../brainstorms`
+- system_one_sdk: `../system_one_sdk`
+- inference: `../inference`
+- agent_session_manager: `../agent_session_manager`
 
 ## Identity and outcome
 
@@ -22,7 +22,7 @@ Phase 04 is **COMPLETE** after executed local QC. P01–P07 each passed. Phase 0
 
 ## Toolchain and isolated database
 
-Erlang/OTP 29, Elixir/Mix 1.20.3, PostgreSQL client/server 18.6, Node.js 24.19.0, npm 11.17.0, `pdfinfo` 26.01.0 and Repomix 1.18.0 were available. `FOUNT_SYSTEM_ONE_SDK_PATH=/home/home/p/g/n/system_one_sdk/packages/system_one_sdk` supplied the local unpublished SDK. The disposable test database was `fount_phase04_qc_20260928`, reached as `postgresql://home@localhost:5433/fount_phase04_qc_20260928?socket_dir=/var/run/postgresql`; no provider credential or production connection was used.
+Erlang/OTP 29, Elixir/Mix 1.20.3, PostgreSQL client/server 18.6, Node.js 24.19.0, npm 11.17.0, `pdfinfo` 26.01.0 and Repomix 1.18.0 were available. `FOUNT_SYSTEM_ONE_SDK_PATH=../system_one_sdk/packages/system_one_sdk` supplied the local unpublished SDK. The disposable test database was `fount_phase04_qc_20260928`, reached as `postgresql://home@localhost:5433/fount_phase04_qc_20260928?socket_dir=/var/run/postgresql`; no provider credential or production connection was used.
 
 The explicit named schemas `phase04_qc_fresh_20260929` and `phase04_qc_upgrade_20260929` each applied Core versions `20260924000000`, `20260924010000`, `20260924020000`, `20260927000000`, `20260928000000`, `20260928011000`, followed by Run versions `20260928010000`, `20260928020000`. Reapplying current Run migrations returned `[]`. No migration file changed from the verified Phase 03 Fount baseline. The populated `run_upgrade_test.exs` independently verified the Phase 02→Phase 03 upgrade path, and the final Phase 04 integration suites created fresh isolated `phase04_<UUID>` schemas and dropped them. Distinct PostgreSQL connections were used by the inherited competing-claim, budget and recovery tests; the Phase 04 restart tests stopped and restarted their Repo on the same schema. `MIX_ENV=test mix ecto.migrate` in `packages/fount_run` exited zero but warned that no Ecto Repo is configured for that application; the named-schema migration script and integration setup are the executed Run migration evidence.
 

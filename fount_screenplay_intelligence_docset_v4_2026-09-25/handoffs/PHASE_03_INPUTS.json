@@ -10,8 +10,8 @@
   "inputs": {
     "fount": {
       "uploaded_filename": "fount(20260929-001436).xml",
-      "sealed_path": "/home/home/p/g/n/phase03_inputs_20260928/fount.xml",
-      "source_root": "/home/home/p/g/n/fount",
+      "sealed_path": "../phase03_inputs_20260928/fount.xml",
+      "source_root": "../fount",
       "git_commit": "228a76081871a273f49888f9530f3f805e0f4a4f",
       "sha256": "e798566b8f87bfece65509515b7484db367b0dd878484c46ed98006ba0097c52",
       "bytes": 3885884,
@@ -19,8 +19,8 @@
     },
     "docset": {
       "uploaded_filename": "docset(2).xml",
-      "sealed_path": "/home/home/p/g/n/phase03_inputs_20260928/docset.xml",
-      "source_root": "/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount",
+      "sealed_path": "../phase03_inputs_20260928/docset.xml",
+      "source_root": "../brainstorms/nshkrdotcom/docs/20260928/fount",
       "git_commit": "ae04a9d5dd553eca97ec52d5befa414bda251560",
       "sha256": "9fbbe67511301f70c68cb0a5f575e9b0fce9f522a96cccdd646650e9dcde2c92",
       "bytes": 295951,
@@ -28,8 +28,8 @@
     },
     "system_one_sdk": {
       "uploaded_filename": "system_one_sdk(20260929-001437).xml",
-      "sealed_path": "/home/home/p/g/n/phase03_inputs_20260928/system_one_sdk.xml",
-      "source_root": "/home/home/p/g/n/system_one_sdk",
+      "sealed_path": "../phase03_inputs_20260928/system_one_sdk.xml",
+      "source_root": "../system_one_sdk",
       "git_commit": "e757598a89e549274b979f0e77c6a4b2b6667752",
       "sha256": "ce3fcec597edcf82bf11dfd227a2a483c57d4ef2dc140f27816f1799a0c31942",
       "bytes": 981679,
@@ -37,8 +37,8 @@
     },
     "inference": {
       "uploaded_filename": "inference(20260929-001435).xml",
-      "sealed_path": "/home/home/p/g/n/phase03_inputs_20260928/inference.xml",
-      "source_root": "/home/home/p/g/n/inference",
+      "sealed_path": "../phase03_inputs_20260928/inference.xml",
+      "source_root": "../inference",
       "git_commit": "3750a03ec62a3c9da11be9caa4dc911ebbbb9801",
       "sha256": "2b1906c46181a3d90efbb898a262467594430ab3907530d8b99a4ef6f6e1e06e",
       "bytes": 320605,
@@ -46,8 +46,8 @@
     },
     "agent_session_manager": {
       "uploaded_filename": "agent_session_manager(6).xml",
-      "sealed_path": "/home/home/p/g/n/phase03_inputs_20260928/agent_session_manager.xml",
-      "source_root": "/home/home/p/g/n/agent_session_manager",
+      "sealed_path": "../phase03_inputs_20260928/agent_session_manager.xml",
+      "source_root": "../agent_session_manager",
       "git_commit": "dc28a00e5ff6ad6932411334241ec8d9efda8857",
       "sha256": "d2a9aec681b2cfc3f0766af2849fd397f76a3de8ee5c2c448f01aa6a35f61854",
       "bytes": 1670906,

@@ -1,6 +1,6 @@
 # Runtime QC and completion gates
 
-Work in `/home/home/p/g/n/fount`; update docs in `/home/home/jb/docs/20260928/fount` (same as `/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount`). Dependency checkouts are `/home/home/p/g/n/system_one_sdk`, `/home/home/p/g/n/inference`, `/home/home/p/g/n/agent_session_manager`. Read current repository instructions and source-defined commands first. The following commands were grounded in the inspected baseline, and the phase must extend their coverage when adding Run/host projects.
+Work in `../fount`; update docs in `../brainstorms/nshkrdotcom/docs/20260928/fount` (same as `../brainstorms/nshkrdotcom/docs/20260928/fount`). Dependency checkouts are `../system_one_sdk`, `../inference`, `../agent_session_manager`. Read current repository instructions and source-defined commands first. The following commands were grounded in the inspected baseline, and the phase must extend their coverage when adding Run/host projects.
 
 ## Preflight and applied-state verification
 
@@ -10,7 +10,7 @@ Use disposable test databases and fixture screenplays. Read existing integration
 
 ## Common workspace ladder
 
-From `/home/home/p/g/n/fount`:
+From `../fount`:
 
 ```bash
 mix setup
@@ -32,10 +32,10 @@ python3 -m unittest discover -s scripts/tests -p 'test_*.py'
 Core and Workshop have explicit integration directories. Execute, with a disposable configured PostgreSQL database:
 
 ```bash
-cd /home/home/p/g/n/fount/packages/fount
+cd ../fount/packages/fount
 MIX_ENV=test mix ecto.migrate
 MIX_ENV=test mix test integration
-cd /home/home/p/g/n/fount/packages/fount_workshop
+cd ../fount/packages/fount_workshop
 MIX_ENV=test mix test integration
 ```
 

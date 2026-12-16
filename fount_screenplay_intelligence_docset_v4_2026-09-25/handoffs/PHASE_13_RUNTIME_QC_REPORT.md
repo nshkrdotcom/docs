@@ -7,7 +7,7 @@
 
 The user-applied Fount checkout started clean at commit `9ac5148c1d140b4ca2f077dfd5d0fe316c7881a8`, tree `55e0216cd8c1ec12eb15fd4c2f0e683f3f4fd827`. Before repair, all 24 paths in `PHASE_13_FILE_INVENTORY.json` matched their original overlay `result_sha256` values; mismatches: zero. The repair commit is `26da17e9ddb34d0d933f4389da0036c77490767a`, tree `fd17e722b52121fe2b7447c0d8161420f71f3994`. The inventory retains the immutable overlay hashes and records current repair hashes separately. The Fount checkout is clean after that commit.
 
-Elixir 1.20.3, Erlang/OTP 29 (`erts-17.0.5`), Python 3.14.4, PostgreSQL server/client 18.6, Node v24.19.0 and npm 11.17.0 were used. Workshop resolved Inference 0.5.0 and Agent Session Manager 0.17.1. `FountWorkshop.Launcher` still builds `Inference.Client.agent_session!` with `Inference.Adapters.ASM`. The local SystemOneSDK 0.6.0 source at `e757598a89e549274b979f0e77c6a4b2b6667752` was selected through `FOUNT_SYSTEM_ONE_SDK_PATH=/home/home/p/g/n/system_one_sdk/packages/system_one_sdk`; it remains behind Observe. No provider call ran.
+Elixir 1.20.3, Erlang/OTP 29 (`erts-17.0.5`), Python 3.14.4, PostgreSQL server/client 18.6, Node v24.19.0 and npm 11.17.0 were used. Workshop resolved Inference 0.5.0 and Agent Session Manager 0.17.1. `FountWorkshop.Launcher` still builds `Inference.Client.agent_session!` with `Inference.Adapters.ASM`. The local SystemOneSDK 0.6.0 source at `e757598a89e549274b979f0e77c6a4b2b6667752` was selected through `FOUNT_SYSTEM_ONE_SDK_PATH=../system_one_sdk/packages/system_one_sdk`; it remains behind Observe. No provider call ran.
 
 ## Failures and repairs
 

@@ -20,13 +20,13 @@ PHASE_SPECS = [
 ]
 STATES = {"NOT_STARTED", "OFFLINE_IMPLEMENTED", "QC_IN_PROGRESS", "QC_FAILED", "COMPLETE"}
 PATHS = {
-    "fount": "/home/home/p/g/n/fount",
-    "docset": "/home/home/jb/docs/20260928/fount",
-    "docset_canonical": "/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount",
-    "docset_git_root": "/home/home/p/g/n/brainstorms",
-    "system_one_sdk": "/home/home/p/g/n/system_one_sdk",
-    "inference": "/home/home/p/g/n/inference",
-    "agent_session_manager": "/home/home/p/g/n/agent_session_manager",
+    "fount": "../fount",
+    "docset": "../brainstorms/nshkrdotcom/docs/20260928/fount",
+    "docset_canonical": "../brainstorms/nshkrdotcom/docs/20260928/fount",
+    "docset_git_root": "../brainstorms",
+    "system_one_sdk": "../system_one_sdk",
+    "inference": "../inference",
+    "agent_session_manager": "../agent_session_manager",
 }
 
 
@@ -80,11 +80,11 @@ def read_state(root):
                 path = local_file(root, phase.get(key))
                 if key != "overlay_manifest":
                     body = path.read_text()
-                    require(all(v in body for v in PATHS.values()), f"Incomplete absolute paths in {path.name}")
+                    require(all(v in body for v in PATHS.values()), f"Incomplete workspace-relative paths in {path.name}")
             json.loads(local_file(root, phase["overlay_manifest"]).read_text())
         if status in {"QC_FAILED", "COMPLETE"}:
             report = local_file(root, phase.get("runtime_report")).read_text()
-            require(all(v in report for v in PATHS.values()), "Runtime report is missing absolute paths")
+            require(all(v in report for v in PATHS.values()), "Runtime report is missing workspace-relative paths")
         if status == "COMPLETE":
             require(re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", phase.get("verified_code_commit") or ""), "Missing verified code commit")
             require(phase.get("required_gates_passed") is True, "Required runtime gates not attested")

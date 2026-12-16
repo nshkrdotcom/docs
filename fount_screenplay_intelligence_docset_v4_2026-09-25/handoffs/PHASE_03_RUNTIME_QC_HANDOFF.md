@@ -2,13 +2,13 @@
 
 ## Runtime destinations
 
-- fount: `/home/home/p/g/n/fount`
-- docset: `/home/home/jb/docs/20260928/fount`
-- docset_canonical: `/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount`
-- docset_git_root: `/home/home/p/g/n/brainstorms`
-- system_one_sdk: `/home/home/p/g/n/system_one_sdk`
-- inference: `/home/home/p/g/n/inference`
-- agent_session_manager: `/home/home/p/g/n/agent_session_manager`
+- fount: `../fount`
+- docset: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- docset_canonical: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- docset_git_root: `../brainstorms`
+- system_one_sdk: `../system_one_sdk`
+- inference: `../inference`
+- agent_session_manager: `../agent_session_manager`
 
 ## Start here
 
@@ -84,7 +84,7 @@ Use [PHASE_03_IMPLEMENTATION_MATRIX.md](PHASE_03_IMPLEMENTATION_MATRIX.md). Requ
 
 ## Execute and repair
 
-From `/home/home/p/g/n/fount`, record `git status --short`, `git rev-parse HEAD`, branch/upstream and actual Elixir/Erlang/Mix/PostgreSQL versions first. Confirm all manifest result hashes (or reviewed intentional deviations) and zero deletions. Then execute the repository common gates, including at minimum:
+From `../fount`, record `git status --short`, `git rev-parse HEAD`, branch/upstream and actual Elixir/Erlang/Mix/PostgreSQL versions first. Confirm all manifest result hashes (or reviewed intentional deviations) and zero deletions. Then execute the repository common gates, including at minimum:
 
 ```sh
 mix setup
@@ -96,7 +96,7 @@ python3 scripts/final_acceptance.py
 Run Core migrations/integration and Workshop regression suites using isolated test PostgreSQL as specified by `RUNTIME_QC.md`. Run Phase 03 Run checks explicitly:
 
 ```sh
-cd /home/home/p/g/n/fount/packages/fount_run
+cd ../fount/packages/fount_run
 mix test
 MIX_ENV=test mix test integration/durable_execution_test.exs
 MIX_ENV=test mix test integration/storage_constraints_test.exs integration/run_foundation_test.exs integration/run_upgrade_test.exs

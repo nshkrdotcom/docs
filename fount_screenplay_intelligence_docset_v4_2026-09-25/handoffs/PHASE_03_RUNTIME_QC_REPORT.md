@@ -2,13 +2,13 @@
 
 ## Runtime destinations
 
-- fount: `/home/home/p/g/n/fount`
-- docset: `/home/home/jb/docs/20260928/fount`
-- docset_canonical: `/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount`
-- docset_git_root: `/home/home/p/g/n/brainstorms`
-- system_one_sdk: `/home/home/p/g/n/system_one_sdk`
-- inference: `/home/home/p/g/n/inference`
-- agent_session_manager: `/home/home/p/g/n/agent_session_manager`
+- fount: `../fount`
+- docset: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- docset_canonical: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- docset_git_root: `../brainstorms`
+- system_one_sdk: `../system_one_sdk`
+- inference: `../inference`
+- agent_session_manager: `../agent_session_manager`
 
 ## Identity and outcome
 
@@ -22,7 +22,7 @@ Phase 03 is **COMPLETE** after executed local QC. Phase 04 remains `NOT_STARTED`
 
 ## Toolchain and isolated database
 
-Erlang/OTP 29, Elixir 1.20.3, Mix 1.20.3, PostgreSQL client/server 18.6, Node.js 24.19.0, npm 11.17.0, `pdfinfo` 26.01.0 and Repomix 1.18.0 were available. PostgreSQL used `/var/run/postgresql`, port `5433`, peer-authenticated user `home`. No password or provider credential was used. `FOUNT_SYSTEM_ONE_SDK_PATH` pointed to `/home/home/p/g/n/system_one_sdk/packages/system_one_sdk`, because SDK 0.6.0 is not on Hex. Test `FOUNT_DATABASE_URL` used `postgresql://home@localhost:5433/<database>?socket_dir=/var/run/postgresql`.
+Erlang/OTP 29, Elixir 1.20.3, Mix 1.20.3, PostgreSQL client/server 18.6, Node.js 24.19.0, npm 11.17.0, `pdfinfo` 26.01.0 and Repomix 1.18.0 were available. PostgreSQL used `/var/run/postgresql`, port `5433`, peer-authenticated user `home`. No password or provider credential was used. `FOUNT_SYSTEM_ONE_SDK_PATH` pointed to `../system_one_sdk/packages/system_one_sdk`, because SDK 0.6.0 is not on Hex. Test `FOUNT_DATABASE_URL` used `postgresql://home@localhost:5433/<database>?socket_dir=/var/run/postgresql`.
 
 Disposable databases were `fount_phase03_qc_20260928`, `fount_phase03_isolation_qc_20260928` and `fount_phase03_fresh_qc_20260928`. The first exposed an initial migration collision before repair. A fresh Core migration chain in the third database applied versions `20260924000000`, `20260924010000`, `20260924020000`, `20260927000000`, `20260928000000` and corrected Phase 03 `20260928011000`. Run integration created unique `phase02_*` and `phase03_*` schemas in the isolation database, applied Core then Run `20260928010000` and `20260928020000`, and dropped each schema. A final query found zero such schemas. The populated upgrade test first applied the verified Phase 02 Core and Run versions, inserted a screenplay/revision/head, then applied the Phase 03 Core and Run versions while retaining those rows. All three disposable databases were dropped after checks.
 

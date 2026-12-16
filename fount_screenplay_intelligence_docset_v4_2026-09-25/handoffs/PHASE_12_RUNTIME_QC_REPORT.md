@@ -20,7 +20,7 @@ Repairs are committed in Fount as `39a3afa2cf1a6e98b5862f89f3b51b694f4a204e` (tr
 
 ## Executed gates
 
-All final commands exited 0. Mix commands used `FOUNT_SYSTEM_ONE_SDK_PATH=/home/home/p/g/n/system_one_sdk/packages/system_one_sdk`; database commands also used `FOUNT_DATABASE_URL=ecto://home@localhost:55432/fount_phase12_qc_20260927` and `MIX_ENV=test`.
+All final commands exited 0. Mix commands used `FOUNT_SYSTEM_ONE_SDK_PATH=../system_one_sdk/packages/system_one_sdk`; database commands also used `FOUNT_DATABASE_URL=ecto://home@localhost:55432/fount_phase12_qc_20260927` and `MIX_ENV=test`.
 
 | Command | Result |
 |---|---|

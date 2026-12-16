@@ -8,7 +8,7 @@
 
 The user-applied Fount commit is `32e40576ef8c4cf4315aef3fd7cf11e320fa782c` (tree `7c318a8a92639c943a5b23f4be53a232ab937dad`), atop the documented baseline `6d164f636b6ffd0d9278c7f0ac436ce573447423` (tree `9a94735238e080f6a30bdad85b61d78a69a7d9b1`). The user-applied docset commit is `34790022eab70f2a7196b4a6840cb2f35deff24a` (tree `9df50dfc3931f593d901b082f35fda50098c9f4a`). Both checkouts were clean before QC. All 36 inventory paths matched delivered result SHA-256 hashes before repair: 21 additions, 15 modifications, no deletion. QC repairs remain uncommitted in the Fount checkout: 18 tracked paths differ from the applied commit, and `git diff --binary` SHA-256 is `73c95c72b54fccccc6594c6b211310a9f0bcda75e104947248295aadd25235cc`. Docset updates remain uncommitted. No unrelated preexisting changes were present. Phase-12 implementation scan found none.
 
-Linux WSL2 6.18.33.2; Erlang/OTP 29 (erts 17.0.5); Elixir and Mix 1.20.3; PostgreSQL 18.6. Package Mix commands used `FOUNT_SYSTEM_ONE_SDK_PATH=/home/home/p/g/n/system_one_sdk/packages/system_one_sdk` and `ERL_FLAGS='+S 4'`. The first architecture attempt without that source path exited 1 because the unpublished SDK was unavailable as a Hex dependency; this was configuration, corrected by the repository's Phase-10 procedure.
+Linux WSL2 6.18.33.2; Erlang/OTP 29 (erts 17.0.5); Elixir and Mix 1.20.3; PostgreSQL 18.6. Package Mix commands used `FOUNT_SYSTEM_ONE_SDK_PATH=../system_one_sdk/packages/system_one_sdk` and `ERL_FLAGS='+S 4'`. The first architecture attempt without that source path exited 1 because the unpublished SDK was unavailable as a Hex dependency; this was configuration, corrected by the repository's Phase-10 procedure.
 
 The resolved source versions are SystemOneSDK 0.6.0, Inference 0.5.0 and ASM 0.17.1. Inspected SDK `new_client/1`, `noul/2`, `choice/3`, `score/3`, `prepare/1`, `evaluate/4`, `evaluate_stream/4`, `evaluate_many/4`, and `list_models/2`; Inference `Client.agent_session/1`, `Client.agent_session!/1`, `complete/3`, `stream/3`; ASM `start_session/1`, `stop_session/1`, `query/3`, `stream/3`, `session_id/1`, `session_info/1`. Observe alone calls SystemOneSDK for measurement. Workshop's Launcher uses `Inference.Client.agent_session!` with `Inference.Adapters.ASM`; Workshop completion uses Inference. Intelligence has no direct dependency on these three packages. The Phase-11 Observe live example was repaired to compute descriptive drift locally because Observe cannot depend backward on Intelligence.
 
@@ -38,7 +38,7 @@ The first `mix ci` exited 1 for Phase-11 formatting; the next exited 1 for a Met
 
 ## Exact focused command audit
 
-The command prefixes below were exported for each Mix invocation: `FOUNT_SYSTEM_ONE_SDK_PATH=/home/home/p/g/n/system_one_sdk/packages/system_one_sdk ERL_FLAGS='+S 4'`. Database test commands additionally used `FOUNT_DATABASE_URL='postgres://home@localhost:5433/fount_phase11_qc?socket_dir=/var/run/postgresql'`. Relative paths are from the named package directory. Each listed final command exited 0.
+The command prefixes below were exported for each Mix invocation: `FOUNT_SYSTEM_ONE_SDK_PATH=../system_one_sdk/packages/system_one_sdk ERL_FLAGS='+S 4'`. Database test commands additionally used `FOUNT_DATABASE_URL='postgres://home@localhost:5433/fount_phase11_qc?socket_dir=/var/run/postgresql'`. Relative paths are from the named package directory. Each listed final command exited 0.
 
 ```text
 root: mix format --check-formatted

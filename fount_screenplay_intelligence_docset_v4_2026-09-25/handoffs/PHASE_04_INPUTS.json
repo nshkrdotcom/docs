@@ -11,40 +11,40 @@
   },
   "inputs": {
     "fount": {
-      "path": "/home/home/fount_phase04_packet_20260929T0230Z/fount.xml",
-      "source_root": "/home/home/p/g/n/fount",
+      "path": "~/fount_phase04_packet_20260929T0230Z/fount.xml",
+      "source_root": "../fount",
       "git_commit": "a3b9d8fe5d009dad15b6d3d354cc470560ec1c0b",
       "sha256": "03e0a994748f00f8f670497ee74e94cd316b26af99a78d918994fff8eee91fd8",
       "bytes": 4017799,
       "reviewed_exclusions": []
     },
     "system_one_sdk": {
-      "path": "/home/home/fount_phase04_packet_20260929T0230Z/system_one_sdk.xml",
-      "source_root": "/home/home/p/g/n/system_one_sdk",
+      "path": "~/fount_phase04_packet_20260929T0230Z/system_one_sdk.xml",
+      "source_root": "../system_one_sdk",
       "git_commit": "e757598a89e549274b979f0e77c6a4b2b6667752",
       "sha256": "ce3fcec597edcf82bf11dfd227a2a483c57d4ef2dc140f27816f1799a0c31942",
       "bytes": 981679,
       "reviewed_exclusions": []
     },
     "inference": {
-      "path": "/home/home/fount_phase04_packet_20260929T0230Z/inference.xml",
-      "source_root": "/home/home/p/g/n/inference",
+      "path": "~/fount_phase04_packet_20260929T0230Z/inference.xml",
+      "source_root": "../inference",
       "git_commit": "3750a03ec62a3c9da11be9caa4dc911ebbbb9801",
       "sha256": "2b1906c46181a3d90efbb898a262467594430ab3907530d8b99a4ef6f6e1e06e",
       "bytes": 320605,
       "reviewed_exclusions": []
     },
     "agent_session_manager": {
-      "path": "/home/home/fount_phase04_packet_20260929T0230Z/agent_session_manager.xml",
-      "source_root": "/home/home/p/g/n/agent_session_manager",
+      "path": "~/fount_phase04_packet_20260929T0230Z/agent_session_manager.xml",
+      "source_root": "../agent_session_manager",
       "git_commit": "dc28a00e5ff6ad6932411334241ec8d9efda8857",
       "sha256": "d2a9aec681b2cfc3f0766af2849fd397f76a3de8ee5c2c448f01aa6a35f61854",
       "bytes": 1670906,
       "reviewed_exclusions": []
     },
     "docset": {
-      "path": "/home/home/fount_phase04_packet_20260929T0230Z/docset.xml",
-      "source_root": "/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount",
+      "path": "~/fount_phase04_packet_20260929T0230Z/docset.xml",
+      "source_root": "../brainstorms/nshkrdotcom/docs/20260928/fount",
       "git_commit": "61f0137533cc1c8824c3edffc16a9200dbbf9409",
       "sha256": "b3c038d7834b4b2cf82d33877c4b0b2b6adaaeffe08bf5a87b0d296f1b9395ef",
       "bytes": 353106,

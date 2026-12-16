@@ -4,13 +4,13 @@ The user has already applied both Phase 01 ZIPs to their respective repositories
 
 ## Runtime destinations
 
-- fount: `/home/home/p/g/n/fount`
-- docset: `/home/home/jb/docs/20260928/fount`
-- docset_canonical: `/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount`
-- docset_git_root: `/home/home/p/g/n/brainstorms`
-- system_one_sdk: `/home/home/p/g/n/system_one_sdk`
-- inference: `/home/home/p/g/n/inference`
-- agent_session_manager: `/home/home/p/g/n/agent_session_manager`
+- fount: `../fount`
+- docset: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- docset_canonical: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- docset_git_root: `../brainstorms`
+- system_one_sdk: `../system_one_sdk`
+- inference: `../inference`
+- agent_session_manager: `../agent_session_manager`
 
 ## Phase identity and source delivery
 
@@ -38,11 +38,11 @@ A migrated pending candidate has no old check fingerprint. It remains recoverabl
 Record the actual user-applied Fount commit and docset commit first:
 
 ```bash
-cd /home/home/p/g/n/fount
+cd ../fount
 git status --short
 git rev-parse HEAD
 git branch --show-current
-cd /home/home/p/g/n/brainstorms
+cd ../brainstorms
 git status --short -- docs/20260928/fount
 git rev-parse HEAD
 git branch --show-current
@@ -53,7 +53,7 @@ Do not run the applier again. Verify the installed Fount paths against `handoffs
 For reference only, the user-side application path is compatible with:
 
 ```bash
-cd /home/home/p/g/n/fount
+cd ../fount
 python3 handoff/apply_overlay.py --root . --archive /absolute/download/fount_run_phase_01_overlay.zip --allow-terminal-newline --dry-run
 python3 handoff/apply_overlay.py --root . --archive /absolute/download/fount_run_phase_01_overlay.zip --allow-terminal-newline --apply
 ```
@@ -62,7 +62,7 @@ Those commands are **not** local-agent instructions now that the ZIP is already 
 
 ## Execute and repair
 
-First record the actual toolchain (`elixir --version`, `mix --version`, PostgreSQL version) and use an isolated test database. Then run the common ladder from `RUNTIME_QC.md` in `/home/home/p/g/n/fount`:
+First record the actual toolchain (`elixir --version`, `mix --version`, PostgreSQL version) and use an isolated test database. Then run the common ladder from `RUNTIME_QC.md` in `../fount`:
 
 ```bash
 mix setup
@@ -83,7 +83,7 @@ If this repository's checked-in `mix ci` is the canonical aggregate, run it as w
 
 ### Core PostgreSQL / A01–A05
 
-From `/home/home/p/g/n/fount/packages/fount`, with `FOUNT_DATABASE_URL` pointing at the isolated test database:
+From `../fount/packages/fount`, with `FOUNT_DATABASE_URL` pointing at the isolated test database:
 
 ```bash
 MIX_ENV=test mix ecto.create
@@ -106,7 +106,7 @@ Required behavior to attest:
 
 ### Workshop / A06
 
-From `/home/home/p/g/n/fount/packages/fount_workshop`:
+From `../fount/packages/fount_workshop`:
 
 ```bash
 MIX_ENV=test mix test integration
@@ -121,7 +121,7 @@ Phase 01 must still have exactly the existing four library projects; `packages/f
 
 ```bash
 for package in fount fount_observe fount_intelligence fount_workshop; do
-  (cd /home/home/p/g/n/fount/packages/$package && FOUNT_PACKAGE_BUILD=1 mix hex.build)
+  (cd ../fount/packages/$package && FOUNT_PACKAGE_BUILD=1 mix hex.build)
 done
 ```
 
@@ -155,7 +155,7 @@ Create `handoffs/PHASE_01_RUNTIME_QC_REPORT.md` from the runtime report template
 
 Set Phase 01 `COMPLETE` only when all required engineering gates pass. Otherwise set `QC_FAILED` with actionable evidence and stop on Phase 01. On success:
 
-1. Commit/push Phase 01 repairs in `/home/home/p/g/n/fount`.
-2. Update `state.json`, `TRACEABILITY_MATRIX.md`, decisions/reporting as needed in `/home/home/jb/docs/20260928/fount` (canonical `/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount`), run `python3 scripts/docset.py refresh` and `validate`, commit from `/home/home/p/g/n/brainstorms`, and push.
+1. Commit/push Phase 01 repairs in `../fount`.
+2. Update `state.json`, `TRACEABILITY_MATRIX.md`, decisions/reporting as needed in `../brainstorms/nshkrdotcom/docs/20260928/fount` (canonical `../brainstorms/nshkrdotcom/docs/20260928/fount`), run `python3 scripts/docset.py refresh` and `validate`, commit from `../brainstorms`, and push.
 3. Generate the next **five** sealed XMLs from the corrected committed source using `scripts/prepare_inputs.py`; Phase 02 begins only from that verified baseline.
 4. Stop after returning the fresh packet paths and generated `NEXT_HANDOFF.md`. Do not implement Phase 02 in this cycle.

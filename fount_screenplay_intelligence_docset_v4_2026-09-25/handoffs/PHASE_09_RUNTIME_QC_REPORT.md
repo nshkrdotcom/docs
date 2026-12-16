@@ -11,7 +11,7 @@
 
 ## Commands and results
 
-All Mix commands used `FOUNT_SYSTEM_ONE_SDK_PATH=/home/home/p/g/n/system_one_sdk/packages/system_one_sdk` and `ERL_FLAGS='+S 4'`. No live provider or paid model was used. PostgreSQL used a disposable `fount_phase9_qc` database on the local peer socket at `/var/run/postgresql:5433`; `FOUNT_DATABASE_URL='postgres://home@localhost:5433/fount_phase9_qc?socket_dir=/var/run/postgresql'`.
+All Mix commands used `FOUNT_SYSTEM_ONE_SDK_PATH=../system_one_sdk/packages/system_one_sdk` and `ERL_FLAGS='+S 4'`. No live provider or paid model was used. PostgreSQL used a disposable `fount_phase9_qc` database on the local peer socket at `/var/run/postgresql:5433`; `FOUNT_DATABASE_URL='postgres://home@localhost:5433/fount_phase9_qc?socket_dir=/var/run/postgresql'`.
 
 | Gate | Actual result |
 |---|---|

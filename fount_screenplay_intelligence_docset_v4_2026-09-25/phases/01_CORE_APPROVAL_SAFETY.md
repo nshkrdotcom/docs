@@ -17,7 +17,7 @@ Every post-genesis canonical change consumes an authorized approval through one 
 
 ## Expected source areas
 
-Core `lib/fount/persistence.ex`, writing contracts/gate, new Core migrations and persistence tests; Workshop acceptance adapters/callers, fake stores, CLI/tests/examples and their docs. All paths are relative to `/home/home/p/g/n/fount`. Inspect actual filenames and helpers in the supplied source. Do not create `packages/fount_run` or its migration harness in this phase.
+Core `lib/fount/persistence.ex`, writing contracts/gate, new Core migrations and persistence tests; Workshop acceptance adapters/callers, fake stores, CLI/tests/examples and their docs. All paths are relative to `../fount`. Inspect actual filenames and helpers in the supplied source. Do not create `packages/fount_run` or its migration harness in this phase.
 
 ## Runtime acceptance
 

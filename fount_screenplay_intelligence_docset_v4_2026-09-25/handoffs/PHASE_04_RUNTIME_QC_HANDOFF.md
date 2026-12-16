@@ -6,13 +6,13 @@ Phase 04 status is **OFFLINE_IMPLEMENTED**. P01–P07 are **NOT_RUN** until this
 
 ## Runtime destinations
 
-- fount: `/home/home/p/g/n/fount`
-- docset: `/home/home/jb/docs/20260928/fount`
-- docset_canonical: `/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount`
-- docset_git_root: `/home/home/p/g/n/brainstorms`
-- system_one_sdk: `/home/home/p/g/n/system_one_sdk`
-- inference: `/home/home/p/g/n/inference`
-- agent_session_manager: `/home/home/p/g/n/agent_session_manager`
+- fount: `../fount`
+- docset: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- docset_canonical: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- docset_git_root: `../brainstorms`
+- system_one_sdk: `../system_one_sdk`
+- inference: `../inference`
+- agent_session_manager: `../agent_session_manager`
 
 ## Exact baselines and delivered payload
 
@@ -27,11 +27,11 @@ Read `AGENT_START_HERE.md`, `state.json`, `phases/04_SCREENPLAY_PIPELINE.md`, `R
 
 ## First verify the applied state
 
-From `/home/home/p/g/n/fount`, record `git status --short`, `git rev-parse HEAD`, branch/upstream, and actual `elixir --version`, `mix --version`, PostgreSQL version. Confirm every overlay manifest result hash (or document any intentional repair) and confirm no unrelated file was overwritten/deleted. Record the user-applied Fount and docset commits separately.
+From `../fount`, record `git status --short`, `git rev-parse HEAD`, branch/upstream, and actual `elixir --version`, `mix --version`, PostgreSQL version. Confirm every overlay manifest result hash (or document any intentional repair) and confirm no unrelated file was overwritten/deleted. Record the user-applied Fount and docset commits separately.
 
 ## Required commands
 
-Run the repository common gates from `/home/home/p/g/n/fount`:
+Run the repository common gates from `../fount`:
 
 ```sh
 mix setup
@@ -53,7 +53,7 @@ mix ci
 Run the Run package and Phase 04 journey tests explicitly with the configured disposable PostgreSQL test database:
 
 ```sh
-cd /home/home/p/g/n/fount/packages/fount_run
+cd ../fount/packages/fount_run
 MIX_ENV=test mix ecto.migrate
 mix test
 MIX_ENV=test mix test integration/screenplay_pipeline_test.exs
@@ -65,11 +65,11 @@ MIX_ENV=test mix test integration
 Run the unchanged Core and Workshop regression surfaces:
 
 ```sh
-cd /home/home/p/g/n/fount/packages/fount
+cd ../fount/packages/fount
 MIX_ENV=test mix ecto.migrate
 mix test
 MIX_ENV=test mix test integration
-cd /home/home/p/g/n/fount/packages/fount_workshop
+cd ../fount/packages/fount_workshop
 mix test
 MIX_ENV=test mix test integration
 ```
@@ -77,11 +77,11 @@ MIX_ENV=test mix test integration
 Build all five libraries after tests:
 
 ```sh
-cd /home/home/p/g/n/fount/packages/fount && FOUNT_PACKAGE_BUILD=1 mix hex.build
-cd /home/home/p/g/n/fount/packages/fount_observe && FOUNT_PACKAGE_BUILD=1 mix hex.build
-cd /home/home/p/g/n/fount/packages/fount_intelligence && FOUNT_PACKAGE_BUILD=1 mix hex.build
-cd /home/home/p/g/n/fount/packages/fount_workshop && FOUNT_PACKAGE_BUILD=1 mix hex.build
-cd /home/home/p/g/n/fount/packages/fount_run && FOUNT_PACKAGE_BUILD=1 mix hex.build
+cd ../fount/packages/fount && FOUNT_PACKAGE_BUILD=1 mix hex.build
+cd ../fount/packages/fount_observe && FOUNT_PACKAGE_BUILD=1 mix hex.build
+cd ../fount/packages/fount_intelligence && FOUNT_PACKAGE_BUILD=1 mix hex.build
+cd ../fount/packages/fount_workshop && FOUNT_PACKAGE_BUILD=1 mix hex.build
+cd ../fount/packages/fount_run && FOUNT_PACKAGE_BUILD=1 mix hex.build
 ```
 
 ## P01–P07 runtime proof required

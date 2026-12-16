@@ -19,11 +19,11 @@ Explicit user instructions can assign local implementation or a repair to web ch
 
 ## Fixed working paths
 
-- Code: `/home/home/p/g/n/fount`.
-- Docs: `/home/home/jb/docs/20260928/fount`.
-- Same docs: `/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount`.
-- Docs Git root: `/home/home/p/g/n/brainstorms`.
-- Dependencies: `/home/home/p/g/n/system_one_sdk`, `/home/home/p/g/n/inference`, `/home/home/p/g/n/agent_session_manager`.
+- Code: `../fount`.
+- Docs: `../brainstorms/nshkrdotcom/docs/20260928/fount`.
+- Same docs: `../brainstorms/nshkrdotcom/docs/20260928/fount`.
+- Docs Git root: `../brainstorms`.
+- Dependencies: `../system_one_sdk`, `../inference`, `../agent_session_manager`.
 
 Copy this entire path block into every offline handoff and runtime QC report. Do not replace paths with `~/...`, placeholders, or sandbox extraction paths. Record sandbox paths separately when useful.
 

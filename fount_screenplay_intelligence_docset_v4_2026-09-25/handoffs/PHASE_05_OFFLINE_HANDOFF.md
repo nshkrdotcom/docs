@@ -4,13 +4,13 @@ Status: **OFFLINE_IMPLEMENTED**. Runtime acceptance C01–C07 is **NOT_RUN**. Th
 
 ## Runtime destinations
 
-- Fount repository: `/home/home/p/g/n/fount`
-- Operational docset: `/home/home/jb/docs/20260928/fount`
-- Canonical docset: `/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount`
-- Docset Git root: `/home/home/p/g/n/brainstorms`
-- System One SDK: `/home/home/p/g/n/system_one_sdk`
-- Inference: `/home/home/p/g/n/inference`
-- Agent Session Manager: `/home/home/p/g/n/agent_session_manager`
+- Fount repository: `../fount`
+- Operational docset: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- Canonical docset: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- Docset Git root: `../brainstorms`
+- System One SDK: `../system_one_sdk`
+- Inference: `../inference`
+- Agent Session Manager: `../agent_session_manager`
 
 ## Verified source packet
 

@@ -7,7 +7,7 @@
 - Received Fount commit `3cd9ba4d02a2bb342a94149467a7321d8682e3b8` and complete docset commit `5393fde85509e03a59a61e2af92ae7e7c1c26294`; both trees were clean at entry.
 - All 36 applied Phase-5 files matched both `PHASE_05_FILE_INVENTORY.json` and `handoff/fount-overlay.manifest.json` payload SHA-256 values. The embedded manifest SHA-256 was `5f51e3bf6987496f91cfc30ef202c2268f9d6beaf72030f653a05b98e645cc50`; the overlay archive hash recorded in the inventory is `654091d7ee510a05bb73e8ac1fd280da91406cfd18cc8eac19492dfa4e155142`. No mismatch was bypassed. The offline Repomix export has no authenticated current Git seal. Phase-4 commit `cfde46cd2f654e050cbb9b5dbe32501625510c69` is historical context only.
 - Post-repair Fount commit `f3a56c90842d467cf57fb3a1f2123115d7f976d2`, tree `ca54674cc6e1ebc10f89effb46fe64553bd1cbe7`; its 19 changed files all belong to the 36-file overlay. Their applied and post-QC byte hashes and lengths are in the inventory's `repair_payloads`. The historical overlay manifest remains unchanged.
-- Toolchain: Elixir/Mix 1.20.3, Erlang/OTP 29, Python 3.14.4, Node 24.19.0, npm 11.17.0, PostgreSQL 18.6. Package resolution used `FOUNT_SYSTEM_ONE_SDK_PATH=/home/home/p/g/n/system_one_sdk/packages/system_one_sdk`, the established local checkout alias; no dependency declaration was changed.
+- Toolchain: Elixir/Mix 1.20.3, Erlang/OTP 29, Python 3.14.4, Node 24.19.0, npm 11.17.0, PostgreSQL 18.6. Package resolution used `FOUNT_SYSTEM_ONE_SDK_PATH=../system_one_sdk/packages/system_one_sdk`, the established local checkout alias; no dependency declaration was changed.
 
 ## Executed commands and results
 

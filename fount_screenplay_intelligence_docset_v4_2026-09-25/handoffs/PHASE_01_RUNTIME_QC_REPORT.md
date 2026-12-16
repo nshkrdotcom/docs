@@ -2,13 +2,13 @@
 
 ## Runtime destinations
 
-- fount: `/home/home/p/g/n/fount`
-- docset: `/home/home/jb/docs/20260928/fount`
-- docset_canonical: `/home/home/p/g/n/brainstorms/nshkrdotcom/docs/20260928/fount`
-- docset_git_root: `/home/home/p/g/n/brainstorms`
-- system_one_sdk: `/home/home/p/g/n/system_one_sdk`
-- inference: `/home/home/p/g/n/inference`
-- agent_session_manager: `/home/home/p/g/n/agent_session_manager`
+- fount: `../fount`
+- docset: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- docset_canonical: `../brainstorms/nshkrdotcom/docs/20260928/fount`
+- docset_git_root: `../brainstorms`
+- system_one_sdk: `../system_one_sdk`
+- inference: `../inference`
+- agent_session_manager: `../agent_session_manager`
 
 ## Identity and outcome
 
@@ -22,13 +22,13 @@
 
 ## Toolchain and database isolation
 
-Elixir 1.20.3, Mix 1.20.3, Erlang/OTP 29, PostgreSQL server/client 18.6, Node.js 24.19.0, npm 11.17.0, and `pdfinfo` 26.01.0. Local PostgreSQL ran on `/var/run/postgresql:5433` as user `home`. QC created disposable databases `fount_phase01_qc_20260928` and `fount_phase01_workshop_qc_20260928`; `FOUNT_DATABASE_URL` targeted only the former. Workspace test settings targeted these isolated databases. No provider credential was set or needed. `FOUNT_SYSTEM_ONE_SDK_PATH` pointed to the existing `/home/home/p/g/n/system_one_sdk/packages/system_one_sdk` checkout because SDK 0.6.0 was unavailable on Hex; no dependency source was changed.
+Elixir 1.20.3, Mix 1.20.3, Erlang/OTP 29, PostgreSQL server/client 18.6, Node.js 24.19.0, npm 11.17.0, and `pdfinfo` 26.01.0. Local PostgreSQL ran on `/var/run/postgresql:5433` as user `home`. QC created disposable databases `fount_phase01_qc_20260928` and `fount_phase01_workshop_qc_20260928`; `FOUNT_DATABASE_URL` targeted only the former. Workspace test settings targeted these isolated databases. No provider credential was set or needed. `FOUNT_SYSTEM_ONE_SDK_PATH` pointed to the existing `../system_one_sdk/packages/system_one_sdk` checkout because SDK 0.6.0 was unavailable on Hex; no dependency source was changed.
 
 The isolated Core database has schema migration versions `20260924000000`, `20260924010000`, `20260924020000`, `20260927000000`, and `20260928000000`. The per-test migration harness additionally created/dropped fresh and baseline-upgrade schemas. Its negative approved-row insertion raised a PostgreSQL constraint error as asserted. Final CLI acceptance used retained approval ID `c4745ed1-c2d4-4b79-8bc5-b93f021d9231`; a SQL count found exactly one acceptance for that ID after first call, replay, and conflict attempts.
 
 ## Executed checks
 
-All commands below ran from `/home/home/p/g/n/fount` unless a package directory is named. `mix ci` is the checked-in aggregate: it executes `mix setup`, root/workspace format checks, root/workspace unused-lock checks, warnings-as-errors workspace compile, workspace unit/property tests, `mix fount.architecture`, strict workspace Credo, workspace Dialyzer, and warnings-as-errors workspace docs. It does not cover the separate Python suite, integration directories, CLI journey or Hex builds.
+All commands below ran from `../fount` unless a package directory is named. `mix ci` is the checked-in aggregate: it executes `mix setup`, root/workspace format checks, root/workspace unused-lock checks, warnings-as-errors workspace compile, workspace unit/property tests, `mix fount.architecture`, strict workspace Credo, workspace Dialyzer, and warnings-as-errors workspace docs. It does not cover the separate Python suite, integration directories, CLI journey or Hex builds.
 
 | Command / scope | Result | Executed evidence |
 | --- | --- | --- |

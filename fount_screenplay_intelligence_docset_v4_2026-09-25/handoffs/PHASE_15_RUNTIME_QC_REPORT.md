@@ -20,7 +20,7 @@
 
 ## Commands and outcomes
 
-All Mix commands below used `FOUNT_SYSTEM_ONE_SDK_PATH=/home/home/p/g/n/system_one_sdk/packages/system_one_sdk`. Database commands additionally used `FOUNT_DATABASE_URL=ecto://home@localhost:55432/fount_phase15_qc_20260927` and `MIX_ENV=test`.
+All Mix commands below used `FOUNT_SYSTEM_ONE_SDK_PATH=../system_one_sdk/packages/system_one_sdk`. Database commands additionally used `FOUNT_DATABASE_URL=ecto://home@localhost:55432/fount_phase15_qc_20260927` and `MIX_ENV=test`.
 
 | Command / gate | Result |
 |---|---|
