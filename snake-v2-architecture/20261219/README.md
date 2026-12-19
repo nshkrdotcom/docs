@@ -1,5 +1,6 @@
 # 19 December 2026 · Direct execution and generated foreign bindings
 
+See [evolving Sub](custody.md) for optional Mix composition, deployment policy and future reclaim versus adoption.
 Architecture amendment for RFC 002. Supersedes the Python-only scope of Bridge and the assumption that the welded default is the minimum deployment. Preserve the existing Python ABI, guest, gRPC binding, managed worker and durable recovery requirements for their respective profiles. This is design and skeleton work. No transport has gained qualification.
 
 ## What a consumer buys
@@ -35,3 +36,9 @@ Use source Mix dependencies on Core, Worker and Runtime plus the chosen adapter.
 5. Add other backends only against real requirements. Preserve a separate profile for in-process native execution. Do not gate these steps on pools, durable jobs, independent Sub or new packaging.
 
 The first architecture failure would be requiring every new crate to implement a protocol or supervisor. The second would be needing a Python installation or grpc dependency to compile a Rust-only client. The third would be silently weakening cancellation, ownership or dispatch certainty when changing transport.
+
+## Source landmarks
+
+- [Snakepit direct executor and custody skeleton](https://github.com/nshkrdotcom/snakepit/blob/2dfb97c/guides/direct.md). Core and Worker remain usable without Sub. The optional extension contains acquisition, observation and cleanup effects.
+- [SnakeBridge paired generation skeleton](https://github.com/nshkrdotcom/snakebridge/blob/f047841/guides/multilingual.md). An offline Rust observer and typed manifest feed two emitters. Generated calls reuse context, approval, request validation and settlement.
+- These are architecture sketches without build or runtime qualification. Next implement the supervised owner and authenticated local binding with the Rust guest codec, then add owned records for actual Windows snapshots. The current scalar profile cannot express a full desktop observation.

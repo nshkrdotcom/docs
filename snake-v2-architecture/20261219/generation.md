@@ -24,4 +24,4 @@ C++ starts with an allowlisted C ABI or reviewed typed facade with explicit exce
 
 ## Skeleton boundary
 
-The initial Rust input is a trusted build manifest. Automatic Cargo observation, structured types, guest network hosting, build staging, signing and NIF emission are follow-on work. Keep the compiler pure. Build scripts and proc macros run only in the explicit trusted build phase. No dependency installation, source inspection or compilation during invocation.
+The initial Rust input is a trusted observation, supplied explicitly or produced by the bounded single-module syn observer. Automatic Cargo observation, structured types, guest network hosting, build staging, signing and NIF emission are follow-on work. Keep the compiler pure. Build scripts and proc macros run only in the explicit trusted build phase. No dependency installation, source inspection or compilation during invocation.
