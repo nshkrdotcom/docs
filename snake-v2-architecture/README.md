@@ -1,4 +1,5 @@
 # Snakepit and SnakeBridge
+See the [19 December architecture amendment](20261219/README.md) for direct execution, Rust and Python generation, and the minimal source dependency graph. It takes precedence on those topics.
 
 SnakeBridge provides the Python FFI. Snakepit manages workers, optional pooling and scoped sessions. An explicit durable submission is called a job.
 

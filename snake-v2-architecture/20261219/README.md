@@ -1,0 +1,37 @@
+# 19 December 2026 · Direct execution and generated foreign bindings
+
+Architecture amendment for RFC 002. Supersedes the Python-only scope of Bridge and the assumption that the welded default is the minimum deployment. Preserve the existing Python ABI, guest, gRPC binding, managed worker and durable recovery requirements for their respective profiles. This is design and skeleton work. No transport has gained qualification.
+
+## What a consumer buys
+
+Menu Nook chooses what to collect, grants access, handles revocation and translates results into authorized evidence. Jarvis never imports a collector. Glim is a Windows observation library in Menu Nook. It understands the difference between file replacement and byte equality. Neither Snake project should understand that distinction.
+
+A consumer with a CLI and a stable exit convention can use Sub alone. A Rust library consumer selects exports once, builds a guest and imports generated functions taking an explicit context. A Python consumer keeps the vLLM/DSPex workflow of declaring a library and compiling wrappers. Both can invoke a single endpoint without starting a registry, pool, scheduler, database, environment manager or runtime compiler.
+
+| Decision | Owner | Binding commitment |
+|---|---|---|
+| Which functions exist and what do arguments mean? | Bridge language frontend | Explicit export list, language ABI and reproducible interface identity |
+| Which execution can serve this request? | Pit Core and Worker | Requirements checked at admission against authenticated facts, attempt identity and uncertainty |
+| Who owns a process? | Host with Sub Direct or recoverable lifecycle provider | Separate session lifetime from durable recovery |
+| How does a request travel? | Selected binding or local executor | No transport names in generated functions |
+| What does a reading establish? | Glim | Typed observations, intervals, coverage and loss |
+| Which readings are permitted and retained? | Menu Nook via Jarvis authority | A watcher receipt confers no read rights |
+
+## The minimum deployed graph
+
+    generated Elixir -> Bridge Runtime -> Pit Core
+    host -> Pit Worker.Direct -> Endpoint -> chosen Binding -> guest
+    host -> Direct session owner -> Sub
+    build only: observer -> Bridge Compiler -> Elixir + guest dispatch
+
+Use source Mix dependencies on Core, Worker and Runtime plus the chosen adapter. Runtime can use a local executor directly. A context selects one pinned endpoint PID and target. No per-call lookup or duplicate admission process. A shared process can implement both session ownership and binding I/O if it never blocks revocation on data. Keep pools, Jobs, systemd operations, grpc, Python tooling and SQLite out of the required graph. Worker currently contains systemd source. No systemd service is needed. Existing welded roots remain the full installation. Before distribution publish a single canonical Core identity shared by optional components, or support equivalent selectable Weld closures. Never load duplicate Core modules from two artifacts.
+
+## Build sequence
+
+1. Use the Rust frontend to generate both sides of one real copied call. Keep the Python observer and compiler working through the same build entry. Lock the interface before selecting deployment. See [generation](generation.md).
+2. Complete the Sub session owner and one authenticated local socket binding with the Rust guest. Use the existing Endpoint for unary calls, including generation checks. No generic plugin registry. See [execution](execution.md).
+3. Glim supplies typed Windows operations. Start with foreground and separately authorized file sampling after a Watchexec hint. Keep the old hint receipt independent. Invalidate on pause, session lock or owner loss. Require real Windows teardown and late-reply rejection before enabling collection. Add bounded event delivery when continuous observations require it.
+4. Add a document operation outside Glim using the same generator and runtime. Use Python gRPC for a Python-specific analysis. The comparison is how much integration code remains in each consumer, especially codecs, process management and failure handling.
+5. Add other backends only against real requirements. Preserve a separate profile for in-process native execution. Do not gate these steps on pools, durable jobs, independent Sub or new packaging.
+
+The first architecture failure would be requiring every new crate to implement a protocol or supervisor. The second would be needing a Python installation or grpc dependency to compile a Rust-only client. The third would be silently weakening cancellation, ownership or dispatch certainty when changing transport.
