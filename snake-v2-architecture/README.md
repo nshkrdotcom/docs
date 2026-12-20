@@ -2,6 +2,8 @@
 
 ## Start here
 
+**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)**
+
 **[1 · First build — SnakeBridge Lite and Snakepit Lite](initial-build.md)**
 
 Build order, repository ownership, generated SDKs and the eight required Linux and Windows combinations for Rust and Python with Sub Direct. Includes the consumer workflow and release criteria.

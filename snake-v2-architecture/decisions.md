@@ -1,5 +1,7 @@
 # Architecture contracts
 
+**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)**
+
 The numbered contracts define the component boundaries, authority model, configuration, execution semantics and distribution of Snakepit and SnakeBridge. The [configuration standard](configuration.md), [lifetime and compatibility contracts](evolution-contracts.md), [interface specification](interfaces.md) and [system diagrams](diagrams/01_system_overview.md) specify their application. The initial profile is a bounded serial execution model; additional profiles must satisfy the same authority invariants and declare their distinct guarantees.
 
 ## D-01. Three execution ports, one neutral model
@@ -111,7 +113,7 @@ Owned readiness must bind authenticated executing peer identity to the particula
 
 Env is independent of Runtime, Compiler and Pit. `Env.Spec` records explicit provider/interpreter intent and package/lock declarations. `Env.Resolution` contains local executable and child-only overrides plus `Env.Evidence`. Existing, uv and venv providers expose resolution and explicit preparation plans. Resolving an existing interpreter or computing a plan does not install packages. Preparation execution, lock resolution, diagnosis and hardware/wheel policy are implementation-phase capabilities. No silent fallback or package repair on compile/boot.
 
-Recorded observation provenance describes what was observed. A portable evidence record can include operator attestation, but does not itself prove deployment compatibility. Generated calls carry per-operation `operation_id` and callable `interface_id` contracts on `Core.Operation.ref` independently of `generation_id`, wrapper spelling and sibling exports. Host policy calls `Env.Compatibility.approve/5` for a deployment, current authority (`authority_id` and `authority_epoch` for a service, or full worker fence for a worker) and list of exact operation/interface pairs using host-supplied evidence. At dispatch, executors and worker `admission_policy` callbacks pass current `Core.Admission.Evidence` and `Grant` to `Core.Admission.check/4`. Peer capability advertisements confer no rights, external isolation requirements reject embedded execution, and missing or stale grants reject before dispatch. Do not bake `generation_id`, observed platform, Python patch version, GPU or mutable deployment labels into generated call sites.
+Recorded observation provenance describes what was observed. A portable evidence record can include operator attestation, but does not itself prove deployment compatibility. Generated calls carry per-operation `operation_id` and callable `interface_id` contracts on `Core.Operation.ref` independently of `generation_id`, wrapper spelling and sibling exports. Host policy calls `Env.Compatibility.approve/5` for a deployment, current authority (`authority_id` and `authority_epoch` for a service, or full worker fence for a worker) and a verified map from each exact operation/interface pair to its binding ID using host-supplied evidence. At dispatch, executors and worker `admission_policy` callbacks pass current `Core.Admission.Evidence` and `Grant` to `Core.Admission.check/4`. Peer capability advertisements confer no rights, external isolation requirements reject embedded execution, and missing or stale grants reject before dispatch. Do not bake `generation_id`, observed platform, Python patch version, GPU or mutable deployment labels into generated call sites.
 
 Generated descriptors carry explicit ABI and semantic lowering identity; Runtime lowers the exact versioned operation and Endpoint checks its support. Neutral host constraints remain local; direct remote clients still encounter guest authorization. No Python package-version evaluation inside Core, no provider struct in generated descriptors, and no Runtime dependency on Env. Compiler validates recorded observation data without importing effectful providers.
 
@@ -123,7 +125,7 @@ Resolution, installed package/import evidence and approval are distinct. Declare
 
 Channel owns authentication, bounded framing and leased session admission; `Guest.execute` owns serial semantic preflight, resource authority, outcome construction and handle publication. `GuestRouter` authorizes exact versioned namespaces before reflective lookup/import. `GuestAdapter` in `router.py` exposes `namespaces`, `prepare(name, payload)`, and `invoke(prepared)`; application routes are explicit `app.*` versioned namespaces and duplicates are rejected. Adapter code is trusted deployment code, not an adversarial sandbox. The minimal seam has no independent session/handle table, attempt settlement, or guest-wide cleanup. Adapter initialization/lifecycle can be extended inside this boundary.
 
-`trusted_ffi` enables reflective `snakebridge.python/2`, scoped `snakepit.resource` controls and explicit named adapters; it is for trusted callers. `constrained_service` disables reflective and generic resource operations by default, exposes only declared named operations and strict copied results; it does not provide arbitrary handles. Generic allowlists cannot sandbox Python reflection. Any future constrained handle support needs explicit per-handle operation and lifetime authorization. Resource control requests validate request/payload scope consistency (creation proposes a new scope, not an already bound scope). A BEAM PID is never a remote credential.
+Default `contract_bound` permits approved Python exports only. Separate `trusted_dynamic` enables raw reflection for trusted callers. Scope controls require independent authority. `constrained_service` disables reflective and generic resource operations by default, exposes only declared named operations and strict copied results; it does not provide arbitrary handles. Generic allowlists cannot sandbox Python reflection. Any future constrained handle support needs explicit per-handle operation and lifetime authorization. Resource control requests validate request/payload scope consistency (creation proposes a new scope, not an already bound scope). A BEAM PID is never a remote credential.
 
 **Anchors:** Bridge Runtime `priv/python/snakebridge_guest/{guest,router}.py`; channel `server.py`, `__main__.py`; Pit `grpc_protocol.md`.
 
@@ -179,7 +181,7 @@ Emit selected validated IR projections directly; do not reconstruct selections f
 
 ## D-18. Operation-bound admission and explicit trust profiles
 
-The actual operation carries its sole semantic ref. A current grant binds the exact request, authority and deployment; the backend verifies dispatch correspondence and resource authority. Host-selected contract-bound, trusted dynamic and scoped control policies cannot be switched by caller omission. Compatibility evidence is not permission. See [foundations](20261219/foundations.md#2-execution-identity-is-not-authorization).
+The actual operation carries its sole semantic ref. A current grant binds the exact request, authority, selected implementation binding and deployment; the backend verifies dispatch correspondence and resource authority. Host-selected contract-bound, trusted dynamic and scoped control policies cannot be switched by caller omission. Compatibility evidence is not permission. See [foundations](20261219/foundations.md#2-execution-identity-is-not-authorization).
 
 ## D-19. Backend-neutral resource authority and lifetime domains
 
@@ -195,7 +197,7 @@ Trusted build adapters supply evidence and validated lowering/native emission; c
 
 ## D-22. Canonical library, projection and interface identity
 
-Origin, upstream item, explicit semantic projection and ABI-specific interface are separate from public spelling, generation and artifact. Support membership of exact operation/interface pairs. Unresolved origins remain local development evidence. See [foundations](20261219/foundations.md#identity-and-extension).
+Origin, upstream item, explicit semantic projection and callable interface and ABI-specific binding are separate from public spelling, generation and artifact. Support membership of exact operation/interface pairs. Unresolved origins remain local development evidence. See [foundations](20261219/foundations.md#identity-and-extension).
 
 ## D-23. Independently composable generated integration packages
 

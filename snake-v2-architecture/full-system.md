@@ -1,5 +1,7 @@
 # Full system · from a local library to distributed execution
 
+**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)**
+
 [Architecture home](README.md) · [First Lite build](initial-build.md) · [Product vision](vision.md) · [Detailed diagrams](diagrams/README.md)
 
 **The goal is to integrate a library once and reuse its documented calls across deployments.** An application can begin with one owned process, later borrow capacity from a pool and eventually route the same operation to another machine. The host changes how it acquires a context. Each deployment must still satisfy the operation's ownership, isolation and failure requirements.

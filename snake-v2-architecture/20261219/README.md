@@ -1,5 +1,7 @@
 # 19 December 2026 · Direct execution and generated foreign bindings
 
+**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)**
+
 **[First Lite build](../initial-build.md)** · Rust and Python on Linux and Windows with Sub Direct, three transports and the [release gates](acceptance.md).
 
 **[Full system](../full-system.md)** · Source map and expansion through pooling, additional languages, durable work and distributed computing.

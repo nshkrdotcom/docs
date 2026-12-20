@@ -153,7 +153,7 @@ Protocol readiness, workload readiness and physical admission are separate condi
 | Lifecycle and transport | Eligible lifecycle, authenticated compatible binding and appropriate readiness for the operation. |
 | Owned execution | Current verified custody and launch-bound peer identity. |
 | Operation | Supported namespace and applicable capability, trust profile and request bounds. |
-| Suitability and contract | Advisory `Requirements` matching plus `Core.Admission.check/4` over current authority, trusted deployment `Evidence` (supported operation contracts and `:embedded`/`:external` isolation) and explicit host `Grant`. |
+| Suitability and contract | Advisory `Requirements` matching plus `Core.Admission.check/4` over current authority, trusted deployment `Evidence` (an approved pair-to-binding map and `:embedded`/`:external` isolation) and explicit host `Grant`. |
 | Owner and scope | Original authorized owner and exact live resource membership when scoped. |
 | Capacity and time | Admissible serial execution state and positive remaining budget. |
 

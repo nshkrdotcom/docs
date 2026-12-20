@@ -1,5 +1,7 @@
 # Direct deployments and generated library surfaces
 
+**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)**
+
 The [first build matrix](../initial-build.md) selects the mandatory routes from the consumer options below. Greenfield. No prior artifacts, session formats or language ABIs need migration.
 
 ## One library declaration, two outputs

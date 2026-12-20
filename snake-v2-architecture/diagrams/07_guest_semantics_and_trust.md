@@ -27,9 +27,12 @@ The channel authenticates and manages the exclusive lease; Guest owns the serial
 ```mermaid
 flowchart LR
     Auth[Authenticated session] --> Router[Exact versioned namespace authorization]
-    Router -->|trusted_ffi| Reflection[snakebridge.python/2]
-    Router -->|trusted_ffi| Resources[snakepit.resource]
-    Router -->|registered in selected profile| Adapter[app.name/version]
+    Router -->|contract_bound| Table{Approved pair and actual route?}
+    Table -->|yes| Reflection[snakebridge.python/2]
+    Table -->|no| Deny
+    Router -->|trusted_dynamic| Reflection
+    Router -->|separate scoped authority| Resources[snakepit.resource]
+    Router -->|constrained_service| Adapter[app.name/version]
     Router -->|unsupported / constrained reflection| Deny[Reject before import / lookup]
     Reflection --> Guest[Guest-owned semantic execution]
     Resources --> Guest

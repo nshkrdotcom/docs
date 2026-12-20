@@ -1,5 +1,7 @@
 # First build · SnakeBridge Lite and Snakepit Lite
 
+**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)**
+
 [Architecture home](README.md) · [Full system](full-system.md) · [Release evidence](20261219/acceptance.md)
 
 **Build one complete local integration path for Rust and Python on native Linux and Windows.** A developer declares libraries, reviews a generated API and gets documented Elixir functions. An application chooses how many guests to start, passes a context to each call and can stop one guest without disturbing the others.
@@ -59,6 +61,8 @@ mix snakebridge.bind libraries.json --plan
 mix snakebridge.bind libraries.json generated --expect-plan REVIEW_ID
 ```
 
+Use the default `:contract_bound` profile. Both options include an admission policy over approved bindings. Managed `python_opts` includes `export_table: absolute_path` for the matching release table. Keep raw Python experiments on a separately authorized `:trusted_dynamic` guest.
+
 The intended application code below assumes an existing supervisor, host-approved options and generated namespaces. The application owns cleanup for each successful connection.
 
 ```elixir
@@ -69,7 +73,7 @@ try do
 
   try do
     {MyApp.Text.normalize(rust.context, "Example"),
-     MyApp.Math.isqrt(python.context, 144)}
+     MyApp.Math.isqrt(python.context, [144], %{})}
   after
     SnakeBridge.Lite.stop(python)
   end
@@ -109,8 +113,8 @@ Both emit typespecs, signatures, examples, return and error semantics, provenanc
 
 ## When to call the build complete
 
-- **Before dispatch** check the exact operation/interface pair, current worker fence, trusted deployment evidence, host grant, limits and deadline. A peer's capabilities grant no rights.
-- **After dispatch** distinguish a completed value or guest error, a known rejection before execution and an unknown outcome after possible effects. Preserve trace, request and attempt identities. Never replay an ambiguous call.
+- **Before dispatch** check the exact operation/interface pair, selected binding, current worker fence, trusted deployment evidence, host grant, limits and deadline. A peer's capabilities grant no rights.
+- **After dispatch** distinguish a completed value or guest error, a known rejection before execution and an unknown outcome after possible effects. Preserve trace, request and attempt identities. A correlated completion with an invalid semantic result keeps its status, suppresses the value and quarantines the worker. Never replay an ambiguous call.
 - **Across instances** block one guest and observe another progress. Revoke, crash and replace the first. Reject its late replies and old handles. Confirm actual cleanup after owner and VM death. Windows requires a Job descendant witness. Linux Direct guarantees root cleanup only. Reject stronger requirements without evidence.
 - **For every matrix row on each OS** record the exact build, dependency locks, route, evidence and unresolved failures. Run the [P/B release gates](20261219/acceptance.md) and compare both transports against independent expected results. No skipped combination counts.
 

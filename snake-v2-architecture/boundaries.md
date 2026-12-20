@@ -89,8 +89,9 @@ Keep per-operation dependency information available for future incremental work.
 
 The candidate encoder in `Compiler.Identity` hashes the UTF-8 bytes of `snakebridge.semantic/1`, one zero byte and one encoded tuple with SHA-256. Output is lowercase hex. Only the compiler issues these IDs. Guests consume opaque strings.
 
-- The operation tuple contains `snakebridge.operation/2`, language, origin, upstream item, explicit projection and kind, in order.
-- The interface tuple contains `snakebridge.interface/2`, operation ID, language ABI and semantic fields. Exclude transport, compiled layout, doc text and sibling exports.
+- The operation tuple contains `snakebridge.operation/3`, scope, item, projection and kind. Direct scope is `{:native, language, origin}`. Only a [qualified mapping](contract-ownership.md) can select `{:shared, family}` with the reviewed common item, projection, kind and semantics.
+- The interface tuple contains `snakebridge.interface/3`, operation ID and boundary semantics. Exclude transport, compiled layout, doc text and sibling exports.
+- The binding tuple contains `snakebridge.binding/1`, operation ID, interface ID, native language, ABI, origin, item, projection, kind, native semantics and lowering, in order.
 - Encode each node with a one-byte ASCII tag and an unsigned big-endian 64-bit length. Scalars use byte lengths. Containers use element counts, or pair counts for maps.
 - Tags `a`, `b`, `i` and `f` mean a closed atom name encoded in UTF-8, exact binary bytes, minimal decimal integer and big-endian binary64. Nil and booleans use their atom names. Preserve text bytes without implicit normalization. No foreign atom creation.
 - Tags `l` and `t` preserve ordered list and tuple children. Tag `m` sorts pairs by encoded key bytes and concatenates each key followed by its value. Sort unordered signature alternatives by encoded bytes. Preserve parameter order. Reject unsupported shapes before emission.

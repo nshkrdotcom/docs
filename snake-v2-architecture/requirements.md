@@ -1,5 +1,7 @@
 # System requirements
 
+**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)**
+
 D-identifiers refer to [architecture contracts](decisions.md); C-identifiers specify cross-cutting safety obligations. E/W/N/P/G/O/F identify future capability families. The system scope and structural/safety invariants define the skeleton; the future capability requirements identify the extensions and their established owners.
 
 ## System scope
@@ -66,7 +68,7 @@ These structural requirements support the [ecosystem vision](vision.md); the bre
 | G01 | Availability and missing policy | Normalized failure facts, strict/optional omission/stub allowance; D-13 |
 | G02 | Multi-source signature evidence | Provenance and alternatives retained; acquisition extensions in Observer; D-13 |
 | G03 | Discovery/coverage | Explicit selection over recorded data; discovery and coverage |
-| G04 | Idiomatic wrappers | Named fixed positional calls and explicit container forms for other Python signatures |
+| G04 | Idiomatic wrappers | Stable Python container calls by default, explicitly reviewed positional projections and positional Rust calls |
 | G05 | Typespecs/docs/discovery metadata | Pure plan projections, no runtime registry |
 | G06 | Generation identity/namespace | Compiler identity, canonical plan/options, immutable output and reserved names; D-13 |
 | G07 | Independent observation/build tooling | Observer owns acquisition and Build; D-02 |
