@@ -1,6 +1,6 @@
 # Full system · from a local library to distributed execution
 
-**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)**
+**[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)
 
 [Architecture home](README.md) · [First Lite build](initial-build.md) · [Product vision](vision.md) · [Detailed diagrams](diagrams/README.md)
 
@@ -24,7 +24,7 @@ Full generation can run on Lite. A Full host can use a direct executor. Changing
 
 ```mermaid
 flowchart TB
-    SDK["Generated Elixir call + explicit context"] --> RT["Bridge Runtime · language semantics"]
+    SDK["Generated Elixir call + explicit context"] --> RT["Bridge Runtime · bounded semantic input"]
     RT --> C["Pit Core · operation, requirements, correlation"]
     C --> L["Lite · pinned client"]
     C --> F["Full · service resolver"]
@@ -32,10 +32,10 @@ flowchart TB
     F --> P["Optional pool · eligibility and reservation"]
     F --> R["Future remote BEAM authority"]
     R --> P
-    F --> W["Worker endpoint · final admission"]
+    F --> W["Authority · catalog, principal and final admission"]
     L --> W
     P --> W
-    W --> B["Selected binding"]
+    W --> B["Concrete dispatch to selected binding"]
     B --> G["Guest · dispatch and resource owner"]
     O["Custody provider · Sub or managed service"] -. owned process only .-> G
 ```
@@ -77,7 +77,7 @@ Beyond Rust and Python these are candidates. Add a frontend when multiple real i
 
 A Full host resolves a service to a compatible direct worker, attached service, pool or custom selector. Filter hard requirements first. Then consider locality, queue depth, warm state, tenant limits, device capacity and affinity. Bound the queue and the caller's total wait. Reserve capacity once per attempt and release it against evidence that the slot is actually reusable. A timed-out caller cannot prove that a GPU operation stopped.
 
-A binding owns protocol, framing and codec. Use socket, gRPC or stdio where the guest implements that profile. An OTP Port has its own owner. A one-shot CLI may execute as soon as it spawns. Signal delivery is a lifecycle action. A NIF shares the VM fault domain. Each exposes only the guarantees it can uphold. See [execution](20261219/execution.md) and [workers and services](future/01-environment-workers-and-services.md).
+A binding owns protocol, framing and codec. Use socket, gRPC or stdio where the guest implements that profile. The pool uses a shared catalog membership index. Endpoint updates carry a catalog ID, and the selected endpoint resolves the native route. An OTP Port has its own owner. A one-shot CLI may execute as soon as it spawns. Signal delivery is a lifecycle action. A NIF shares the VM fault domain. Each exposes only the guarantees it can uphold. See [execution](20261219/execution.md) and [workers and services](future/01-environment-workers-and-services.md).
 
 ### 2. Recovery and durable work
 

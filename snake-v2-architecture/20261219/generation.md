@@ -1,6 +1,6 @@
 # Binding generation without a universal language ABI
 
-**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)**
+**[D-40–42 · Execution authority, late lowering and principals](../execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)
 
 [Amendment](README.md)
 
@@ -11,8 +11,8 @@ The reusable unit is an approved operation contract, identified by semantic `ope
 1. The build owner resolves dependencies. Record package identity, target, interpreter or toolchain, lock inputs, features and source digests. No installs, imports, filesystem traversal or subprocess launches inside the compiler.
 2. An observer records a bounded inventory and the scope it actually examined. Preserve public lookup paths, origins, aliases, signature alternatives, default presence, evidence source, uncertainty and failures. A discovered name grants no execution rights.
 3. The pure Surface planner selects candidates and produces a reviewable ledger. The authoritative reviewed `Surface.plan` retains the validated lowering records; `Surface.emit(plan, expected_id)` emits those records without re-observing or reselecting. The input to each emitter is a selected operation with a namespace, public name, foreign route, kind, receiver, parameter passing and presence, result, error and resource semantics, execution shape, limits, cancellation, provenance and lowering references. Keep language-specific facts alongside this common contract. Reject ambiguous lowering.
-4. The build emits documented Elixir calls, typespecs, guest exports and artifact hashes into a fresh tree. Inspect the generated public API, compile against actual dependencies and approve the resulting release separately. The runtime imports none of the compiler or acquisition tooling.
-5. Each call supplies its own context. Runtime builds a Snakepit operation and requirements. Request, attempt, trace, deadline, owner, PID, port, pool and deployment identity stay outside the compiler contract. Preserve completed values, completed semantic errors, pre-dispatch rejection and uncertain execution. Never substitute a backend or replay on ambiguity.
+4. The build emits documented Elixir calls, typespecs, host authority definitions, guest exports and artifact hashes into a fresh tree. Inspect the generated public API, compile against actual dependencies and approve the resulting release separately. The runtime imports none of the compiler or acquisition tooling.
+5. Each call supplies its own context. Runtime builds a bounded semantic invocation and requirements. The selected authority constructs the concrete operation. Request, attempt, trace, deadline, owner, PID, port, pool and deployment identity stay outside the compiler contract. Preserve completed values, completed semantic errors, pre-dispatch rejection and uncertain execution. Never substitute a backend or replay on ambiguity.
 
 ### Review a selection
 

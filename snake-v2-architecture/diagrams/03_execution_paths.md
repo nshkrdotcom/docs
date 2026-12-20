@@ -4,13 +4,13 @@
 
 ## 1. Invocation and target resolution
 
-Snakepit provides a single neutral execution contract for direct, pooled and custom services. SnakeBridge lowers a dynamic Python call or generated descriptor into that contract. Service selection is independent of Python semantics, guest network placement and operating-system custody.
+Snakepit provides a single neutral execution contract for direct, pooled and custom services. SnakeBridge submits bounded semantic data for generated calls. Explicit dynamic profiles carry direct operations. Service selection is independent of Python semantics, guest network placement and operating-system custody.
 
 ```mermaid
 flowchart TD
     subgraph Bridge["SnakeBridge"]
         F["Dynamic call or generated binding"] --> R["Context and Runtime"]
-        R --> L["Validate descriptor and lower Python operation"]
+        R --> L["Validate semantic input or explicit direct operation"]
     end
     subgraph Core["Snakepit Core"]
         Q["Portable Target and Request"]
@@ -25,7 +25,8 @@ flowchart TD
         Res -->|Custom| S["Custom Service"]
         P --> E
         S -->|Endpoint-backed execution| E
-        E --> B["Binding implementation"]
+        E --> D["Host definition, principal and grant"]
+        D --> B["Binding implementation"]
     end
     L --> Q
     Q --> LX
@@ -110,7 +111,7 @@ sequenceDiagram
     end
 ```
 
-The neutral request carries request and attempt identities, a positive remaining duration, operation, trace, optional scope and requirements. The operation namespace identifies the requested capability. A generated descriptor's ABI and applicable environment approval are checked before dispatch; Endpoint independently enforces current suitability and negotiated capability.
+The neutral request carries request and attempt identities, a positive remaining duration, operation, trace, optional scope and requirements. Selection uses exact pair membership for generated calls and the concrete namespace for direct operations. Endpoint resolves the installed definition and independently checks the resulting namespace, current principal, grant and suitability.
 
 Endpoint owns the serial physical admission slot and admitted attempt. A supervised task performs blocking Binding effects outside the Endpoint mailbox. Guest owns semantic admission, execution and resource mutation. A terminal result may be a completed semantic error; it does not imply rollback of effects already performed. Rejection requires positive non-dispatch evidence. Missing or invalid terminal evidence after possible dispatch is unknown. An Endpoint can settle from a local deadline or failure event without receiving a Binding reply.
 
@@ -153,7 +154,7 @@ Protocol readiness, workload readiness and physical admission are separate condi
 | Lifecycle and transport | Eligible lifecycle, authenticated compatible binding and appropriate readiness for the operation. |
 | Owned execution | Current verified custody and launch-bound peer identity. |
 | Operation | Supported namespace and applicable capability, trust profile and request bounds. |
-| Suitability and contract | Advisory `Requirements` matching plus `Core.Admission.check/4` over current authority, trusted deployment `Evidence` (an approved pair-to-binding map and `:embedded`/`:external` isolation) and explicit host `Grant`. |
+| Suitability and contract | Advisory `Requirements` matching plus `Core.Admission.check/5` over current authority, trusted deployment `Evidence` (an approved pair-to-binding map and `:embedded`/`:external` isolation) and explicit host `Grant`. |
 | Owner and scope | Original authorized owner and exact live resource membership when scoped. |
 | Capacity and time | Admissible serial execution state and positive remaining budget. |
 

@@ -1,6 +1,6 @@
 # Two source compositions, one execution contract
 
-**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)**
+**[D-40–42 · Execution authority, late lowering and principals](../execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)
 
 This amendment sets the starter path. Choose a Mix root at dependency resolution. Never change topology with a global flag. The original product names remain the full compositions. Both reference consumers start from Lite. Nothing here changes language ABI or authorizes publishing a package.
 

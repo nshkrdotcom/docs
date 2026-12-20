@@ -35,7 +35,9 @@ flowchart LR
     Fence[Current service epoch or worker fence] --> Policy
     Policy --> Compatibility[Approved deployment and supported pairs]
     Compatibility --> Grant[Host decision for exact request]
-    Request[Operation.ref, payload, requirements and attempt] --> Grant
+    Request[Invocation.ref, input, requirements and attempt] --> Resolve[Resolve approved native dispatch]
+    Resolve --> Grant
+    Subject[Attested principal] --> Grant
     Grant --> Admission[Backend final admission and dispatch correspondence]
     Deployment[Trusted deployment facts] --> Admission
     Change[Policy or environment or fence changes] --> Revoke[Withdraw affected admission]

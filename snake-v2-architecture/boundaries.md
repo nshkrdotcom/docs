@@ -1,5 +1,7 @@
 # D-27 through D-34 · Decisions before building Lite
 
+**[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)**
+
 [First build](initial-build.md) · [Rust architecture](native-rust.md) · [Decision record](decisions.md) · [Consumer gates](20261219/acceptance.md)
 
 These decisions extend [D-17 through D-26](20261219/foundations.md). They govern the two RFC branches. The same contracts apply across Lite and Full. The first build still requires four managed routes on each of Linux and Windows. No new runtime, scheduler or external service is required.

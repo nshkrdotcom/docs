@@ -54,21 +54,22 @@ The named insecure loopback option is a local test exception; use TLS for remote
 ```mermaid
 flowchart TD
     OE[Observation evidence] --> P[Compiler Plan]
-    P --> G["Generated descriptor: ABI + operation_id + interface_id"]
+    P --> G["Generated pair and semantic input"]
     P --> Surface["Reviewed public names, arities and conventions"]
-    P --> BindingIndex["Release index from exact pair to binding_id"]
-    OE --> H[Host Env.Compatibility / admission_policy]
-    WF["Current authority (service epoch or worker fence) + deployment evidence"] --> H
-    H --> A[Trusted Admission.Evidence + Admission.Grant]
-    G --> R[Runtime]
-    R --> Q[Operation.ref alongside independent hard requirements]
-    Q --> Pool[Optional advisory selection filter]
-    Pool --> E[Executor / Endpoint Admission.check]
-    Q --> E
-    A --> E
+    P --> Index["Approved release definitions"]
+    G --> Pool[Optional advisory selection]
+    Pool --> E[Selected execution authority]
+    G --> E
+    Index --> E
+    E --> Route[Validate input and construct native dispatch]
+    Route --> Policy[Host admission policy]
+    Principal[Attested caller] --> Policy
+    Policy --> A[Verify evidence and grant]
+    A --> Send[Guest independently verifies export]
+    Send --> Assess[Authority assesses before reuse]
 ```
 
-Generated code does not embed `generation_id`, mandatory observation-machine paths, platform, GPU labels or Python patch version into per-call descriptors. Each generated operation carries its language ABI, semantic lowering and independent `operation_id` and `interface_id`. `Env.Compatibility.approve/5` evaluates a deployment, current authority (`authority_id` and `authority_epoch` for a service, or full worker fence for a worker) and a verified map from each exact operation/interface pair to its binding ID against recorded evidence. At dispatch, the executor or worker `admission_policy` supplies current `Core.Admission.Evidence` and `Grant` to `Core.Admission.check/4`. Peer capability advertisements confer no permission, external isolation requirements refuse embedded execution, and missing or stale grants reject before dispatch. Scoped calls remain pinned, and cleanup is not blocked by ordinary deployment revocation.
+Generated code does not embed `generation_id`, mandatory observation-machine paths, platform, GPU labels or Python patch version into per-call descriptors. The invocation carries the pair and input. Only the selected definition supplies ABI and native lowering. `Env.Compatibility.approve/5` evaluates a deployment, current authority (`authority_id` and `authority_epoch` for a service, or full worker fence for a worker) and a verified map from each exact operation/interface pair to its binding ID against recorded evidence. At dispatch, the executor or worker `admission_policy` supplies current `Core.Admission.Evidence` and `Grant` to `Core.Admission.check/5`. Peer capability advertisements confer no permission, external isolation requirements refuse embedded execution, and missing or stale grants reject before dispatch. Scoped calls remain pinned, and cleanup is not blocked by ordinary deployment revocation.
 
 Core uses bounded exact/nested-map matching rather than arbitrary package-version logic in Core. Host/Env decides policy; Endpoint verifies local admission, Guest enforces remote trust. Claims are not remote credentials or cryptographic attestation.
 
@@ -90,7 +91,7 @@ flowchart TD
     Verify --> Use[Host selects ordinary generated source]
 ```
 
-`SnakeBridge.Build` is in Observer, not composition. Acquisition may inspect Python; compilation must not. Normalize observed/stub-only/missing/import/inspection availability without inventing shape or confusing documentation with runtime existence. Preserve native receiver binding, signature alternatives, defaults/omission, activity and provenance. Required selection is strict; explicitly optional missing entries may be omitted, stub-only entries require explicit allowance. `Compiler.plan/3` accepts explicit namespace, reserved modules and policy options. Metadata names and duplicate exports/path conflicts are rejected. Compiler identity `snakebridge.compiler/3` and ABI `snakebridge.abi/2` are explicit semantic identifiers, independent of OTP app owner/version. Use the explicit `snakebridge.plan.etf/2` plan encoding. Compute the generation ID before source emission; final output hashes are separate. No mutable current pointer or automatic rewrite of host modules. Manifest integrity, offline reproducibility, native export/ABI compatibility and origin/authorization are separate verdicts. Preserve semantic identity independently from provenance and deployment approval. Native export evidence requires native execution.
+`SnakeBridge.Build` is in Observer, not composition. Acquisition may inspect Python; compilation must not. Normalize observed/stub-only/missing/import/inspection availability without inventing shape or confusing documentation with runtime existence. Preserve native receiver binding, signature alternatives, defaults/omission, activity and provenance. Required selection is strict; explicitly optional missing entries may be omitted, stub-only entries require explicit allowance. `Compiler.plan/3` accepts explicit namespace, reserved modules and policy options. Metadata names and duplicate exports/path conflicts are rejected. Compiler identity `snakebridge.compiler/4` and ABI `snakebridge.abi/2` are explicit semantic identifiers, independent of OTP app owner/version. Use the explicit `snakebridge.plan.etf/2` plan encoding. Compute the generation ID before source emission; final output hashes are separate. No mutable current pointer or automatic rewrite of host modules. Manifest integrity, offline reproducibility, native export/ABI compatibility and origin/authorization are separate verdicts. Preserve semantic identity independently from provenance and deployment approval. Native export evidence requires native execution.
 
 ## 5. Independently deployed Python guest
 

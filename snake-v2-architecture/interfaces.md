@@ -1,6 +1,6 @@
 # Interfaces and contract identities
 
-**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)**
+**[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)
 
 [Architecture](README.md) · [Architecture contracts](decisions.md) · [Diagram atlas](diagrams/README.md)
 
@@ -35,9 +35,9 @@ Snakepit owns the canonical protobuf schema. SnakeBridge Runtime owns the Python
 | Hello/body | `snakepit.body/3` | Tagged body, fencing, correlation and negotiation semantics |
 | Future capability namespace | `snakepit.future/1` | Capability description and required guarantees |
 | Python operation namespace | `snakebridge.python/2` | Python semantic operations advertised by the guest |
-| Generated descriptor | integer `abi: 2` | Descriptor and generated-call convention |
+| Native Python descriptor | integer `abi: 2` | Authority lowering and explicit reflection |
 | Runtime ABI | `snakebridge.abi/2` | Semantic ABI identity in compiler and guest artifacts |
-| Compiler | `snakebridge.compiler/3` | Binding planning and emission semantics |
+| Compiler | `snakebridge.compiler/4` | Binding planning and emission semantics |
 | Plan encoding | `snakebridge.plan.etf/2` | Deterministic ETF identity encoding |
 | Generation manifest | `snakebridge.generation/2` | Immutable artifact, identity and integrity record |
 | Systemd intent | `snakepit.systemd.intent/1` | Persistent owned-launch record format |
@@ -116,7 +116,10 @@ The [functional core](diagrams/12_functional_core.md) defines pure decisions and
 | Contract | Fields and interpretation |
 | --- | --- |
 | `Target` | `authority_id`, `selector`, `node`; selector identifies a worker, pool or supported service kind. Node places the BEAM authority, not the guest. |
-| `Operation` | Namespace, operation name, authoritative nullable `ref` and bounded neutral payload. |
+| `Invocation` | Exact pair and bounded semantic input before selection |
+| `Operation` | Concrete namespace, name, pair and payload after lowering, or a direct nil-ref operation |
+| `Admission.Access` | Attested local subject, dispatch, selected binding, catalog and deployment |
+| `Definition` | Trusted adapter and release-local specification for lowering and assessment |
 | `Request` | `request_id`, `attempt_id`, `operation`, `budget_ms`, `trace`, optional `scope` and `requirements`. |
 | `Outcome` | `status`, request and attempt identity, trace, value or structured error, optional worker identity. |
 | `Error` | Bounded code, message and structured details under the active trust profile. |
@@ -213,7 +216,7 @@ Resource revocation precedes managed finalization. Finalizer failure leaves a kn
 | `SnakeBridge.Build.verify/2` | Manifest and output integrity verification under supplied expectations. |
 | `SnakeBridge.Build.verify_reproducibility/4` | Offline regeneration and comparison of Plan, identity and output. |
 
-Generated Python callable descriptors use ABI 2, per-operation `operation_id` and `interface_id`, and explicit Context, positional arguments, keyword arguments and optional receiver. Generated Python metadata exposes `__snakebridge_abi__/0`, `__snakebridge_generation__/0` and a `__snakebridge_bindings__/0` index. Establish deployment evidence independently. Runtime validates ABI and attaches `Operation.ref` before dispatch. Contract-bound receiver generation and automatic trusted export-table deployment remain deferred. Host deployment evidence, isolation and explicit grants are checked at final admission via `Core.Admission.check/4`.
+Generated wrappers submit bounded semantic input and the exact pair. The selected host installs `__snakebridge_definitions__/0` through `SnakeBridge.Authority.catalog/3`. Python ABI 2 belongs to the native projection. Both host and guest check correspondence. Contract-bound receivers and automatic release authentication remain deferred. `Core.Admission.check/5` verifies the exact request, current authority, principal-bound access, evidence and grant.
 
 Plan identity covers canonical bindings, semantic options and recorded input identity using the declared encoding. The generation ID derives from compiler identity, runtime ABI, plan encoding and canonical plan digest before source emission, while `interface_sha256` digests the sorted list of exact operation/interface pairs independently. The manifest records these identities, namespace, options, observation provenance and file/module/export inventory and hashes. The manifest is published last; a generation is immutable. Integrity verification, reproducibility, compiled export compatibility and authenticated provenance are different guarantees. A self-consistent unsigned manifest alone cannot establish origin.
 
@@ -233,7 +236,7 @@ The [ecosystem vision](vision.md) scales the existing interfaces, not the number
 
 ## 9. Foundational interfaces (D-17–D-26)
 
-[Foundations](20261219/foundations.md) defines the canonical revised contracts. `Operation.ref` is the authoritative pair (or nil in an explicitly trusted dynamic/control profile); `Requirements` contains only constraints. `Admission.check(request, authority, evidence, grant)` checks the exact request and matches its selected binding grant against current evidence. The grant is local policy, not wire credentials. `OperationIR` is Bridge-owned and never imported into Pit. `Surface.emit/2` consumes the reviewed plan. `Core.DataPlane` and `ExecutionProfile` are optional design shapes. Resource scope/handle fields use neutral lifetime-domain fences. The gRPC body carries the explicit ref; the frame/session worker identity does not change. See [identity and extension](20261219/foundations.md#identity-and-extension) for version labels.
+[Foundations](20261219/foundations.md) defines the canonical revised contracts. `Invocation.ref` carries the pair to selection. `Operation.ref` repeats it on the concrete dispatch or is nil on direct profiles; `Requirements` contains only constraints. `Admission.check(request, authority, access, evidence, grant)` checks the exact request and matches its selected binding grant against current evidence. The grant is local policy, not wire credentials. `OperationIR` is Bridge-owned and never imported into Pit. `Surface.emit/2` consumes the reviewed plan. `Core.DataPlane` and `ExecutionProfile` are optional design shapes. Resource scope/handle fields use neutral lifetime-domain fences. The gRPC body carries the explicit ref; the frame/session worker identity does not change. See [identity and extension](20261219/foundations.md#identity-and-extension) for version labels.
 
 ## 10. Public and internal boundaries
 

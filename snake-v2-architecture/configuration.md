@@ -1,5 +1,7 @@
 # Configuration standard — Snakepit and SnakeBridge
 
+**[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)**
+
 Both products use the configuration ownership, resolution and lifetime rules in this document.
 
 [Architecture](README.md) · [D-03](decisions.md#d-03-centralized-explicit-configuration)
@@ -104,4 +106,4 @@ Configure a private persistent directory, trusted service account, interpreter a
 
 ## Trust and frontend selection
 
-The host selects worker `admission_mode` (`:contract_bound` by default with a required admission policy, `:trusted_dynamic` only by explicit opt-in). The policy receives the actual request and current authority and returns trusted pair-to-binding evidence plus an exact-request grant naming the selected binding. A nil ref cannot switch modes. The host also supplies any runtime ABI adapters through an explicit finite `frontends` context map. Neither setting is derived from foreign package metadata. See [foundations](20261219/foundations.md#2-execution-identity-is-not-authorization).
+The host selects worker `admission_mode` (`:contract_bound` by default with a required admission policy, `:trusted_dynamic` only by explicit opt-in). Install a verified catalog for generated calls. The policy receives the semantic request, current authority and access including the attested principal and concrete dispatch. It returns trusted deployment evidence and an exact grant covering that access. A nil ref cannot switch modes. The host also supplies any runtime ABI adapters through an explicit finite `frontends` context map. Neither setting is derived from foreign package metadata. See [foundations](20261219/foundations.md#2-execution-identity-is-not-authorization).

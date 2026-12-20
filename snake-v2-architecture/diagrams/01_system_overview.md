@@ -127,4 +127,4 @@ Next: [Source graph and Weld](02_source_graph_and_weld.md).
 
 ## Foundation refinement
 
-Build-side semantic IR and reviewed plan are the single source of generated contracts; invocation uses Operation.ref, host constraints and backend admission. See [foundations](../20261219/foundations.md).
+Build-side semantic IR and reviewed plan are the single source of generated contracts; invocation uses Invocation.ref, host constraints and principal-bound backend admission. See [foundations](../20261219/foundations.md).

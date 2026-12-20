@@ -1,5 +1,7 @@
 # Who decides what a call means and whether it can run?
 
+**[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)**
+
 [First Lite build](initial-build.md) · [Full system](full-system.md) · [Consumer gates](20261219/acceptance.md)
 
 These five decisions apply to both compositions. They describe the target and the current skeleton contracts. Live deployment, equivalence qualification and cross-target behavior remain unproven.
@@ -14,7 +16,7 @@ These five decisions apply to both compositions. They describe the target and th
 
 ## D-35 · Snakepit settles each attempt once
 
-Bridge lowers the call and supplies a trusted, bounded, deterministic `result_check` over the returned value. The check stays local. It cannot replace the result, decide execution status or retry. Pit checks the receipt against the request, attempt, trace and applicable session fence. The worker assesses it before publication or reuse. An invoke-only client passes the captured reply to `Core.Settlement.resolve/3`. A previously assessed receipt from a trusted local executor passes through unchanged. Remote peers cannot supply local assessment flags.
+The selected authority resolves a trusted local definition, validates the bounded input and constructs the concrete dispatch. Snakepit checks receipt correlation and uses that same definition for semantic assessment before publication or reuse. Invoke-only executors have the same responsibility. `Core.Settlement.resolve/2` correlates the returned decision and refuses unchecked generated success. Guest claims and caller options cannot supply an assessment.
 
 | Observation | Execution status | Value and physical disposition |
 |---|---|---|
@@ -28,13 +30,13 @@ For example, a Rust operation declared to return a Boolean returns text after re
 
 ## D-36 · Separate the operation, its interface and its native binding
 
-Keep `Operation.ref` as the exact two-string map containing `operation_id` and `interface_id`. A deployment resolves each pair to **one** `binding_id`. Several interfaces can coexist for one operation. Reject duplicate pairs before constructing the map. A second implementation of the same pair needs another deployment selection. No implicit substitution or failover.
+Keep `Invocation.ref` before selection and `Operation.ref` on the concrete guest dispatch as the exact two-string map containing `operation_id` and `interface_id`. A deployment resolves each pair to **one** `binding_id`. Several interfaces can coexist for one operation. Reject duplicate pairs before constructing the map. A second implementation of the same pair needs another deployment selection. No implicit substitution or failover.
 
 - Direct operations are scoped by language, origin, upstream item, projection and kind. A missing origin is local development evidence only.
 - The interface pins what a caller can observe, including arguments, results, ownership, effects and failure semantics. The binding pins how the native ABI realizes it. [Exact fingerprint inputs](boundaries.md#callable-fingerprints) are versioned separately from generation and artifact digests.
 - For a shared operation, a trusted build caller supplies `equivalences` by route. Each `OperationIR.Equivalence` pins a declared origin through the exact native binding ID, a qualification record, common family, item, projection, kind and semantic contract. Recompute the native pin before mapping. Reject stale or missing evidence. Neither observed text nor an advertised capability can opt into a shared family.
 
-A Python and Rust text echo may share a pair after review of encoding, conversions, limits, errors, effects and ownership. Their bindings remain distinct. The mapping records a decision made outside the compiler. It cannot certify that the implementations are equivalent or translate calls between ABIs. A host still needs the correct frontend and approved release for each. Requalify changed artifacts even if callable identity remains stable.
+A Python and Rust text echo may share a pair after review of encoding, conversions, limits, errors, effects and ownership. Their bindings remain distinct. The mapping records a decision made outside the compiler. The authority needs an explicit qualified conversion for each ABI. The declaration alone cannot establish equivalence. The initial shared conversion covers only positional UTF-8 text. Requalify changed artifacts even if callable identity remains stable.
 
 ## D-37 · Compose capabilities independently
 
@@ -59,7 +61,7 @@ Python defaults to `Math.isqrt(ctx, [144], %{})` even after discovery learns the
 ## D-39 · Generated connections start contract-bound
 
 1. Stage an authenticated deployment and its unique pair-to-binding index. Python requires the matching `snakebridge.python.exports/2` table. Rust links its generated static exports. A managed Python client supplies an absolute `export_table` path. An attached server must already have the approved table.
-2. Use `:contract_bound` by default. The host policy checks the actual route, arguments, scope, constraints and caller. `Evidence.bindings` comes from the approved deployment. `Grant.binding_id` must match that selection and the grant binds this request, deployment and current service epoch or worker fence. Compatibility approval alone cannot mint that grant.
+2. Use `:contract_bound` by default. The host policy checks the actual route, arguments, scope, constraints and caller. `Evidence.bindings` comes from the approved deployment. `Grant.access.binding_id` must match that selection and the grant binds this request, deployment and current service epoch or worker fence. Compatibility approval alone cannot mint that grant.
 3. At dispatch check current facts, capacity and ownership again. The guest checks the actual export and route before executing. Reject missing references, wrong bindings, unsupported generated receivers and mismatched releases. No widening on failure.
 4. For trusted raw Python use a separately launched `:trusted_dynamic` connection with no export table. Named `constrained_service` adapters are a separate guest profile. Neither mode is an automatic fallback. Python reflection requires a trusted workload.
 5. Scope creation needs control authority. Cleanup uses the dedicated control API and current owner and resource fences, including after ordinary invocation is revoked. A caller cannot gain cleanup privileges by choosing a payload name.

@@ -1,6 +1,6 @@
 # First build · SnakeBridge Lite and Snakepit Lite
 
-**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)**
+**[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)
 
 [Architecture home](README.md) · [Full system](full-system.md) · [Release evidence](20261219/acceptance.md)
 
@@ -61,7 +61,7 @@ mix snakebridge.bind libraries.json --plan
 mix snakebridge.bind libraries.json generated --expect-plan REVIEW_ID
 ```
 
-Use the default `:contract_bound` profile. Both options include an admission policy over approved bindings. Managed `python_opts` includes `export_table: absolute_path` for the matching release table. Keep raw Python experiments on a separately authorized `:trusted_dynamic` guest.
+Use the default `:contract_bound` profile. Both option lists include `catalog: catalog` for their installed release and `admission_policy: policy` over approved bindings. Build the catalog once with `SnakeBridge.Authority.catalog(pin, deployment_id, modules)`. Managed `python_opts` includes `export_table: absolute_path` for the matching release table. Keep raw Python experiments on a separately authorized `:trusted_dynamic` guest.
 
 The intended application code below assumes an existing supervisor, host-approved options and generated namespaces. The application owns cleanup for each successful connection.
 
@@ -90,7 +90,7 @@ Follow the [Snakepit source](https://github.com/nshkrdotcom/snakepit/tree/rfc/00
 
 | Stage and exit condition | Snakepit owns | SnakeBridge owns |
 |---|---|---|
-| 1 · One reviewed Rust function and one Python module function reach an invoke-only executor | `core/snakepit_core` defines values, operation pairs, requirements, admission, trace and settlement. `core/snakepit_lite` binds a borrowed executor. | `tools/snakebridge_observer`, `tools/snakebridge_env` and `core/snakebridge_compiler` resolve, observe, plan and emit. `core/snakebridge_runtime` lowers both calls. |
+| 1 · One reviewed Rust function and one Python module function reach an invoke-only executor | `core/snakepit_core` defines values, operation pairs, requirements, admission, trace and settlement. `core/snakepit_lite` binds a borrowed executor. | `tools/snakebridge_observer`, `tools/snakebridge_env` and `core/snakebridge_compiler` resolve, observe, plan and emit. `core/snakebridge_runtime` submits bounded semantic input. Installed definitions lower and assess both calls at the executor. |
 | 2 · Both default routes execute real dependencies and stop cleanly | Complete `extensions/snakepit_sub` session ownership, monitor and cleanup. Connect `core/snakepit_worker` Instance, Direct and Endpoint to a new socket binding and `extensions/snakepit_grpc`. | Complete `apps/snakebridge_lite` managed bootstrap, the Rust host around `native/rust/crates/guest`, the Python guest under Runtime and `core/snakebridge_channel`. Verify the approved exports before readiness. |
 | 3 · Both languages work over stdio without regenerated wrappers | Supply a reusable framed binding and a Sub console adapter. Share endpoint admission, limits and settlement with the defaults. | Add private pipe readers and writers to both guest hosts. Reuse their existing language dispatch and error mapping. |
 | 4 · Each frontend delivers a useful documented library | Keep the execution contract neutral. Enforce scope ownership and bounded copied values. | Complete the language coverage below, stage reproducible guests and build local HexDocs-ready ExDoc for preferred and full outputs. |

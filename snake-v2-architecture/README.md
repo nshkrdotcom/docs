@@ -2,7 +2,7 @@
 
 ## Start here
 
-**[D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)**
+**[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)
 
 **[1 · First build — SnakeBridge Lite and Snakepit Lite](initial-build.md)**
 
