@@ -23,6 +23,7 @@ A consumer with a CLI and a stable exit convention can use Sub alone. A Rust lib
 
 ## The minimum deployed graph
 
+    host -> SnakeBridge.Lite -> Snakepit.Lite
     generated Elixir -> Bridge Runtime -> Pit Core
     host -> Pit Worker.Direct -> Endpoint -> chosen Binding -> guest
     host -> Direct session owner -> Sub
