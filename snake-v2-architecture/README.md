@@ -1,10 +1,22 @@
 # Snakepit and SnakeBridge
 
-Read the [cross-repository architecture review](20261219/architecture-review.md) for decisions, limitations and the next release gates.
-See the [19 December architecture amendment](20261219/README.md) for direct execution, Rust and Python generation, and the minimal source dependency graph. It takes precedence on those topics.
-[Lite and Full source compositions](20261219/lite.md) defines the default starter path. The original product roots below are Full.
+## Start here
 
-Snakepit executes operations. SnakeBridge generates documented Python and Rust calls and lowers them into those operations. The only required executor callback is invoke/3. Read [execution](20261219/execution.md) and [binding generation](20261219/generation.md) first. Worker supervision, resource scopes, scheduling and durable jobs are optional profiles.
+**[1 · First build — SnakeBridge Lite and Snakepit Lite](initial-build.md)**
+
+Build order, repository ownership, generated SDKs and the eight required Linux and Windows combinations for Rust and Python with Sub Direct. Includes the consumer workflow and release criteria.
+
+**[2 · Full system — from a local library to distributed execution](full-system.md)**
+
+See where pools, other languages, recovery, streams, large data and multi-BEAM execution fit in the source tree. Follow a call through the system diagrams.
+
+Both guides describe implementation targets. The repositories are architecture skeletons. The [release contract](20261219/acceptance.md) defines the evidence needed before claiming support.
+
+## Architecture decisions
+
+Snakepit executes operations. SnakeBridge generates documented Python and Rust calls and lowers them into those operations. The only required executor callback is `invoke/3`. Worker supervision, resource scopes, scheduling and durable jobs are optional profiles.
+
+The [19 December amendment](20261219/README.md) governs [execution](20261219/execution.md), [binding generation](20261219/generation.md) and [Lite and Full source compositions](20261219/lite.md). Read the [architecture review](20261219/architecture-review.md) for limitations and design rationale.
 
 ## Vision: the BEAM as an ecosystem of ecosystems
 
@@ -12,17 +24,17 @@ SnakeBridge is a compiler for integrating foreign software ecosystems; Snakepit 
 
 Read the [ecosystem vision and scaling strategy](vision.md) for Rust-first library cohorts, the integration factory, distribution and measurable adoption criteria. This is an ambition supported by the RFC 002 design, not a claim that the skeleton is qualified or that foreign execution has no physical trade-offs. A NIF still shares the VM fault domain, an external call still pays its transport cost, and some libraries need reviewed facades.
 
-## Durable-job storage decision under review
+## Full only · durable-job storage decision under review
 
 **Required behavior.** An acknowledged job remains discoverable after a BEAM restart. A surviving worker can finish it and publish its result while the host is down. If the worker dies after a possible side effect and before recording the outcome, recovery reports `unknown` and never silently replays the job.
 
-**Proposed mechanism.** The skeleton demonstrates one trusted Linux worker and its BEAM clients sharing a SQLite database on a local filesystem. Should the first welded release adopt that ownership and storage model? SQLite, direct guest writes, and a shared filesystem are choices to review together. The recovery guarantees above are the criteria for evaluating alternatives.
+**Proposed mechanism.** The skeleton demonstrates one trusted Linux worker and its BEAM clients sharing a SQLite database on a local filesystem. The storage model remains open for the Full jobs profile. SQLite, direct guest writes, and a shared filesystem are choices to review together. The recovery guarantees above are the criteria for evaluating alternatives.
 
 ## System architecture specification
 
 [Snakepit](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture) is the language-neutral execution and lifecycle substrate for foreign workloads. [SnakeBridge](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture) defines Python and Rust interoperability, environments, guest semantics and reproducible binding generation on that substrate. The host application owns its topology and supervision. A direct worker invocation requires neither a pool nor a compiler.
 
-The architecture supports local and remote Python guests, independently operated services, explicitly owned workers, direct invocation, optional scheduling and scoped foreign objects. The persistent Python reference profile uses authenticated unary gRPC, exclusive leased sessions, serial semantic execution and pull cursors. Additional languages, transports and execution profiles use the neutral interfaces subject to their own negotiated guarantees.
+The design spans local Rust and Python guests, independently operated remote services, explicitly owned workers, direct invocation, optional scheduling and scoped foreign objects. The persistent Python reference profile uses authenticated unary gRPC, exclusive leased sessions, serial semantic execution and pull cursors. Additional languages, transports and execution profiles use the neutral interfaces subject to their own negotiated guarantees.
 
 ```mermaid
 flowchart TD
@@ -34,8 +46,10 @@ flowchart TD
     X -->|pooled| P[Pool]
     P --> EP
     EP --> B[Binding]
-    B <-->|authenticated gRPC| G[Python Guest]
+    B <-->|gRPC or framed stdio| G[Python Guest]
+    B <-->|socket or framed stdio| R[Rust Guest]
     Cust[Lifecycle or external operator] -. containment .-> G
+    Cust -. containment .-> R
     Env[Environment resolution] --> Obs[Observer]
     Obs --> Comp[Pure semantic IR and reviewed plan]
     Comp --> Gen[Immutable generated bindings and native dispatch]
@@ -56,6 +70,7 @@ Functional arrows describe invocation, deployment and build flows, not source de
 | Snakepit | extensions/snakepit_sub | Optional volatile custody and one-shot commands |
 | SnakeBridge | apps/snakebridge_lite | Explicit contexts and optional endpoint connections |
 | SnakeBridge | core/snakebridge_channel | Python channel assets |
+| SnakeBridge | `native/rust/crates` | Rust observer and guest SDK |
 | Snakepit | `core/snakepit_pool` | Logical reservations, bounded waiting, selection and derived eligibility |
 | Snakepit | `extensions/snakepit_grpc` | Authenticated transport, protocol framing, leased sessions and fenced loss events |
 | Snakepit | `core/snakepit` | Host composition, symbolic resolution, supervision, management and Telemetry |

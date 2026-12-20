@@ -4,7 +4,7 @@
 
 **Required behavior.** An acknowledged job remains discoverable after a BEAM restart. A surviving worker can finish it and publish its result while the host is down. If the worker dies after a possible side effect and before recording the outcome, recovery reports `unknown` and never silently replays the job.
 
-**Proposed mechanism.** The skeleton demonstrates one trusted Linux worker and its BEAM clients sharing a SQLite database on a local filesystem. Should the first welded release adopt that ownership and storage model? SQLite, direct guest writes, and a shared filesystem are choices to review together. The recovery guarantees above are the criteria for evaluating alternatives.
+**Proposed mechanism.** The skeleton demonstrates one trusted Linux worker and its BEAM clients sharing a SQLite database on a local filesystem. This decision belongs to the [Full jobs profile](full-system.md) and is outside the [first Lite build](initial-build.md). SQLite, direct guest writes, and a shared filesystem are choices to review together. The recovery guarantees above are the criteria for evaluating alternatives.
 
 The prototype demonstrates asynchronous jobs on a trusted Linux host. The acceptance boundary is the commit of a SQLite row. A client can die immediately afterward and recover the retained ID by looking up its original submission key. After dispatch, a surviving interpreter finishes the original attempt and commits the copied value or error directly. Loss of a dispatched interpreter before that commit leaves the effects unknown.
 

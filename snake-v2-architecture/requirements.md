@@ -4,13 +4,15 @@ D-identifiers refer to [architecture contracts](decisions.md); C-identifiers spe
 
 ## System scope
 
+The [first Lite build](initial-build.md) defines the required delivery slice. This table also covers optional [Full system](full-system.md) profiles.
+
 | Requirement | Architectural expression | Decision |
 | --- | --- | --- |
 | Operation execution | One required invoke/3 callback, portable target, requirements and correlated outcome | D-01 |
 | Direct worker, several managed workers, optional named pool or custom selector | Portable Executor and Service; same generated/dynamic invocation contract | D-01, D-06 |
-| Local and remote guests from the initial composition | Authenticated gRPC; local authority placement separate from guest network location | D-01, D-15 |
+| Local Rust and Python guests, optional remote services | Authenticated socket, gRPC and private framed stdio by profile. Separate authority placement from guest location. | D-01, D-15 |
 | Independently managed guest | Attached endpoint, exclusive guest lease, no inferred OS kill authority | D-07, D-09 |
-| Verified owned worker | Explicit Systemd provider and durable custody; portable development via attachment | D-09 |
+| Verified owned worker | Sub Direct for the first build. Optional managed provider for recoverable custody. | D-09 |
 | Independent source boundaries | Lite and Full roots with shared leaves. no leaf external deps in Core/Worker/Pool; pure Compiler | D-02 |
 | Canonical public package ownership | Lite and Full coexist; current flat Full projections remain isolated fixtures; final package partition is deferred | D-02, D-04, D-16 |
 | Host application owns OTP supervision | Explicit Runtime options, symbolic resolver reference, no autonomous Bridge tree | D-05 |
@@ -125,7 +127,7 @@ The following properties apply in addition to the capability requirements. They 
 
 See [future capabilities](future/README.md) for the functional extensions, [interfaces](interfaces.md) for contract identities and [qualification](qualification.md) for observable acceptance cases.
 
-## Durable work in the initial release
+## Durable work in the Full jobs profile
 
 [Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
 

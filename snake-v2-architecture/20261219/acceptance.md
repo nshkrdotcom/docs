@@ -1,6 +1,16 @@
 # Minimum release contract for direct execution
 
-The first managed worker production claim covers one local BEAM, independent Sub Direct workers, Rust over authenticated loopback and Python over gRPC, on Linux and Windows. Host-owned credentials and approved workloads are assumed. A supported tuple must pass on its actual OS. A stub, an unavailable prerequisite, a skipped case or an empty suite blocks that claim. This is the minimum slice of the [qualification catalogue](../qualification.md). Additional transports, pools, independent recovery, remote authorities and NIFs earn their own claims separately.
+The [first Lite build](../initial-build.md) requires one local BEAM and independent Sub Direct workers on native x86-64 Linux and Windows. On **each OS**, qualify Rust socket, Rust framed stdio, Python gRPC and Python framed stdio. All eight combinations are required. Host-owned credentials and approved workloads are assumed. A stub, an unavailable prerequisite, a skipped case or an empty suite blocks the claim.
+
+## How to apply the gates
+
+Run the shared contract and generation checks for each relevant build. Collect separate live P1–P3 and B2–B5 evidence for each combination. Compare the same generated copied calls and failures across both routes for each language. Include mixed Rust and Python clients on the same BEAM. Use the [qualification catalogue](../qualification.md) for deeper profile checks.
+
+- For socket and gRPC, reject the wrong peer or release before readiness. Prove ordinary payloads bypass the Sub console. On Python gRPC, exercise explicit dynamic scope ownership, materialization, pull cursors and cleanup.
+- For stdio, split and combine frames, exceed the byte limit, fill stderr while stdout stalls, lose a retained segment and revoke during a blocked write. Require bounded cleanup and an unknown outcome after possible dispatch. Reject unsupported resource operations before effects.
+- For each staged language package, include the [required language coverage](../initial-build.md#what-counts-as-complete-for-each-language) and an upstream change reviewed against the generated surface. Record each OS, target, release, transport and outcome separately.
+
+Additional transports, pools, independent recovery, remote authorities and NIFs earn separate claims.
 
 ## Develop against the following observations
 
@@ -36,9 +46,11 @@ Write a failing consumer scenario first, implement the least public behavior to 
 
 | Where | Entry | Coverage |
 |---|---|---|
-| [Pit consumer](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/integration/contracts) | [Pit onboarding](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/contract_development.md), then mix test in integration/contracts | P1–P3 |
-| [Bridge consumer](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/integration/contracts) | [Bridge onboarding](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/contract_development.md), Python guest consumer and mix test with full generation | B1–B4, including real attached gRPC and Rust dispatch |
+| [Pit consumer](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/integration/contracts) | [Pit onboarding](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/contract_development.md), then mix test in integration/contracts | P0–P3 |
+| [Bridge consumer](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/integration/contracts) | [Bridge onboarding](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/contract_development.md), Python guest consumer and mix test with full generation | B0–B4, including managed routes and actual guest dispatch |
 | Bridge external witnesses | fixtures/lifetime.py, then fixtures/staged.exs in an isolated installed consumer | B4 physical exit and B5 package execution |
+
+These are target gates. The source suites still need managed-route and platform coverage. Attached gRPC alone cannot establish managed startup.
 
 Doctor tools mode checks the base installation. Ready mode also requires resolved source dependencies. Bridge live mode additionally checks the generated files and staged executable. None is a qualification result. The first dependency resolution, OS runs and detached distribution remain open. Preserve a blocked result until each missing prerequisite or feature is supplied. Never count a filtered offline pass as the entire gate.
 

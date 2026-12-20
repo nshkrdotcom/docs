@@ -76,7 +76,7 @@ Record candidate, selected, emitted, compiled and qualified coverage separately 
 
 ## Skeleton boundary
 
-The initial Rust input is a trusted observation, supplied explicitly or produced by the bounded single-module syn observer. A recorded Cargo metadata graph can select one exact package ID, library source and feature set. The plan records declared target and toolchain plus module and lock digests. This is evidence about the selected inputs. It cannot prove transitive coverage. Automatic Cargo invocation, structured types, guest network hosting, build staging, signing and NIF emission are follow-on work. Keep the compiler pure. Build scripts and proc macros run only in the explicit trusted build phase. No dependency installation, source inspection or compilation during invocation.
+The initial Rust input is a trusted observation, supplied explicitly or produced by the bounded single-module syn observer. A recorded Cargo metadata graph can select one exact package ID, library source and feature set. The plan records declared target and toolchain plus module and lock digests. This is evidence about the selected inputs. It cannot prove transitive coverage. The [first build](../initial-build.md) still needs concrete Cargo build integration, owned structured types, guest network hosting and staging. Distribution signing and NIF emission have separate gates. Keep the compiler pure. Build scripts and proc macros run only in the explicit trusted build phase. No dependency installation, source inspection or compilation during invocation.
 
 ## Qualification sequence and stopping rules
 
