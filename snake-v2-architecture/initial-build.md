@@ -6,6 +6,8 @@
 
 **Status** · This is the implementation target for RFC 002. Both repositories contain skeletons. All eight combinations below still need live evidence. The first successful call is an intermediate milestone.
 
+**Develop against the [contract suite by implementation stage](20261219/acceptance.md#which-test-guides-the-next-implementation).** Start with neutral properties and generation. Use the same public scenarios on real guests as each route comes online. A missing prerequisite keeps its release gate open.
+
 ## What makes this path simple?
 
 One BEAM owns the work. The host supplies a supervisor and chooses each instance explicitly. Each managed client pins one endpoint for its lifetime. One worker executes one call at a time. Start another client for independent progress. There is no registry lookup, pool checkout, durable queue, restart adoption or compiler on this call path.
