@@ -192,3 +192,22 @@ The [ecosystem vision](vision.md) sets an expansion hypothesis: reduce repeated 
 | X06 | Exercise a further language frontend and a composed OTP workload with distinct copied, resource and event lifecycles as supported | Native semantics preserved or explicitly excluded; no new language-specific Core dependency, generic lifecycle emulation or weakened authority; independent fault and resource evidence for each supported profile |
 
 For X01/X03 record exact environment, workload, payload sizes, dependency closure, cold and warm latency distributions, throughput, allocation/copy and queue behavior as applicable. Do not claim zero overhead; separate native computation from observation/build, initialization, transport and runtime adapter costs. For X02/X05 keep per-library counts and denominators, human effort by category, handwritten changes and generated output separately, and upgrade/review results. Record actual limitations and failures, not just the successful cases. See [measurement method](vision.md#8-measure-the-marginal-cost-of-the-next-integration). Set regression budgets after representative baselines exist. A model fixture cannot establish native performance, live fault isolation or detached package ownership.
+
+## Foundation architecture conformance (not run)
+
+The following are future public contract scenarios, not executed tests or evidence. Existing minimum-release claims remain blocked until the relevant real tests run; extra ecosystem profiles are independent gates.
+
+| Gate | Required witness / negative case |
+|---|---|
+| FND-01 | Emit both language artifacts, docs and manifest from exact pinned reviewed records; changed plan or emitter pair mismatch rejects. No re-observation or re-selection. |
+| FND-02 | Approved pair A cannot execute changed route, arguments or receiver; stale request/authority/deployment grant rejects; contract-bound nil ref rejects; missing Python table refuses. |
+| FND-03 | Worker maps real incarnation into resource domain; local native resource need not fake worker identity; stale domain/scope, wrong owner and unsupported cross-domain route reject. |
+| FND-04 | Third frontend can use explicit adapter seams without modifying Pit Core; unknown ABI rejects, no runtime discovery. |
+| FND-05 | Native-local token cannot be serialized as Value; transfer profile must establish format, bounds, locality, synchronization and release. |
+| FND-06 | Alias rename with established canonical origin, docs edit and sibling additions preserve existing contract; independent origins/projections distinguish; multiple interface versions may coexist. |
+| FND-07 | Two detached generated packages compose canonical runtime ownership without Full/build tools; incompatible namespace and unapproved artifact fail. |
+| FND-08 | Rejection differs from completed semantic error and unknown across profiles; referenced durable prototype rejects; future durable/stream tests establish authorization and recovery. |
+| FND-09 | Contradictory hard requirements and disjoint fences reject; suitability/availability cannot replace final admission or reservation. |
+| FND-10 | Review change in pair, public shape, recipe, license and native artifact independently; changed approval remains explicit. Measure authoring, facade, tooling and upgrade effort separately. |
+
+All gates in this section are unrun. Rich type/resource lowering, live generated Python export-table deployment, generated receiver calls, native-local resource execution, additional language frontends, publication qualification, streaming, bulk transfer, durable contract admission and capacity reservation are blocked or deferred. See [foundations](20261219/foundations.md) for current skeleton boundaries.

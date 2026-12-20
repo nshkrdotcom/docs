@@ -88,3 +88,5 @@ Offer optional backoff/circuit policy over endpoint availability and application
 ## N03 — Application adapter and helper development
 
 **Owner: Guest and composition**. Support application-specific named operation handlers, initialization and teardown hooks, model caching and helper packages within the selected adapter seam. Preparation validates before semantic effects; Guest owns serial execution, settlement, resource staging and session cleanup. Adapters own only their application state. A standalone Python adapter SDK is optional. Use bounded copied values by default; no duplicate object tables or unrestricted reflection under constrained service.
+
+This future profile must preserve [the foundational refinement](../20261219/foundations.md): operation-bound admission, independent lifetime domains, representation and lifecycle-specific guarantees. A proposed capability is not qualification.

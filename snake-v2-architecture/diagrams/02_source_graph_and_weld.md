@@ -105,3 +105,7 @@ identify Runtime callers. This is a design question for release qualification.
 Source/private path resolution is based on actual owning application via module ownership, not hardcoded product app name or repository path. Observer asset lookup is independent of guest asset lookup. Flat projection must preserve these destinations. Semantic compiler identity does not depend on owning application/version. Canonical guest and channel source trees are assembled into Python packaging inputs; Observer and BEAM tooling are excluded.
 
 Next: [Execution paths](03_execution_paths.md).
+
+## Foundation refinement
+
+Generated packages own separate namespaces and use canonical Runtime/Core. Build/native artifact closures are independently selected; current Full Weld outputs remain research-only. See [foundations](../20261219/foundations.md).

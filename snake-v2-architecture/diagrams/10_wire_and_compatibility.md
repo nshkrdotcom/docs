@@ -7,7 +7,7 @@
 ```mermaid
 flowchart TB
     Transport[TLS and bearer authentication] --> Proto[Protobuf Frame protocol 1]
-    Proto --> Body[Bounded JSON snakepit.body/2]
+    Proto --> Body[Bounded JSON snakepit.body/3]
     Body --> Fence[Worker / incarnation / session]
     Fence --> Req[Correlated neutral Request and Outcome]
     Req --> Val[Tagged Core values]
@@ -58,11 +58,11 @@ sequenceDiagram
     S-->>E: Matching outcome or unknown evidence
 ```
 
-Hello establishes `snakepit.body/2`, `snakepit.future/1`, exact worker and new session/incarnation identity, and agreed lease/frame limits. The initial profile requires exact agreement. The capability map declares exact operation namespaces, guarantees, extensions, trust profile, claims and bounds. Missing evidence cannot satisfy a required remote guarantee. Host-local requirements are selection/admission data, not credentials serialized into the request. Guest enforces namespace, scope and trust independently. Renewal and Close use the same current session fence; Close acknowledges closing, not successful cleanup.
+Hello establishes `snakepit.body/3`, `snakepit.future/1`, exact worker and new session/incarnation identity, and agreed lease/frame limits. The initial profile requires exact agreement. The capability map declares exact operation namespaces, guarantees, extensions, trust profile, claims and bounds. Missing evidence cannot satisfy a required remote guarantee. Host-local requirements are selection/admission data, not credentials serialized into the request. Guest enforces namespace, scope and trust independently. Renewal and Close use the same current session fence; Close acknowledges closing, not successful cleanup.
 
 ## 3. Neutral envelopes and tagged values
 
-The request body carries `request_id`, `attempt_id`, positive `budget_ms`, `operation` (`namespace`, `name`, tagged `payload`), `trace`, and optional `scope`. The transport adds the current session fence. The outcome carries `status`, request/attempt identity, trace, tagged `value`, `error` and worker identity. Error data has bounded `code`, `message` and tagged `details`. Status is `rejected`, `completed` or `unknown`; a completed error is not a rejected effect. Match all expected fences and correlation before using results. A malformed or mismatched terminal after possible dispatch is unknown.
+The request body carries `request_id`, `attempt_id`, positive `budget_ms`, `operation` (`namespace`, `name`, nullable `ref`, tagged `payload`), `trace`, and optional `scope`. The transport adds the current session fence. The outcome carries `status`, request/attempt identity, trace, tagged `value`, `error` and worker identity. Error data has bounded `code`, `message` and tagged `details`. Status is `rejected`, `completed` or `unknown`; a completed error is not a rejected effect. Match all expected fences and correlation before using results. A malformed or mismatched terminal after possible dispatch is unknown.
 
 | Tag | Payload and interpretation |
 | --- | --- |
@@ -102,3 +102,7 @@ Reserve sufficient control-plane progress for renewal and cleanup under bounded 
 ## 5. Compatibility matrix structure
 
 Each supported combination declares exact envelope/body/capability/semantic identities, generated ABI, guest artifact and host release, interpreter/OTP constraints and known custody readers. Compatible product releases can share these identities. A matching protobuf descriptor alone cannot establish Python compatibility. Independently distributed guest assembly verifies actual canonical descriptor and RPC method mapping, not unrelated hashes. Admission requires supported negotiation before readiness; generation approval remains a separate host policy. Incompatible formats or profiles are rejected, not downgraded. The [qualification matrix](../qualification.md) exercises live compatible and incompatible combinations.
+
+## Foundation refinement
+
+Body 3 carries explicit operation ref and resource-domain fields on scopes and handles; real worker/incarnation/session transport fences are unchanged. See [foundations](../20261219/foundations.md).

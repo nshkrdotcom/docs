@@ -130,3 +130,7 @@ See [future capabilities](future/README.md) for the functional extensions, [inte
 [Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
 
 An acknowledged job survives a BEAM restart. A surviving worker can finish during host downtime. A guest crash after possible dispatch produces a discoverable unknown outcome. See the [single-host job contract](local-jobs.md).
+
+## Foundational constraints (D-17–D-26)
+
+FND-01 emit from one reviewed plan; FND-02 bind current grants to the actual operation and request; FND-03 fence resources by lifetime domain, not mandatory worker; FND-04 explicit language adapters; FND-05 separate semantic types and storage/transfer; FND-06 origin/item/projection and exact pair membership; FND-07 canonical independently composable generated packages; FND-08 preserve causal semantics across distinct lifecycles; FND-09 conjoin hard requirements and separate reservations; FND-10 versioned recipes and semantic upgrade review. See [foundations](20261219/foundations.md). These constrain future expansion without requiring implementation of all profiles in the minimum release.

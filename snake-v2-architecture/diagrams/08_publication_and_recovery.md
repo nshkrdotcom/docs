@@ -38,7 +38,7 @@ Physical completion does not imply successful caller delivery. Committed exports
 
 The operation's request and semantic attempt IDs are allocated before dispatch and preserved across selection and forwarding. A scope-creating request proposes its scope identity before dispatch; guest-generated object identities correlate to the operation and exact scope. A request ID correlates evidence, not deduplicated execution.
 
-A resource route binds the logical authority, authority epoch, worker, incarnation, scope ID and generation, original owner association and current foreign session. Object handles additionally identify the object and kind. The local owner PID, monitor, deadline and publication confirmation token remain effect-local. Possession of a portable descriptor is not permission to use it.
+A resource route binds the logical authority, authority epoch, domain ID/epoch, scope ID and generation and original owner association. For this worker profile the domain maps worker/incarnation and binds the current foreign session. Object handles additionally identify the object and kind. The local owner PID, monitor, deadline and publication confirmation token remain effect-local. Possession of a portable descriptor is not permission to use it.
 
 ```mermaid
 flowchart TD
@@ -217,3 +217,7 @@ Granular resource-publication recovery may add an owner-correlated lookup or rel
 The [distributed execution profile](../future/05-distributed-execution.md) extends these same contracts to authenticated remote owner sessions. Authority placement and remote delivery do not change the Guest's resource ownership or the Endpoint's admission and settlement authority.
 
 Next: [Owned containment and durable custody](09_owned_custody.md).
+
+## Foundation refinement
+
+The depicted worker is one resource lifetime domain. Native-local resource profiles require separate publication and release guarantees. See [foundations](../20261219/foundations.md).

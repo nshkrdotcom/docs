@@ -53,3 +53,5 @@ The first architecture failure would be requiring every new crate to implement a
 - [Snakepit direct executor and custody skeleton](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/direct.md). Core and Worker remain usable without Sub. The optional extension contains acquisition, observation and cleanup effects.
 - [SnakeBridge paired generation skeleton](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/multilingual.md). An offline Rust observer and typed manifest feed two emitters. Generated calls reuse context, approval, request validation and settlement.
 - These are architecture sketches without build or runtime qualification. Next implement the supervised owner and authenticated local binding with the Rust guest codec, then add owned records for actual Windows snapshots. The current scalar profile cannot express a full desktop observation.
+
+[Foundational refinement](foundations.md) is the current D-17–D-26 contract; earlier sections apply within the relevant execution profile.

@@ -125,3 +125,5 @@ The capability map identifies the contracts and owners for user-facing functiona
 | Binary data-plane semantics | F05: bounded bulk copy, separate future zero-copy and locality/lifetime contract |
 
 Porting a feature is not permission to restore duplicated registries, independent pool/session authorities, global process-kill sweeps, arbitrary unsafe codecs or compile-time implicit installs. In particular, retain error translation as presentation over Outcome, retry policy as bounded selection only with safe evidence, and telemetry as derived state.
+
+This future profile must preserve [the foundational refinement](../20261219/foundations.md): operation-bound admission, independent lifetime domains, representation and lifecycle-specific guarantees. A proposed capability is not qualification.

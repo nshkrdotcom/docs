@@ -130,3 +130,5 @@ Produce conservative `@spec` declarations and docs from the same binding Plan, w
 ## Multilingual reuse boundary
 
 These Python capability proposals retain Python-specific meaning. For the wider [integration factory](../vision.md#4-scale-the-integration-factory-not-the-number-of-bespoke-bridges), share the review/plan/emission workflow, artifact discipline and conformance method with Rust and later frontends; do not impose Python receivers, kwargs, scopes or interpreter discovery on other languages. Keep domain-specific lowering and genuinely unsupported semantics explicit. Use [binding generation](../20261219/generation.md) as the current amendment and [X qualification](../qualification.md#x--ecosystem-scale-and-integration-economics) for broader integration claims.
+
+This future profile must preserve [the foundational refinement](../20261219/foundations.md): operation-bound admission, independent lifetime domains, representation and lifecycle-specific guarantees. A proposed capability is not qualification.

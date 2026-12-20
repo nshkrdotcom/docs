@@ -124,3 +124,7 @@ Future BEAM authority placement, alternate bindings, asynchronous/concurrent exe
 See [Snakepit functional core](12_functional_core.md) and [distributed execution](../future/05-distributed-execution.md) for the exact neutral/effect boundary and the multi-BEAM profile.
 
 Next: [Source graph and Weld](02_source_graph_and_weld.md).
+
+## Foundation refinement
+
+Build-side semantic IR and reviewed plan are the single source of generated contracts; invocation uses Operation.ref, host constraints and backend admission. See [foundations](../20261219/foundations.md).

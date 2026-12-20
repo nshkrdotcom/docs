@@ -42,3 +42,5 @@ Distributed BEAM execution placement remains outside the initial local executor;
 ## Compatible upgrades and qualified migrations
 
 Ordinary release changes that preserve tested wire/ABI/record contracts do not require a destructive upgrade. Pinned compatibility combinations and case-specific migration of incompatible record formats may later be implemented by the existing provider/host deployment boundaries. Preserve original containment identity and unknown records. Compatibility modes must name tested contracts and require evidence; never add a no-op switch or general migration framework. See [Evolution contracts](../evolution-contracts.md).
+
+This future profile must preserve [the foundational refinement](../20261219/foundations.md): operation-bound admission, independent lifetime domains, representation and lifecycle-specific guarantees. A proposed capability is not qualification.

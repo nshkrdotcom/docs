@@ -106,7 +106,7 @@ The inter-node protocol is distinct from the Binding protocol used to communicat
 | Remote owner session | Authenticated principal and originating owner association, issued and validated by the destination authority |
 | Request and attempt | Correlated logical operation and semantic execution attempt |
 | Selection identity | A particular routing/eligibility decision, independent of execution identity |
-| Scope and handle | Exact owner, authority, epoch, worker, incarnation, scope membership and generation |
+| Scope and handle | Exact owner, authority, epoch, resource domain/epoch, scope membership and generation |
 | Publication correlation | Original owner session, operation and export identity, current fences and finite lifetime |
 | Observation identity | Source, epoch, subscription and sequence of advisory structural facts |
 
@@ -187,7 +187,7 @@ Control traffic for owner-session expiry, admission withdrawal, observation inva
 
 ## 6. Resource affinity and publication
 
-Scope creation establishes an owner association at the actual execution authority. Every subsequent scope operation and handle use resolves the original authority ID, authority epoch, worker ID, incarnation ID, scope identity, generation and owner association. Access is validated against current session state and exact scope membership. The optional pool route does not confer authority over another worker.
+Scope creation establishes an owner association at the actual execution authority. Every subsequent scope operation and handle use resolves the original authority ID, authority epoch, resource domain ID and epoch, scope identity, generation and owner association. Worker-specific routes also validate the actual worker/session fence. Access is validated against current session state and exact scope membership. The optional pool route does not confer authority over another worker.
 
 A scope or handle is a descriptor, not a bearer credential, a serialized guest object or a transferable reference to a shared heap. Replacing a worker, moving a placement label or renewing an inter-node connection does not migrate live resources.
 
@@ -371,3 +371,5 @@ A supported distributed synchronous profile satisfies the following behavioral c
 | Durable jobs, where supported | Persistent acceptance and retrieval, explicit attempt recovery and declared replay semantics remain separate from synchronous invocation. |
 
 Distributed execution preserves the local functional core, the neutral Executor and Service interfaces, Endpoint admission, original resource affinity and the independent foreign Binding. The additional responsibilities are authenticated authority resolution, bounded inter-node ownership and delivery, and any explicitly selected placement and recovery coordination.
+
+This future profile must preserve [the foundational refinement](../20261219/foundations.md): operation-bound admission, independent lifetime domains, representation and lifecycle-specific guarantees. A proposed capability is not qualification.

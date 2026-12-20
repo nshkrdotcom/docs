@@ -88,7 +88,7 @@ flowchart TD
     B --> G[Guest]
 ```
 
-`Target.node` has the default `:local`; a portable non-local label is valid data but the local `Snakepit.Executor` rejects it with `unsupported_placement`. A guest network address is binding configuration, not an authority-placement label. The optional observation callbacks return local PIDs and subscription references, and `:caller` is trusted effect-local metadata. None is portable. `Scope` identifies authority, authority epoch, worker, incarnation, scope and owner, with generation and optional pool route metadata. `Handle` adds the scoped object identity. Matching identity is necessary but not sufficient for authorization; local owner association and current session/authority checks remain required.
+`Target.node` has the default `:local`; a portable non-local label is valid data but the local `Snakepit.Executor` rejects it with `unsupported_placement`. A guest network address is binding configuration, not an authority-placement label. The optional observation callbacks return local PIDs and subscription references, and `:caller` is trusted effect-local metadata. None is portable. `Scope` identifies authority, authority epoch, domain ID and epoch, scope and owner, with generation and optional pool route metadata. `Handle` adds the scoped object identity. Matching identity is necessary but not sufficient for authorization; local owner association and current session/authority checks remain required.
 
 ## 4. Distribution boundary
 
@@ -109,3 +109,7 @@ A distributed executor and authority protocol are outside the skeleton. They are
 [Decision status](../local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
 
 Host submission → SQLite acceptance → guest claim → existing semantic guest → conditional terminal commit → host retrieval. Only the composition and guest perform I/O. The durable row survives every client and directly enforces the allowed transitions. See the [single-host job contract](../local-jobs.md).
+
+## Foundation refinement
+
+Core owns OperationRef, exact-request comparison, bounded requirements conjunction and optional resource/transfer/profile shapes. It does not own language IR, scheduling algorithms or bulk transfer. See [foundations](../20261219/foundations.md).

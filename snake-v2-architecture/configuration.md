@@ -101,3 +101,7 @@ These parameter definitions establish the starting profile; implementation-speci
 [Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
 
 Configure a private persistent directory, trusted service account, interpreter and independent service-manager unit. One serial worker serves the directory. Ordinary invocation requires no store. See the [single-host job contract](local-jobs.md).
+
+## Trust and frontend selection
+
+The host selects worker `admission_mode` (`:trusted_dynamic` is the existing trusted-development default; `:contract_bound` requires an admission policy). The policy receives the actual request and current authority and returns trusted evidence plus an exact-request grant. A nil ref cannot switch modes. The host also supplies any runtime ABI adapters through an explicit finite `frontends` context map. Neither setting is derived from foreign package metadata. See [foundations](20261219/foundations.md#2-execution-identity-is-not-authorization).

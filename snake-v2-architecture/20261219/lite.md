@@ -54,3 +54,7 @@ Mandatory parity covers generated calls, causality, wrong peer, stale ownership,
 - [Pit Lite](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/core/snakepit_lite) requires Core. Its caller adds Worker and owns a DynamicSupervisor only for endpoints. [Pit Full](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/core/snakepit) additionally selects Managed, Pool, gRPC, SQLite and telemetry. Worker.Transport.endpoint is the common binding selection boundary.
 - [Bridge Lite](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/apps/snakebridge_lite) depends on Runtime and Pit Lite. [Bridge Full](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/apps/snakebridge) explicitly selects Pit Full and the build and guest projects. The Python channel is independently selectable in Lite.
 - The source contract consumers select Lite. Existing Full integration remains separate. Full Weld manifests enumerate only Full projects. The Bridge staging adapter translates the Full and Runtime edges to one public Pit dependency. No Lite package projection has been built.
+
+## Generated integration dependencies
+
+A generated surface owns its namespace and declares the canonical Runtime/Core contracts it requires. Native artifacts and build tools have separate dependency closures; hosts choose Lite, Full or a borrowed executor. See [foundations](foundations.md#5-ecosystem-distribution-and-contributions). Publication and detached coexistence remain unqualified.

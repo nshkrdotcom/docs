@@ -35,8 +35,8 @@ flowchart TD
     B <-->|authenticated gRPC| G[Python Guest]
     Cust[Lifecycle or external operator] -. containment .-> G
     Env[Environment resolution] --> Obs[Observer]
-    Obs --> Comp[Pure Compiler]
-    Comp --> Gen[Immutable generated bindings]
+    Obs --> Comp[Pure semantic IR and reviewed plan]
+    Comp --> Gen[Immutable generated bindings and native dispatch]
     Gen --> App
     Env -. host approval .-> RT
 ```
@@ -72,7 +72,8 @@ The skeleton defines the complete structural and behavioral foundation of both p
 | Document | Scope |
 | --- | --- |
 | [Ecosystem vision and scaling strategy](vision.md) | Product thesis, Rust-first cohorts, contribution workflow, evidence and marginal integration cost |
-| [Architecture contracts](decisions.md) | D-01–D-16: decomposition, configuration, authority, execution, trust, generation and integration scale |
+| [Foundational refinement](20261219/foundations.md) | D-17–D-26: authoritative plan, operation-bound admission, resource domains, distribution and lifecycle seams |
+| [Architecture contracts](decisions.md) | D-01–D-26: decomposition, configuration, authority, execution, trust, generation and integration scale |
 | [System requirements](requirements.md) | Capability requirements and C01–C12 safety invariants |
 | [Interfaces and contract identities](interfaces.md) | Neutral request, publication, wire, custody, Python ABI and generation identities |
 | [Configuration standard](configuration.md) | Owning definitions, validation, precedence, immutable per-instance values, defaults and secrets |
@@ -101,7 +102,7 @@ The skeleton defines the complete structural and behavioral foundation of both p
 - **One physical admission owner.** The selected backend is authoritative; Endpoint is that owner for the worker profile. Pool reservations and structural suitability are not physical admission. Only positively rejected unscoped selection may be retried within its original budget.
 - **Separate authority and placement.** Portable targets and resource fences do not contain local process references. The guest may run on another host; one BEAM authority owns initial routing.
 - **Independent execution, delivery and cleanup truth.** Unknown execution is never safe replay. Unknown resource publication retires the affected session by default. Loss of a lease or local process is not proof of remote cessation.
-- **One foreign resource authority.** Guest owns objects and managed activities; Endpoint owns caller and scope association. Revocation precedes finalization; arbitrary finalizers are not implicitly replayed.
+- **One resource lifetime authority.** The selected profile owns resources and activities. In the worker profile Guest owns objects, and Endpoint owns caller and scope association. Revocation precedes finalization; arbitrary finalizers are not implicitly replayed.
 - **Verified custody.** Owned readiness binds authenticated executing peer to exact controlled launch. Atomic durable intent and exclusive authority precede launch; positive reclamation precedes record retirement. Attachment never grants OS kill rights.
 - **Faithful and authorized Python semantics.** Ordered dictionary and keyword inputs, explicit omission, exact supported values and scoped references; unsupported domains are rejected. Trusted reflection and constrained named services are distinct.
 - **Explicit configuration.** Each setting has one owning definition and immutable resolved instance value. No ambient product-specific OS configuration, hidden interpreter discovery or implicit installation.

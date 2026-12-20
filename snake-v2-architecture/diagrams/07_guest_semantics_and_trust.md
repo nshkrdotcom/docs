@@ -87,3 +87,7 @@ Guest records irreversible advancement in the transaction. A failed value encode
 A scope has one guest resource authority and one endpoint owner association. Direct and pool calls share routing and release/close settlement. Healthy pre-dispatch close rejection leaves a scope accessible to its original owner. Confirmed close removes it. Unknown or dispatched failed cleanup quarantines the incarnation until positively resolved; a later successful explicit recovery preserves failure history. Session loss revokes local access but does not establish remote cleanup. Ownerless obligations are retained in bounded cleanup diagnostics rather than restored to a nonexistent caller. No duplicate registry, per-scope host resource mirror, automatic replay or invisible finalizer authority is introduced.
 
 See [ownership](04_runtime_ownership_and_supervision.md), [failure boundaries](05_distribution_and_failure_boundaries.md), and the repository Python semantics and protocol guides for source-level details.
+
+## Foundation refinement
+
+Referenced Python module calls require an approved export table and matching actual route; receiver-bound referenced calls remain deferred. Trusted dynamic reflection is a different trust profile. See [foundations](../20261219/foundations.md).

@@ -321,7 +321,7 @@ flowchart TD
     Revoke --> Cleanup["Resolve cleanup and custody independently"]
 ```
 
-A scope is pinned to the original authority/epoch, worker/incarnation, scope ID/generation and owner. Handles add object identity and kind. The local Service validates the active session association and original owner; possession of a token is not permission. A different Pool member, new connection or changed placement label cannot inherit those objects. Guest remains the object authority. An unauthorized or stale operation is rejected; a request from the wrong owner does not itself authorize revocation of another owner's valid resource. Session loss and explicit invalidation fence the affected routes under their own authority.
+A scope is pinned to the original authority/epoch, domain ID/epoch, scope ID/generation and owner; this worker profile maps the actual worker/incarnation to that domain. Handles add object identity and kind. The local Service validates the active session association and original owner; possession of a token is not permission. A different Pool member, new connection or changed placement label cannot inherit those objects. Guest remains the object authority. An unauthorized or stale operation is rejected; a request from the wrong owner does not itself authorize revocation of another owner's valid resource. Session loss and explicit invalidation fence the affected routes under their own authority.
 
 Endpoint owns drain; a successful `drain/2` acknowledges initiation, not cleanup or retirement. Pool exclusion withdraws a member from new unscoped work and scope creation while retaining affinity routes.
 
@@ -347,3 +347,7 @@ The gRPC profile uses four unary RPCs, leased sessions and pull cursors. Authent
 For the independent future BEAM distribution dimension, see [Distributed execution](../future/05-distributed-execution.md). For framing and negotiation, see [Wire protocol and compatibility](10_wire_and_compatibility.md).
 
 Next: [Runtime ownership and supervision](04_runtime_ownership_and_supervision.md).
+
+## Foundation refinement
+
+Endpoint owns final admission only in the worker profile. The selected non-worker backend owns its own admission. Exact-request grants are host-local. See [foundations](../20261219/foundations.md).

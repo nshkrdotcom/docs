@@ -16,7 +16,7 @@ The host records the required workload release as part of acceptance. The same s
 
 The storage owner checks exact release equality in the atomic transition from queued to running. A mismatched worker skips the job and can claim later matching work. Status exposes the required release. The original deadline continues to run. Any store implementation can enforce this rule.
 
-The greenfield SQLite prototype uses schema version 3. Open a new store or recover a current-format store. Reject other schemas. Store the correlation projection alongside the job and return it in status. An identical submission retains the original IDs.
+The greenfield SQLite prototype uses schema version 4. Open a new store or recover a current-format store. Reject other schemas. Store the correlation projection alongside the job and return it in status. An identical submission retains the original IDs.
 
 ## Ownership and cost
 
@@ -84,3 +84,7 @@ applications that opt into durable submissions. [Oban transactional insertion](h
 At DSPex commit `f82e937`, `lib/dspex.ex` constructs `dspy.LM` and `dspy.Predict` and configures interpreter-local state. These calls require explicit synchronous context, object scope and affinity when migrated. For durable prediction, expose a single Python entry point that owns model setup and returns copied prediction data. A warm interpreter may cache the model across jobs; a fresh incarnation must initialize its own model. The old context-free facade and bang functions require downstream migration. Pull cursors remain session-local. Host callbacks and push streaming require their own capability and backpressure tests. No migration claim follows from the presence of a wrapper or a documentation example.
 
 The release gate runs the same recovery fixture against a detached welded consumer. See [qualification](qualification.md).
+
+## Admission boundary
+
+The schema-4 SQLite prototype is trusted-dynamic only. Contract-bound operations (`Operation.ref` non-nil) refuse before acceptance; the guest also refuses referenced durable work. A future DurableIntent carries the operation, requirements, submission key, durable policy identity and explicit submission/dispatch/both approval timing. Fresh dispatch attempts and applicable reauthorization must preserve existing recovery and unknown-outcome guarantees. No live grants are serialized. See [foundations](20261219/foundations.md#4-lifecycle-and-requirements).

@@ -56,7 +56,7 @@ flowchart TD
 | Binding reference and session ID | Local event source and current foreign lease. The local reference is never a portable token. |
 | Request and attempt IDs | Logical operation and semantic attempt. Preserved across forwarding and safe candidate reselection. |
 | Selection identity | Routing decision distinct from semantic execution; cannot grant admission. |
-| Scope and handle | Original authority, worker, incarnation, owner, scope/generation and object identity; exact affinity and membership required. |
+| Scope and handle | Original authority and epoch, domain and epoch, owner, scope/generation and object identity; exact affinity and membership required. |
 | Publication correlation | Original operation, owner, scope/export and session association, established before exposing the result. |
 | Observation token and sequence | Fenced advisory source and ordering within its epoch; not a physical reservation. |
 | Trace and span IDs | Diagnostic causality, independent of authorization and retry identity. |
@@ -212,7 +212,7 @@ flowchart TD
 
 Envelope, body, capabilities, operation namespaces, generated descriptor ABI, artifact approval and persistent custody formats are independently identified contracts. Protobuf schema compatibility does not establish body or Python semantic compatibility. Authenticated negotiation establishes a supported combination before readiness. Each operation is still subject to its namespace, trust, bounds, scope and capability checks.
 
-The skeleton gRPC profile requires frame protocol 1, `snakepit.body/2` and supported `snakepit.future/1` capability data. Python operation namespace `snakebridge.python/2` and descriptor ABI 2 identify separate semantic boundaries. Compatible product releases may share these contracts. Unsupported profiles are rejected; a later negotiated combination must preserve closed authority-bearing shapes, value domains, correlation and bounded limits. Persistent records retain their original identity under compatible readers. See [Wire protocol and compatibility](10_wire_and_compatibility.md) and [Interfaces](../interfaces.md).
+The skeleton gRPC profile requires frame protocol 1, `snakepit.body/3` and supported `snakepit.future/1` capability data. Python operation namespace `snakebridge.python/2` and descriptor ABI 2 identify separate semantic boundaries. Compatible product releases may share these contracts. Unsupported profiles are rejected; a later negotiated combination must preserve closed authority-bearing shapes, value domains, correlation and bounded limits. Persistent records retain their original identity under compatible readers. See [Wire protocol and compatibility](10_wire_and_compatibility.md) and [Interfaces](../interfaces.md).
 
 ## 7. Future distributed BEAM authority
 
@@ -240,3 +240,7 @@ Distributed observations are advisory; physical capacity remains exclusively wit
 The complete remote ownership, forwarding, deadline, publication, partition, transfer and durability contracts are specified in [Distributed Snakepit execution](../future/05-distributed-execution.md). The [functional core and effect boundaries](12_functional_core.md) define the stable ports used by that profile.
 
 Next: [Configuration, environments and generation](06_configuration_environment_and_generation.md).
+
+## Foundation refinement
+
+The operation reference travels as data, not authority. Resource domains and transport worker fences are independent. See [foundations](../20261219/foundations.md).
