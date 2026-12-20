@@ -4,7 +4,7 @@ This revision governs the initial consumer experience. Greenfield. No prior arti
 
 ## One library declaration, two outputs
 
-A project declares a language, package, Elixir namespace and resolved build inputs for each dependency. The preferred surface is the default. A build acquires observations in isolation, selects exports, emits clients and guest dispatch, and records the coverage report and deployable release. The client and guest must agree on interface identity. Many libraries may share a release. Multiple independent instances may run the same release. A name in the host selects an instance, never a global default.
+A project declares a language, package, Elixir namespace and resolved build inputs for each dependency. The preferred surface is the default. A build acquires observations in isolation, selects exports, emits clients and guest dispatch, and records the coverage report and deployable release. Clients and backends agree on interface identity. External guests verify the deployed interface. See [the review protocol](generation.md). Many libraries may share a release. Multiple independent instances may run the same release. A context selects an executor and target explicitly. Only persistent deployments pin a worker.
 
 | Mode | Python | Rust |
 |---|---|---|

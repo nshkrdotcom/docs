@@ -79,7 +79,7 @@ flowchart TD
     Raw --> IR[Pure normalization: semantic facts, availability and signatures]
     Sel[Explicit selections and namespace / ownership options] --> P[Canonical Plan]
     IR --> P
-    P --> Id[Compiler identity + ABI + plan digest -> generation ID]
+    P --> Id[Compiler identity + ABI + semantic interface digest to generation ID]
     P --> Emit[Pure source emitter]
     Id --> Emit
     Emit --> Write[Build writes new immutable output tree]

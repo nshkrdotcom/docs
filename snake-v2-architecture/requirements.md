@@ -6,11 +6,12 @@ D-identifiers refer to [architecture contracts](decisions.md); C-identifiers spe
 
 | Requirement | Architectural expression | Decision |
 | --- | --- | --- |
+| Operation execution | One required invoke/3 callback, portable target, requirements and correlated outcome | D-01 |
 | Direct worker, several managed workers, optional named pool or custom selector | Portable Executor and Service; same generated/dynamic invocation contract | D-01, D-06 |
 | Local and remote guests from the initial composition | Authenticated gRPC; local authority placement separate from guest network location | D-01, D-15 |
 | Independently managed guest | Attached endpoint, exclusive guest lease, no inferred OS kill authority | D-07, D-09 |
 | Verified owned worker | Explicit Systemd provider and durable custody; portable development via attachment | D-09 |
-| Independent source boundaries | Five Pit and five Bridge product components; no leaf external deps in Core/Worker/Pool; pure Compiler | D-02 |
+| Independent source boundaries | Lite and Full roots with shared leaves. no leaf external deps in Core/Worker/Pool; pure Compiler | D-02 |
 | Two public Hex products | Fixed authored graph; explicit publication stage; real flat Weld manifests | D-04 |
 | Host application owns OTP supervision | Explicit Runtime options, symbolic resolver reference, no autonomous Bridge tree | D-05 |
 | Portable identity, trace and deadlines | Bounded types, duration budgets, fenced session and resource identity | D-01, D-07, D-15 |
@@ -50,7 +51,7 @@ D-identifiers refer to [architecture contracts](decisions.md); C-identifiers spe
 | G01 | Availability and missing policy | Normalized failure facts, strict/optional omission/stub allowance; D-13 |
 | G02 | Multi-source signature evidence | Provenance and alternatives retained; acquisition extensions in Observer; D-13 |
 | G03 | Discovery/coverage | Explicit selection over recorded data; discovery and coverage |
-| G04 | Idiomatic wrappers | Faithful `/3` and `/4` ABI and one Plan; ergonomic wrappers |
+| G04 | Idiomatic wrappers | Named fixed positional calls and explicit container forms for other Python signatures |
 | G05 | Typespecs/docs/discovery metadata | Pure plan projections, no runtime registry |
 | G06 | Generation identity/namespace | Compiler identity, canonical plan/options, immutable output and reserved names; D-13 |
 | G07 | Independent observation/build tooling | Observer owns acquisition and Build; D-02 |

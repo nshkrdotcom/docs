@@ -4,21 +4,22 @@ This amendment sets the starter path. Choose a Mix root at dependency resolution
 
 | Layer | Starter | Full |
 |---|---|---|
-| Bridge | snakebridge_lite, explicit instance and context | snakebridge, host-selected worker or pool and job API |
-| Pit | snakepit_lite, one supervised instance per connection and PID-pinned executor | snakepit, registry-resolved executor, pool, jobs, managed lifecycle and telemetry |
-| Common | Bridge Runtime and guest semantics, Pit Core and serial Worker, transport modules | Same sources and type identities |
+| Bridge | snakebridge_lite, explicit context and optional instance | snakebridge, host-selected worker or pool and job API |
+| Pit | snakepit_lite, borrowed executor or pinned worker connection | snakepit, registry-resolved executor, pool, jobs, managed lifecycle and telemetry |
+| Common | Bridge Runtime and guest semantics, Pit Core, optional Worker and transport modules | Same sources and type identities |
 
     generated function -> Bridge Runtime -> context.executor
-      Lite -> Direct -> pinned Endpoint -> Binding -> guest
-      Full -> Executor -> registry -> [Pool] -> Endpoint -> Binding -> guest
+      Either -> invoke-only backend -> copied outcome
+      Lite worker -> Direct -> pinned Endpoint -> Binding -> guest
+      Full worker -> Executor -> registry -> [Pool] -> Endpoint -> Binding -> guest
 
-Lite owns creation, pinning, teardown and the choice of local instance. No registry, controller per call, scheduler, durable store, lifecycle reconciliation or lookup on the ordinary call path. A Sub session owner exists only for a managed child. A host starts one DynamicSupervisor and can create N independent Rust and M Python instances. Stop handles are local. Never auto-reconnect a pinned client to a replacement. A pool migration changes client acquisition and management. The invocation and result contracts stay unchanged.
+For persistent workers Lite owns creation, pinning, teardown and the choice of local instance. No registry, controller per call, scheduler, durable store, lifecycle reconciliation or lookup on the ordinary call path. A Sub session owner exists only for a managed child. A host starts one DynamicSupervisor and can create N independent Rust and M Python instances. Stop handles are local. Never auto-reconnect a pinned client to a replacement. A pool migration changes client acquisition and management. The invocation and result contracts stay unchanged.
 
-Full retains explicit supervision, recovery inventory and a pool even if a particular host selects zero pools. Both vertical paths end at the same endpoint. Copying its fencing, scope ownership and uncertainty logic would create two incompatible answers to a lost reply. Keep one copy. Share generated functions, guest SDKs and the functional core. No dependency from either composition root to its counterpart in the same repository.
+Full retains explicit supervision, recovery inventory and a pool even if a particular host selects zero pools. Both worker paths share one endpoint implementation. Plain executors bypass it. Copying its fencing, scope ownership and uncertainty logic would create two incompatible answers to a lost reply. Keep one copy. Share generated functions, guest SDKs and the functional core. No dependency from either composition root to its counterpart in the same repository.
 
 ## Choose transport once
 
-Host-local deployment selects transport, custody and executor shape. The binding implements protocol, codec and framing as a compatible unit. Avoid a Cartesian product of arbitrary codecs and wire protocols. A framed socket and stdio may reuse framing. A packet-4 Port already frames. gRPC owns its codec. CLI dispatch starts at spawn. A reviewed NIF has a separate local executor. Neither needs a synthetic session. Preserve one capability schema and admission at the endpoint. An unavailable choice fails before launch and never chooses another route. Supply a binding explicitly for new protocols. Both roots use the shared endpoint option builder. The full registry supplies names and telemetry after resolution.
+Host-local deployment selects transport, custody and executor shape. The binding implements protocol, codec and framing as a compatible unit. Avoid a Cartesian product of arbitrary codecs and wire protocols. A framed socket and stdio may reuse framing. A packet-4 Port already frames. gRPC owns its codec. CLI dispatch starts at spawn. A reviewed NIF has a separate local executor. Neither needs a synthetic session. Preserve one requirements schema. Each backend enforces admission, including the endpoint for persistent guests. An unavailable choice fails before launch and never chooses another route. Supply a binding explicitly for new protocols. Both roots use the shared endpoint option builder. The full registry supplies names and telemetry after resolution.
 
 Add snakepit_sub for Sub-managed launches, snakepit_grpc for gRPC and snakebridge_channel for the Python guest. The Lite roots alone need no native launcher to attach to an existing guest. The reference host chooses Sub Direct by default. A Rust-only application has no gRPC or Python environment project in its required graph. The shared Runtime currently carries Python lowering and guest source as inert files. It never starts an interpreter. Compiler and observer are build inputs only.
 
@@ -46,6 +47,6 @@ Mandatory parity covers generated calls, causality, wrong peer, stale ownership,
 
 ## Source entry points
 
-- [Pit Lite](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/core/snakepit_lite) depends on Core and Worker. Its caller owns the DynamicSupervisor. [Pit Full](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/core/snakepit) additionally selects Managed, Pool, gRPC, SQLite and telemetry. Worker.Transport.endpoint is the common binding selection boundary.
+- [Pit Lite](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/core/snakepit_lite) requires Core. Its caller adds Worker and owns a DynamicSupervisor only for endpoints. [Pit Full](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/core/snakepit) additionally selects Managed, Pool, gRPC, SQLite and telemetry. Worker.Transport.endpoint is the common binding selection boundary.
 - [Bridge Lite](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/apps/snakebridge_lite) depends on Runtime and Pit Lite. [Bridge Full](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/apps/snakebridge) explicitly selects Pit Full and the build and guest projects. The Python channel is independently selectable in Lite.
 - The source contract consumers select Lite. Existing Full integration remains separate. Full Weld manifests enumerate only Full projects. The Bridge staging adapter translates the Full and Runtime edges to one public Pit dependency. No Lite package projection has been built.

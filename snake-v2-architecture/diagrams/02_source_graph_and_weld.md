@@ -4,43 +4,9 @@
 
 The source graph is an enforced architectural boundary. Dependency arrows below point **from dependent to dependency**. They are not call-flow arrows. Product composition, process topology and public distribution identity are separate decisions.
 
-## 1. Repository and component layout
+## 1. Repository roots
 
-```text
-snakepit/
-  mix.exs                                      tooling root
-  core/
-    snakepit_core/mix.exs
-    snakepit_worker/mix.exs
-    snakepit_pool/mix.exs
-    snakepit/mix.exs
-  extensions/
-    snakepit_grpc/mix.exs
-snakebridge/
-  mix.exs                                      tooling root
-  core/
-    snakebridge_runtime/mix.exs
-    snakebridge_compiler/mix.exs
-  tools/
-    snakebridge_env/mix.exs
-    snakebridge_observer/mix.exs
-  apps/
-    snakebridge/mix.exs
-  integration/
-    consumer/mix.exs                           integration fixture
-    runtime/mix.exs                            integration fixture
-  python/
-    pyproject.toml                             Python distribution recipe
-    assemble.py                                assembly tooling
-```
-
-| Count | Pit | Bridge | Total |
-| --- | ---: | ---: | ---: |
-| Product component projects | 5 | 5 | 10 |
-| Tooling roots | 1 | 1 | 2 |
-| Integration fixture projects | 0 | 2 | 2 |
-| Mix files | 6 | 8 | 14 |
-| Public Hex products | 1 | 1 | 2 |
+Each repository has a tooling root, a Lite starter and a Full composition. Integration consumers select their own dependencies. Only Full currently has a flat projection. See [source roots and release constraints](../20261219/lite.md). Python distribution and Rust guest builds have their own artifact identities.
 
 ## 2. Source dependency graph
 
@@ -49,6 +15,12 @@ flowchart TD
     subgraph Pit[Snakepit]
         SP[snakepit composition] --> CORE[snakepit_core]
         SP --> W[snakepit_worker]
+        PL[snakepit_lite] --> CORE
+        PL -. optional endpoint .-> W
+        SP --> M[snakepit_managed]
+        M --> W
+        SU[snakepit_sub] --> W
+        SU --> Sub
         SP --> P[snakepit_pool]
         SP --> G[snakepit_grpc]
         W --> CORE
@@ -59,6 +31,10 @@ flowchart TD
     end
     subgraph Bridge[SnakeBridge]
         SB[snakebridge composition] --> RT[snakebridge_runtime]
+        BL[snakebridge_lite] --> RT
+        BL --> PL
+        SB --> SP
+        SB --> CH[snakebridge_channel]
         SB --> CP[snakebridge_compiler]
         SB --> EN[snakebridge_env]
         SB --> OB[snakebridge_observer]

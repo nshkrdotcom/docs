@@ -2,20 +2,22 @@
 
 [Architecture](README.md) · [Architecture contracts](decisions.md) · [Diagram atlas](diagrams/README.md)
 
-This specification defines the data, effect and compatibility boundaries of Snakepit and SnakeBridge. The skeleton profile uses one local BEAM routing authority, authenticated unary gRPC, exclusive guest sessions, serial managed execution and scoped resources. Guest placement is independent of BEAM authority placement. The same neutral contracts serve direct invocation and optional pooled selection.
+This specification defines the data, effect and compatibility boundaries of Snakepit and SnakeBridge. The persistent Python profile uses one local BEAM routing authority, authenticated unary gRPC, exclusive guest sessions, serial managed execution and scoped resources. Guest placement is independent of BEAM authority placement. The same neutral contracts serve direct invocation and optional pooled selection.
+
+The [multilingual planner](20261219/generation.md) owns selection, operation contracts and coverage. Python ABI 2 specifics below apply to Python only. The Rust copied-value ABI uses typed dispatch.
 
 ## 1. Component interfaces and ownership
 
-The ten components form two public Hex products. Component interfaces preserve source-level responsibilities after product projection. The independent Python guest distribution contains the semantic runtime and channel, without host tooling.
+The [source compositions](20261219/lite.md) share a single set of contract modules. Component interfaces preserve source-level responsibilities after product projection. The independent Python guest distribution contains the semantic runtime and channel, without host tooling.
 
 | Component | Interface and responsibility |
 | --- | --- |
 | Snakepit Core | Portable execution data, pure validation and settlement, Executor, Service and Binding ports |
-| Snakepit Worker | Endpoint service, admission, scope routes, lifecycle, containment and custody provider |
+| Snakepit Worker | Endpoint service, admission and scope routes. Managed and Sub supply distinct custody profiles |
 | Snakepit Pool | Pool service, requirements-based selection, reservations and bounded queueing |
 | Snakepit gRPC | Binding implementation, authenticated channel, wire encoding and leased sessions |
 | Snakepit composition | Runtime, Executor implementation, symbolic local resolution and supervision |
-| SnakeBridge Runtime | Context, Python values and operations, descriptor invocation and guest semantics |
+| SnakeBridge Runtime | Context, Python and Rust values and operations, descriptor invocation and guest semantics |
 | SnakeBridge Compiler | Pure observation normalization, binding plan, identity and source emission |
 | SnakeBridge Env | Explicit environment specification, resolution, evidence and compatibility policy |
 | SnakeBridge Observer | Observation acquisition, Build, generation task and immutable publication |
@@ -46,6 +48,8 @@ Each identity governs its own boundary. Product release numbers, deployment appr
 `Snakepit.Core` defines the ports; implementations perform effects. The Core depends on neither service discovery, transport, OTP process topology nor Python. Its portable values and pure reducers are shared by all execution profiles.
 
 ### Executor and Service
+
+Only invoke/3 is required of a Core.Executor. A local backend selector can use a borrowed executor without a service handle, listener, worker identity or scope. Open, close and release form one optional executor group. Describe and subscription form a separate group. Resource-dependent requests must reject missing support before effects. The service column describes the stronger persistent worker and pool contract.
 
 `Core.Executor` resolves a portable `Target` under explicit host policy. `Core.Service` operates on an effect-local service handle resolved at the owning authority. An Endpoint and a Pool implement the same service interface.
 
@@ -207,9 +211,9 @@ Resource revocation precedes managed finalization. Finalizer failure leaves a kn
 | `SnakeBridge.Build.verify/2` | Manifest and output integrity verification under supplied expectations. |
 | `SnakeBridge.Build.verify_reproducibility/4` | Offline regeneration and comparison of Plan, identity and output. |
 
-Generated callable descriptors use ABI 2 and explicit Context, positional arguments, keyword arguments and optional receiver. Generated metadata exposes `__snakebridge_abi__/0` and `__snakebridge_generation__/0`. Runtime validates ABI before dispatch. Required operation capabilities flow to final admission.
+Generated Python callable descriptors use ABI 2 and explicit Context, positional arguments, keyword arguments and optional receiver. Generated metadata exposes `__snakebridge_abi__/0` and `__snakebridge_generation__/0`. Runtime validates ABI before dispatch. Required operation capabilities flow to final admission.
 
-Plan identity covers canonical bindings, semantic options and recorded input identity using the declared encoding. The generation ID derives from compiler identity, runtime ABI, plan encoding and plan digest before source emission. The manifest records these identities, namespace, options, observation provenance and file/module/export inventory and hashes. The manifest is published last; a generation is immutable. Integrity verification, reproducibility, compiled export compatibility and authenticated provenance are different guarantees. A self-consistent unsigned manifest alone cannot establish origin.
+Plan identity covers canonical bindings, semantic options and recorded input identity using the declared encoding. The generation ID derives from compiler identity, runtime ABI, plan encoding and semantic interface digest before source emission. The manifest records these identities, namespace, options, observation provenance and file/module/export inventory and hashes. The manifest is published last; a generation is immutable. Integrity verification, reproducibility, compiled export compatibility and authenticated provenance are different guarantees. A self-consistent unsigned manifest alone cannot establish origin.
 
 Environment Resolution describes an explicit executable, evidence and child-only overrides; it neither discovers a fallback interpreter nor installs dependencies. Bundled and installed guest distributions preserve import isolation. Environment evidence and host approval are separate. Context approval snapshots are scoped to generation, execution fence and policy identity. Structural-only checking is not deployment approval. Policy withdrawal and fence change require explicit refresh and admission decisions.
 

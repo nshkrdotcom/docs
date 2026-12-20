@@ -1,6 +1,6 @@
 # 19 December 2026 · Direct execution and generated foreign bindings
 
-**Start with [Lite and Full source compositions](lite.md).** This is the current dependency and runtime decision.
+**Start with [operation execution](execution.md), [binding generation](generation.md) and [Lite and Full source compositions](lite.md).** This is the current dependency and runtime decision.
 The [minimum direct release contract](acceptance.md) defines the first mandatory concurrent consumer suite.
 Start with [direct deployments, generated docs and identity](composition.md) for the current defaults and coverage boundaries.
 See [evolving Sub](custody.md) for optional Mix composition, deployment policy and future reclaim versus adoption.
@@ -15,7 +15,7 @@ A consumer with a CLI and a stable exit convention can use Sub alone. A Rust lib
 | Decision | Owner | Binding commitment |
 |---|---|---|
 | Which functions exist and what do arguments mean? | Bridge language frontend | Explicit export list, language ABI and reproducible interface identity |
-| Which execution can serve this request? | Pit Core and Worker | Requirements checked at admission against authenticated facts, attempt identity and uncertainty |
+| Which execution can serve this request? | Pit Core and selected executor | Requirements checked at admission against authenticated facts, attempt identity and uncertainty |
 | Who owns a process? | Host with Sub Direct or recoverable lifecycle provider | Separate session lifetime from durable recovery |
 | How does a request travel? | Selected binding or local executor | No transport names in generated functions |
 | What does a reading establish? | Glim | Typed observations, intervals, coverage and loss |
@@ -25,11 +25,12 @@ A consumer with a CLI and a stable exit convention can use Sub alone. A Rust lib
 
     host -> SnakeBridge.Lite -> Snakepit.Lite
     generated Elixir -> Bridge Runtime -> Pit Core
-    host -> Pit Worker.Direct -> Endpoint -> chosen Binding -> guest
-    host -> Direct session owner -> Sub
+    context -> invoke-only backend
+    optional persistent profile -> Pit Worker.Direct -> Endpoint -> chosen Binding -> guest
+    optional managed profile -> Direct session owner -> Sub
     build only: observer -> Bridge Compiler -> Elixir + guest dispatch
 
-Use source Mix dependencies on Core, Worker and Runtime plus the chosen adapter. Runtime can use a local executor directly. A context selects one pinned endpoint PID and target. No per-call lookup or duplicate admission process. A shared process can implement both session ownership and binding I/O if it never blocks revocation on data. Keep pools, Jobs, systemd operations, grpc, Python tooling and SQLite out of the required graph. Worker currently contains systemd source. No systemd service is needed. Existing welded roots remain the full installation. Before distribution publish a single canonical Core identity shared by optional components, or support equivalent selectable Weld closures. Never load duplicate Core modules from two artifacts.
+Use Runtime, Core and an explicit executor for the smallest generated call. The Lite roots supply acquisition helpers. Add Worker for persistent connections. Only a worker context pins an endpoint. No per-call lookup or duplicate admission process. A shared process can implement both session ownership and binding I/O if it never blocks revocation on data. Keep pools, Jobs, systemd operations, grpc, Python tooling and SQLite out of the required graph. Worker currently contains systemd source. No systemd service is needed. Existing welded roots remain the full installation. Before distribution publish a single canonical Core identity shared by optional components, or support equivalent selectable Weld closures. Never load duplicate Core modules from two artifacts.
 
 ## Build sequence
 
@@ -43,6 +44,6 @@ The first architecture failure would be requiring every new crate to implement a
 
 ## Source landmarks
 
-- [Snakepit direct executor and custody skeleton](https://github.com/nshkrdotcom/snakepit/blob/2dfb97c/guides/direct.md). Core and Worker remain usable without Sub. The optional extension contains acquisition, observation and cleanup effects.
-- [SnakeBridge paired generation skeleton](https://github.com/nshkrdotcom/snakebridge/blob/f047841/guides/multilingual.md). An offline Rust observer and typed manifest feed two emitters. Generated calls reuse context, approval, request validation and settlement.
+- [Snakepit direct executor and custody skeleton](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/direct.md). Core and Worker remain usable without Sub. The optional extension contains acquisition, observation and cleanup effects.
+- [SnakeBridge paired generation skeleton](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/multilingual.md). An offline Rust observer and typed manifest feed two emitters. Generated calls reuse context, approval, request validation and settlement.
 - These are architecture sketches without build or runtime qualification. Next implement the supervised owner and authenticated local binding with the Rust guest codec, then add owned records for actual Windows snapshots. The current scalar profile cannot express a full desktop observation.

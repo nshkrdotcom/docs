@@ -60,7 +60,7 @@ The Executor is the location-independent application port. The Service is the au
 | `Core.Eligibility`, `Core.Requirements` | Structural observations and eligibility predicates; not reservations |
 | `Core.Publication` | Authority-local confirmation contract, bridged by an owner-bound remote publication protocol |
 
-`Core.Executor` retains `invoke/3`, `open_scope/3`, `close_scope/3` and `release/4`, with optional `describe/2`, `subscribe/3` and `unsubscribe/3`. `Core.Service` retains the corresponding effect-local operations. The application sees the same outcomes and resource descriptors regardless of where the authority is placed. Core does not perform discovery, network I/O, registration, leasing, distributed locking, persistence or scheduling.
+Core.Executor requires invoke/3. The resource group (open_scope/3, close_scope/3, release/4) and eligibility group (describe/2, subscribe/3, unsubscribe/3) are optional. Remote authority placement cannot manufacture support for either group.
 
 The distributed effect shell does not introduce another physical admission owner. Endpoint owns admission and physical settlement, Pool owns selection and local reservation accounting, Binding owns communication and session events, Lifecycle owns authorized containment and custody, and the guest owns foreign resources. SnakeBridge retains its semantic ABI and its use of the Executor port.
 

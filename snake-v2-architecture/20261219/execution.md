@@ -2,6 +2,23 @@
 
 [Amendment](README.md) · [Existing extension constraints](../future/04-conditional-extension-profiles.md)
 
+## Execute an operation
+
+A named binding takes an explicit context and lowers arguments to a Core.Operation plus Requirements. The host supplies a Target and an executor. Core.Request adds one request ID, attempt ID, trace, remaining budget and optional scope. Only invoke(target, request, options) is mandatory. Return a correlated Core.Outcome. A completed semantic error differs from pre-dispatch rejection and from an unknown outcome after possible execution.
+
+    generated call -> Bridge Runtime -> selected executor
+      borrowed backend -> invoke directly
+      one-shot command -> acquire through Sub per attempt -> collect evidence
+      persistent guest -> direct pin or Full resolver -> endpoint -> binding
+      remote API -> authenticated service adapter with its own admission
+      embedded Rust -> reviewed local adapter (deferred)
+
+Snakepit.Lite.bind and SnakeBridge.Lite.bind borrow a local backend without supervision. Full can inject the same executor. Stop has no child to reclaim for a borrowed backend. The optional deployment prepare/2 hook translates a CLI or embedded configuration to local executor options. It never grants execution authority. A host can inject an executor directly without implementing prepare. No endpoint, Hello, lease, registry or worker ID is required for a copied operation.
+
+Each backend must prove suitability from trusted local facts or authenticated capabilities. Reject unmet limits, incompatible interfaces, unsupported resource requirements and stale fences before effects. An executor with only invoke/3 cannot service a live reference. Resource support adds open_scope/3, close_scope/3 and release/4 together. Eligibility snapshots and notifications form a separate protocol. Streams, scheduling, custody and durable jobs each carry their own obligations. A callback existing on a module cannot prove a particular target supports it.
+
+Only the worker profile uses session fences. An embedded deployment requires separate review of artifact identity and scheduler safety. A command accepts no live references and must preserve uncertainty once spawn might have succeeded. Identity for an operation, a deployment, a resource and an attempt must remain distinct. The distributed envelope carries portable request and placement facts only. A local adapter, PID or credential cannot cross this boundary.
+
 ## Compose by guarantees
 
 | Case | Entry | Guarantees and limits |

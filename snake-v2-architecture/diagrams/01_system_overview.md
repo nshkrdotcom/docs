@@ -9,7 +9,9 @@ flowchart TB
     subgraph Host[One BEAM host application]
         C[Caller / generated binding] --> R[SnakeBridge Runtime]
         R --> X[Core Executor]
-        X -->|direct target| E1[Endpoint A]
+        X -->|borrowed executor| D[Operation backend]
+        X -->|one shot| Cmd[Per-attempt custody]
+        X -->|direct worker| E1[Endpoint A]
         X -->|pool target| P[Optional Pool]
         P --> E1
         P --> E2[Endpoint B]
@@ -29,7 +31,8 @@ flowchart TB
     subgraph Tooling[Explicit build / environment tooling]
         ENV[Env resolution and evidence] --> OBS[Observer acquisition]
         OBS --> IR[Recorded observation data]
-        IR --> COMP[Pure Compiler]
+        IR --> Plan[Coverage and selected operations]
+        Plan --> COMP[Pure Compiler]
         COMP --> GEN[Immutable generated sources and manifest]
     end
     GEN -. ordinary compiled source .-> C

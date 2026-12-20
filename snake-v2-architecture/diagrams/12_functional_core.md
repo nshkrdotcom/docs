@@ -20,7 +20,10 @@ flowchart TD
     end
     subgraph Shell[Effectful local shell]
         App[Host composition / Bridge Context] --> Exec[Executor]
-        Exec --> Reg[Local Registry resolver]
+        Exec --> Direct[Invoke-only backend]
+        Exec --> Pin[Pinned worker]
+        Pin --> Endpoint
+        Exec --> Reg[Full Registry resolver]
         Reg --> Service[Endpoint or Pool Service]
         Service --> Endpoint[Endpoint authority]
         Endpoint --> Bind[Binding]

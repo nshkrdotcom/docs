@@ -2,7 +2,7 @@
 See the [19 December architecture amendment](20261219/README.md) for direct execution, Rust and Python generation, and the minimal source dependency graph. It takes precedence on those topics.
 [Lite and Full source compositions](20261219/lite.md) defines the default starter path. The original product roots below are Full.
 
-SnakeBridge provides the Python FFI. Snakepit manages workers, optional pooling and scoped sessions. An explicit durable submission is called a job.
+Snakepit executes operations. SnakeBridge generates documented Python and Rust calls and lowers them into those operations. The only required executor callback is invoke/3. Read [execution](20261219/execution.md) and [binding generation](20261219/generation.md) first. Worker supervision, resource scopes, scheduling and durable jobs are optional profiles.
 
 ## Durable-job storage decision under review
 
@@ -12,15 +12,17 @@ SnakeBridge provides the Python FFI. Snakepit manages workers, optional pooling 
 
 ## System architecture specification
 
-[Snakepit](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture) is the language-neutral execution and lifecycle substrate for foreign workloads. [SnakeBridge](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture) defines Python interoperability, environments, guest semantics and reproducible binding generation on that substrate. The host application owns its topology and supervision. A direct worker invocation requires neither a pool nor a compiler.
+[Snakepit](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture) is the language-neutral execution and lifecycle substrate for foreign workloads. [SnakeBridge](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture) defines Python and Rust interoperability, environments, guest semantics and reproducible binding generation on that substrate. The host application owns its topology and supervision. A direct worker invocation requires neither a pool nor a compiler.
 
-The architecture supports local and remote Python guests, independently operated services, explicitly owned workers, direct invocation, optional scheduling and scoped foreign objects. The initial execution profile uses authenticated unary gRPC, exclusive leased sessions, serial semantic execution and pull cursors. Additional languages, transports and execution profiles use the neutral interfaces subject to their own negotiated guarantees.
+The architecture supports local and remote Python guests, independently operated services, explicitly owned workers, direct invocation, optional scheduling and scoped foreign objects. The persistent Python reference profile uses authenticated unary gRPC, exclusive leased sessions, serial semantic execution and pull cursors. Additional languages, transports and execution profiles use the neutral interfaces subject to their own negotiated guarantees.
 
 ```mermaid
 flowchart TD
     App[Host application] --> RT[SnakeBridge Runtime]
     RT --> X[Core Executor]
-    X -->|direct| EP[Worker Endpoint]
+    X -->|borrowed| L[Local or remote operation backend]
+    X -->|per attempt| C[One-shot command]
+    X -->|persistent| EP[Worker Endpoint]
     X -->|pooled| P[Pool]
     P --> EP
     EP --> B[Binding]
@@ -40,7 +42,12 @@ Functional arrows describe invocation, deployment and build flows, not source de
 | Repository | Component | Responsibility |
 | --- | --- | --- |
 | Snakepit | `core/snakepit_core` | Portable data, execution ports, request/outcome contracts, eligibility and requirements |
-| Snakepit | `core/snakepit_worker` | Endpoint admission, settlement, scope routes, readiness, drain, owned lifecycle and custody |
+| Snakepit | core/snakepit_lite | Direct executors and optional endpoint connections |
+| Snakepit | core/snakepit_worker | Endpoint admission, settlement, scope routes and drain |
+| Snakepit | core/snakepit_managed | Recoverable lifecycle and custody |
+| Snakepit | extensions/snakepit_sub | Optional volatile custody and one-shot commands |
+| SnakeBridge | apps/snakebridge_lite | Explicit contexts and optional endpoint connections |
+| SnakeBridge | core/snakebridge_channel | Python channel assets |
 | Snakepit | `core/snakepit_pool` | Logical reservations, bounded waiting, selection and derived eligibility |
 | Snakepit | `extensions/snakepit_grpc` | Authenticated transport, protocol framing, leased sessions and fenced loss events |
 | Snakepit | `core/snakepit` | Host composition, symbolic resolution, supervision, management and Telemetry |
@@ -48,9 +55,9 @@ Functional arrows describe invocation, deployment and build flows, not source de
 | SnakeBridge | `core/snakebridge_compiler` | Pure observation normalization, binding Plan, source emission and export comparison |
 | SnakeBridge | `tools/snakebridge_env` | Environment declarations, interpreter resolution, preparation and compatibility policy |
 | SnakeBridge | `tools/snakebridge_observer` | Effectful acquisition, Build, generation tasks and immutable artifact publication |
-| SnakeBridge | `apps/snakebridge` | Public product composition, guest launch and Python channel assets |
+| SnakeBridge | `apps/snakebridge` | Public product composition, guest launch and Full wiring |
 
-Ten component projects form two flat public Hex products, `:snakepit` and `:snakebridge`. The two repositories also contain tooling-only roots and SnakeBridge contains two integration fixtures. An independently installable Python guest wheel/sdist is a separate deployment artifact, not a Hex product or Mix project.
+Lite is the starter source composition. The two Full roots have flat Weld projections. Packaging Lite remains deferred. The independently deployable Python guest is a separate artifact.
 
 ## 2. Skeleton design
 

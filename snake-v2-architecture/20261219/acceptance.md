@@ -1,11 +1,13 @@
 # Minimum release contract for direct execution
 
-The first production claim covers one local BEAM, independent Sub Direct workers, Rust over authenticated loopback and Python over gRPC, on Linux and Windows. Host-owned credentials and approved workloads are assumed. A supported tuple must pass on its actual OS. A stub, an unavailable prerequisite, a skipped case or an empty suite blocks that claim. This is the minimum slice of the [qualification catalogue](../qualification.md). Additional transports, pools, independent recovery, remote authorities and NIFs earn their own claims separately.
+The first managed worker production claim covers one local BEAM, independent Sub Direct workers, Rust over authenticated loopback and Python over gRPC, on Linux and Windows. Host-owned credentials and approved workloads are assumed. A supported tuple must pass on its actual OS. A stub, an unavailable prerequisite, a skipped case or an empty suite blocks that claim. This is the minimum slice of the [qualification catalogue](../qualification.md). Additional transports, pools, independent recovery, remote authorities and NIFs earn their own claims separately.
 
 ## Develop against the following observations
 
 | Gate | Public experiment | Required evidence |
 |---|---|---|
+| P0 · operation | Inject an invoke-only executor in each composition. Call a generated function and attempt unsupported resource controls. | No worker or registry prerequisite. Reject missing capabilities before dispatch. Preserve correlation and uncertainty. |
+| B0 · review | Permute inventories, change only prose, add a public route, request an empty preferred list and include an unsupported signature. | Stable replay, unchanged semantic identity for prose, drift rejection under a pin, explicit empty selection and complete full accounting. |
 | P1 · values and causality | Generate bounded nested values and command histories across two direct clients. Include reserved map keys, explicit bytes, UTF-8, signed extremes and repeated payloads. | Exact values and trace, request and attempt IDs on every reply. The external per-worker history equals admitted effects. |
 | P2 · contention | Park A after admission. Race more callers on A and run B before releasing A. Repeat with different owners and a replacement with the same logical name. | A has one active call and bounded rejection. B progresses. No stale client can dispatch to a replacement. |
 | P3 · certainty | Reject invalid, oversized, unavailable and fenced calls. Then inject semantic failure, deadline, caller loss, corrupt settlement and loss after the effect marker. | No effect before dispatch, one visible effect after. A known guest error is completed. Ambiguity is unknown, never automatically replayed. Late results cannot settle another request. |
