@@ -64,6 +64,10 @@ The scenarios are skeletons. Live execution still requires the managed bootstrap
 
 Doctor tools mode checks the base installation. Ready mode also requires resolved source dependencies. Bridge live mode additionally checks the generated files and staged executable. None is a qualification result. The first dependency resolution, OS runs and detached distribution remain open. Preserve a blocked result until each missing prerequisite or feature is supplied. Never count a filtered offline pass as the entire gate.
 
+## Architecture checks within existing gates
+
+Use [D-27 through D-34](../boundaries.md) to interpret the same observations. P3 rejects a local resource nested in a portable argument before dispatch. B0 reviews the encoding version through the public snapshot view. B1 must refuse an ambiguous pair, expired call or wrong ABI without invoking the selected native function. These cases extend the existing consumer fixtures. Only a newly enabled profile needs its own extra release gates.
+
 ## Expansion beyond the first release
 
 The [ecosystem vision](../vision.md) and [X qualification gates](../qualification.md#x--ecosystem-scale-and-integration-economics) define later breadth and marginal integration-cost evidence. Keep the minimum P/B release contract above intact. Use later cohorts to discover repeatable type mappings, domain facade patterns and reusable execution improvements; do not count emitted but uncompiled or unqualified bindings as ecosystem support. The separate mixed Lite/Full packaging gate remains mandatory before distribution under the [release boundary](lite.md).

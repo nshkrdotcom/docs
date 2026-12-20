@@ -4,6 +4,8 @@
 
 **[Full system](../full-system.md)** · Source map and expansion through pooling, additional languages, durable work and distributed computing.
 
+[Decisions D-27 through D-34](../boundaries.md) and [native Rust architecture](../native-rust.md) govern the execution, compiler and native boundaries of both compositions.
+
 See [operation execution](execution.md), [binding generation](generation.md), [Lite and Full compositions](lite.md), [deployment defaults](composition.md) and [evolving Sub](custody.md) for the detailed contracts.
 
 Architecture amendment for RFC 002. Supersedes the Python-only scope of Bridge and the assumption that the welded default is the minimum deployment. Use the current Python ABI, guest, gRPC binding, managed worker and durable recovery requirements for their respective profiles. Only current-format data is in scope. This is design and skeleton work. No transport has gained qualification.

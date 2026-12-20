@@ -6,6 +6,8 @@
 
 This is the destination for RFC 002. The [first build](initial-build.md) covers one local BEAM with independently managed guests. The map below distinguishes existing source locations from contracts and proposed extensions. None of the diagrams imply runtime qualification.
 
+Keep the [execution boundaries](boundaries.md) and [native ownership rules](native-rust.md) intact when adding profiles.
+
 ## Three decisions a consumer makes independently
 
 | Decision | Choices | Example |

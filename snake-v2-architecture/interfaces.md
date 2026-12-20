@@ -232,3 +232,7 @@ The [ecosystem vision](vision.md) scales the existing interfaces, not the number
 ## 9. Foundational interfaces (D-17–D-26)
 
 [Foundations](20261219/foundations.md) defines the canonical revised contracts. `Operation.ref` is the authoritative pair (or nil in an explicitly trusted dynamic/control profile); `Requirements` contains only constraints. `Admission.check(request, authority, evidence, grant)` compares current evidence and the exact request. The grant is local policy, not wire credentials. `OperationIR` is Bridge-owned and never imported into Pit. `Surface.emit/2` consumes the reviewed plan. `Core.DataPlane` and `ExecutionProfile` are optional design shapes. Resource scope/handle fields use neutral lifetime-domain fences. The gRPC body carries the explicit ref; the frame/session worker identity does not change. See [identity and extension](20261219/foundations.md#identity-and-extension) for version labels.
+
+## 10. Public and internal boundaries
+
+[Implementation decisions](boundaries.md) define the public surface. `Executor.check/2` consumes host-supplied exported callback pairs. Only `invoke/3` is mandatory. The optional protocol engine contract is internal. `Surface.review/1` exposes the review ID and library reports. Consumers pass the original opaque snapshot to emission. The paired [Rust SDK](native-rust.md) owns the checked handoff to generated dispatch. Its in-memory structs have no foreign layout guarantee.

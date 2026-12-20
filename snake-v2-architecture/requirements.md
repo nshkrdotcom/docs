@@ -136,3 +136,7 @@ An acknowledged job survives a BEAM restart. A surviving worker can finish durin
 ## Foundational constraints (D-17–D-26)
 
 FND-01 emit from one reviewed plan; FND-02 bind current grants to the actual operation and request; FND-03 fence resources by lifetime domain, not mandatory worker; FND-04 explicit language adapters; FND-05 separate semantic types and storage/transfer; FND-06 origin/item/projection and exact pair membership; FND-07 canonical independently composable generated packages; FND-08 preserve causal semantics across distinct lifecycles; FND-09 conjoin hard requirements and separate reservations; FND-10 versioned recipes and semantic upgrade review. See [foundations](20261219/foundations.md). These constrain future expansion without requiring implementation of all profiles in the minimum release.
+
+## Implementation invariants (D-27 through D-34)
+
+Apply the [review rule](boundaries.md#review-rule-for-future-changes) when evolving the public API, functional cores, compiler, admission, protocol or custody. Apply the [native profile gates](native-rust.md#before-enabling-a-new-native-profile) before enabling a new execution or storage mode. These obligations preserve the [first-build scope](initial-build.md).

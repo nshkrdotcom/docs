@@ -12,6 +12,10 @@ See where pools, other languages, recovery, streams, large data and multi-BEAM e
 
 Both guides describe implementation targets. The repositories are architecture skeletons. The [release contract](20261219/acceptance.md) defines the evidence needed before claiming support.
 
+**[3 · Decisions before implementation](boundaries.md)** · [Native Rust architecture](native-rust.md)
+
+Follow D-27 through D-34 for ownership, dependency direction, execution and compiler identities. The native guide covers crate design, memory, concurrency and FFI.
+
 ## Architecture decisions
 
 Snakepit executes operations. SnakeBridge generates documented Python and Rust calls and lowers them into those operations. The only required executor callback is `invoke/3`. Worker supervision, resource scopes, scheduling and durable jobs are optional profiles.

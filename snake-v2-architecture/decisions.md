@@ -212,3 +212,18 @@ Hard constraints combine by conjunction; conflicts refuse rather than overwrite.
 ## D-26. Reusable integration recipes and semantic upgrades
 
 Version-scoped recipes are review inputs, not authority. Distinguish common semantic mappings, domain facades, qualification evidence and artifact approval. Compare semantic/public changes separately from documentation and build changes. Measure marginal integration effort. See [foundations](20261219/foundations.md#5-ecosystem-distribution-and-contributions).
+
+## Implementation boundaries · D-27 through D-34
+
+The [decision rationale and qualification criteria](boundaries.md) apply to Lite and Full.
+
+| Decision | Commitment |
+|---|---|
+| [D-27](native-rust.md) | Native libraries remain usable independently of deployment adapters. |
+| D-28 | Supply facts to the functional cores. Isolate protocol transitions from I/O. |
+| D-29 | Give each resource domain a single owner, epoch and destruction order. |
+| D-30 | Keep application, extension and internal APIs distinct across Mix and Cargo. |
+| D-31 | Require explicit transitions through validation, admission and dispatch. |
+| D-32 | Bound execution and account separately for physical cessation. |
+| [D-33](boundaries.md#callable-fingerprints) | Preserve one reviewed snapshot and version callable identities separately from build artifacts. |
+| [D-34](native-rust.md#before-enabling-a-new-native-profile) | Establish memory, scheduler, allocator and unwind obligations per native profile. |

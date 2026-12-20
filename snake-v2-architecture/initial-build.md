@@ -8,6 +8,8 @@
 
 **Develop against the [contract suite by implementation stage](20261219/acceptance.md#which-test-guides-the-next-implementation).** Start with neutral properties and generation. Use the same public scenarios on real guests as each route comes online. A missing prerequisite keeps its release gate open.
 
+The [execution and compiler decisions](boundaries.md) and [native Rust design](native-rust.md) govern the skeletons below. Optional native profiles remain outside this matrix.
+
 ## What makes this path simple?
 
 One BEAM owns the work. The host supplies a supervisor and chooses each instance explicitly. Each managed client pins one endpoint for its lifetime. One worker executes one call at a time. Start another client for independent progress. There is no registry lookup, pool checkout, durable queue, restart adoption or compiler on this call path.
