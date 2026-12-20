@@ -41,7 +41,7 @@ Remote guest address and remote BEAM authority are separate choices. Lite pins o
 
 ## Weld and release boundary
 
-Keep two independent roots in each repo. Source dependencies are authoritative now. The existing flat projections describe Full only. Record Lite root selection without creating package versions, publishing variants or changing default Weld output. A future release must either publish shared leaves once or enforce mutually exclusive complete pairs. Two flat artifacts embedding Core or Runtime cannot coexist in one VM. Check closure, duplicate modules, assets and optional dependency leakage before choosing a scheme. No Lite dependency may be rewritten to the full snakepit package by a publication script.
+Keep two independent roots in each repo, and require Lite and Full to coexist in one consumer dependency graph. Each shared OTP app, module and private asset must retain one canonical source owner across both compositions. Mutually exclusive overlapping packages are rejected: two flat artifacts embedding Core or Runtime cannot coexist in one VM. Current flat Weld projections and staged dependency rewrites remain isolated Full research fixtures only and are blocked from release publication until a detached mixed consumer verifies duplicate-owner absence. No Lite dependency may be rewritten to the full snakepit package by a publication script.
 
 Mandatory parity covers generated calls, causality, wrong peer, stale ownership, denial, deadline, lost settlement and sibling isolation. Full alone adds pool contention, registry restart, durable jobs and recovery. A missing implementation is a blocked gate. See [acceptance](acceptance.md).
 

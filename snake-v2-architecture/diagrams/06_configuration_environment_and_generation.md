@@ -29,7 +29,7 @@ Both products follow the [configuration standard](../configuration.md): one owni
 | `Env.Evidence` | Env | Portable facts with provenance; not certification |
 | Preparation plan | Env provider | Explicit commands/options for later application-owned preparation |
 | Observation environment | Compiler data schema | Interpreter/observer/API facts actually recorded |
-| Compatibility approval | Env host policy | Specific generation and current worker fence approved for execution |
+| Compatibility approval | Env host policy | Specific deployment, authority (service epoch or worker fence) and operation-contract map approved for execution |
 
 Provider names: `:existing`, `:venv`, `:uv`. `resolve` selects an explicitly given interpreter; `preparation_plan` describes explicit effects without running an installer. Existing interpreter path may be selected by absolute path or explicit PATH name. Rich provisioning, lock/hardware selection and diagnostics are implementation features behind this boundary.
 
@@ -54,20 +54,19 @@ The named insecure loopback option is a local test exception; use TLS for remote
 ```mermaid
 flowchart TD
     OE[Observation evidence] --> P[Compiler Plan]
-    P --> G[Generated descriptor: ABI + generation ID]
-    OE --> H[Host Env.Compatibility policy]
-    WF[Current worker / epoch / incarnation / session evidence] --> H
-    H --> A[Approved fences per generation]
-    A --> C[Context.generation_approvals]
+    P --> G["Generated descriptor: ABI + operation_id + interface_id"]
+    OE --> H[Host Env.Compatibility / admission_policy]
+    WF["Current authority (service epoch or worker fence) + deployment evidence"] --> H
+    H --> A[Trusted Admission.Evidence + Admission.Grant]
     G --> R[Runtime]
-    C --> R
-    R --> Q[Neutral requirements with approved fence intersection]
-    Q --> Pool[Optional selection filter]
-    Pool --> E[Endpoint final admission]
+    R --> Q[Requirements with per-operation contract and optional isolation]
+    Q --> Pool[Optional advisory selection filter]
+    Pool --> E[Executor / Endpoint Admission.check]
     Q --> E
+    A --> E
 ```
 
-Generated code does not embed mandatory observation-machine paths, platform, GPU labels or Python patch version. It carries ABI 2, exact semantic lowering information and generation identity. Host policy may approve the same generation on several environments. `Env.Compatibility.approve/4` uses the generation, current endpoint fence and evidence; `approvals/1` builds generation-to-fences data. A Context with `generation_approvals:` enforces the generation match, and Runtime intersects with any explicit approved fences. If policy is omitted, structural-only execution is permitted; that is not evidence of compatibility. Host refreshes approvals when evidence/policy changes. Current fence includes authority, epoch, worker, incarnation and session; stale approval cannot select a new incarnation silently. Scoped calls remain pinned, and cleanup is not blocked by ordinary suitability constraints.
+Generated code does not embed `generation_id`, mandatory observation-machine paths, platform, GPU labels or Python patch version into per-call descriptors. Each generated operation carries its language ABI, semantic lowering and independent `operation_id` and `interface_id`. `Env.Compatibility.approve/5` evaluates a deployment, current authority (`authority_id` and `authority_epoch` for a service, or full worker fence for a worker) and `operation_id => interface_id` contract map against recorded evidence. At dispatch, the executor or worker `admission_policy` supplies current `Core.Admission.Evidence` and `Grant` to `Core.Admission.check/4`. Peer capability advertisements confer no permission, external isolation requirements refuse embedded execution, and missing or stale grants reject before dispatch. Scoped calls remain pinned, and cleanup is not blocked by ordinary deployment revocation.
 
 Core uses bounded exact/nested-map matching rather than arbitrary package-version logic in Core. Host/Env decides policy; Endpoint verifies local admission, Guest enforces remote trust. Claims are not remote credentials or cryptographic attestation.
 
@@ -79,7 +78,7 @@ flowchart TD
     Raw --> IR[Pure normalization: semantic facts, availability and signatures]
     Sel[Explicit selections and namespace / ownership options] --> P[Canonical Plan]
     IR --> P
-    P --> Id[Compiler identity + ABI + semantic interface digest to generation ID]
+    P --> Id[Compiler identity + ABI + canonical plan digest to generation ID]
     P --> Emit[Pure source emitter]
     Id --> Emit
     Emit --> Write[Build writes new immutable output tree]

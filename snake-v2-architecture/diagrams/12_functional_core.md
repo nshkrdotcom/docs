@@ -44,7 +44,7 @@ The arrows between pure and effectful layers describe data exchange, not source 
 | `Operation`, `Value`, `Contract` | Bounded language-neutral operation/data domain | Python semantics, serialization I/O |
 | `Request`, `Trace` | Correlated invocation and remaining duration | Clock, ID allocation, retry orchestration |
 | `Attempt`, `Outcome`, `Error` | Deterministic pending/possible-dispatch/settled transitions and result/error data | Physical admission, cancellation, reclamation |
-| `Eligibility`, `Requirements` | Derived structure and pure matching | Live capacity, readiness authority, global placement |
+| `Eligibility`, `Requirements`, `Admission` | Advisory suitability matching plus pure dispatch verification of authority, deployment evidence, isolation and host grant | Live capacity, readiness authority, policy storage, global placement |
 | `Scope`, `Handle` | Owner and fenced resource identities | Resource table, PID monitor, authorization of the holder |
 | `Publication` | Effect-local owner/result/confirmation handoff | Portable or durable receipt, recovery ledger |
 | `Executor` | Portable-target execution port | Particular resolver implementation |

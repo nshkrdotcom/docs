@@ -6,7 +6,7 @@ The source graph is an enforced architectural boundary. Dependency arrows below 
 
 ## 1. Repository roots
 
-Each repository has a tooling root, a Lite starter and a Full composition. Integration consumers select their own dependencies. Only Full currently has a flat projection. See [source roots and release constraints](../20261219/lite.md). Python distribution and Rust guest builds have their own artifact identities.
+Each repository has a tooling root, a Lite starter and a Full composition. Lite and Full must coexist in one consumer dependency graph with one canonical owner per shared OTP app, module and private asset. Current flat Weld projections remain isolated Full research fixtures only and are blocked from release publication. See [source roots and release constraints](../20261219/lite.md). Python distribution and Rust guest builds have their own artifact identities.
 
 ## 2. Source dependency graph
 
@@ -74,7 +74,7 @@ flowchart LR
 
 The authored Runtime `mix.exs` has a fixed dependency `{:snakepit_core, path: "../../../snakepit/core/snakepit_core"}`. Bridge `scripts/prepare_publication.py` creates a new content-addressed stage beneath `.publication/`, substitutes exactly that declaration with `{:snakepit, "~> 1.0.0"}`, and checks authored staged files on reuse. The authored checkout remains unchanged. The root wrapper invokes actual Weld with the staged root. This is an explicit source adaptation, not an unsupported manifest key, app alias, environment selector or `MIX_ENV`-based product switch. Publication qualification exercises actual Weld projection and native consumers.
 
-The two flat manifests select `core/snakepit` and `apps/snakebridge`. Private component closures flatten to their respective product. Blitz/Weld remain tooling-only. Projection guards exclude all private component application identities from the public dependency closure. Detached consumers must observe public app identities only, correct asset ownership, one copy of neutral modules, and ordinary public version constraints.
+The two flat manifests select `core/snakepit` and `apps/snakebridge` as isolated Full research fixtures only; shipping releases must preserve canonical shared-leaf ownership across Lite and Full rather than publishing overlapping flat closures. Blitz/Weld remain tooling-only. Projection guards exclude all private component application identities from the fixture closure. Detached consumers must observe public app identities only, correct asset ownership, one copy of neutral modules, and ordinary public version constraints.
 
 ### Research question for the first weld
 
