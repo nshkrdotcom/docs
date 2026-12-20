@@ -35,6 +35,8 @@ flowchart TD
         BL --> PL
         SB --> SP
         SB --> CH[snakebridge_channel]
+        CH --> RT
+        CH --> EN
         SB --> CP[snakebridge_compiler]
         SB --> EN[snakebridge_env]
         SB --> OB[snakebridge_observer]

@@ -27,7 +27,7 @@ SnakeBridge owns observers, language runtimes, guests and Rust-specific NIF emis
 | CLI | One Sub session per attempt, declared argv codec, independent output bounds and exit mapping. Dispatch may occur at spawn. No live objects |
 | embedded | Rust NIF only, deferred. Explicit executor with no Sub. Build typed adapters separately from network code |
 
-No universal handshake for CLI or embedded execution. No shared dynamic atom registry. One direct instance owns one supervised session, isolated credentials, budget, queues and endpoint. Connect one release repeatedly for N independent sessions. Mix languages by composing instances in the host supervisor. A failed start cannot rebind an existing context. Select a pool through a separately created context when needed. Per-instance start, drain, pin and stop are then replaced by pool management, while generated calls stay identical. Deferred effects return a Core.Error with code :not_implemented and a stable feature label. Never fall back to another route.
+No universal handshake for CLI or embedded execution. No shared dynamic atom registry. One persistent worker instance owns one supervised session, isolated credentials, budget, queues and endpoint. Connect one release repeatedly for N independent sessions. Mix languages by composing instances in the host supervisor. A failed start cannot rebind an existing context. Select a pool through a separately created context when needed. Per-instance start, drain, pin and stop are then replaced by pool management, while generated calls stay identical. Deferred effects return a Core.Error with code :not_implemented and a stable feature label. Never fall back to another route.
 
 ## Identity and recovery
 

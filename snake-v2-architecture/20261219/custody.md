@@ -2,12 +2,13 @@
 
 [Architecture amendment](README.md) · [Execution](execution.md)
 
-The word direct has two independent uses. Worker.Direct routes to one endpoint. Sub Direct controls a process for a VM lifetime. A direct call can use a persistent service. A pool can manage volatile subprocesses. Neither choice determines framing, language or whether an invocation is a durable job.
+A borrowed executor needs no process custody. For a managed guest the word direct has two independent uses. Worker.Direct routes to one endpoint. Sub Direct controls a process for a VM lifetime. A direct call can use a persistent service. A pool can manage volatile subprocesses. Neither choice determines framing, language or whether an invocation is a durable job.
 
 ## Composition points
 
 | Host selects | Minimum source additions | What changes at runtime |
 |---|---|---|
+| Borrowed backend | Core and the supplied executor | Invoke directly. No acquisition or shutdown protocol |
 | Existing guest | Worker and selected binding | Authenticate, attach and pin |
 | VM-bound child | extensions/snakepit_sub plus sibling sub/apps/sub | Host owner holds Sub handle, monitors and revokes, binding attaches to authenticated launch |
 | Recoverable launch with reclaim | Future Sub provider for Worker.Lifecycle.Provider | Persist intent, reconcile, inspect and reclaim under exclusive authority before replacement |
