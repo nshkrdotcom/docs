@@ -126,3 +126,7 @@ Produce conservative `@spec` declarations and docs from the same binding Plan, w
 ## G08 — ABI conformance evolution
 
 **Owner: Compiler/Runtime**. Use versioned data descriptors (ABI 2), namespace and context/args/kwargs/receiver ABI, immutable generation ID and explicit rejection of unsupported versions. Use shared conformance fixtures across dynamic and generated paths, value/activity profiles and version evolution. No separate ABI Mix project. ABI, protocol, observation schema and environment compatibility are independent.
+
+## Multilingual reuse boundary
+
+These Python capability proposals retain Python-specific meaning. For the wider [integration factory](../vision.md#4-scale-the-integration-factory-not-the-number-of-bespoke-bridges), share the review/plan/emission workflow, artifact discipline and conformance method with Rust and later frontends; do not impose Python receivers, kwargs, scopes or interpreter discovery on other languages. Keep domain-specific lowering and genuinely unsupported semantics explicit. Use [binding generation](../20261219/generation.md) as the current amendment and [X qualification](../qualification.md#x--ecosystem-scale-and-integration-economics) for broader integration claims.

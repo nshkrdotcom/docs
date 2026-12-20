@@ -106,3 +106,22 @@ flowchart LR
 ```
 
 Assembly copies canonical source into a generated stage, not a second maintained implementation. It includes schema identity, dependency declaration and entry point. Actual wheel/sdist build remains a separate qualification step. Observer, Compiler and BEAM tooling are not included in this Python artifact. Runtime guest paths remain independently resolved in source and projected forms. See [source graph](02_source_graph_and_weld.md) for asset owners and [validation](../qualification.md) for execution evidence.
+
+## 6. Integration reuse feedback
+
+The [ecosystem scaling strategy](../vision.md) adds a feedback loop at build and qualification time, not a runtime service or a new compilation hook.
+
+```mermaid
+flowchart LR
+    D[Pinned library declaration] --> E[Bounded observation evidence]
+    E --> P[Reviewed plan and exclusions]
+    P --> A[Bindings, adapters and docs]
+    A --> Q[Compile and native differential tests]
+    Q --> R[Qualified profile evidence]
+    Q -->|reusable gap| F[Shared frontend or backend improvement]
+    F --> P
+    Q -->|domain gap| G[Reviewed facade or exclusion]
+    G --> P
+```
+
+Per-operation identity, generation, artifact integrity and deployment approval remain independent. The evidence ledger distinguishes discovery, emission, compilation and actual profile qualification. The next integration reuses improved tooling without gaining automatic authorization or compatibility. See [X qualification](../qualification.md#x--ecosystem-scale-and-integration-economics).

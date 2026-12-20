@@ -4,12 +4,14 @@
 
 The diagrams specify the structural, behavioral and deployment models of Snakepit and SnakeBridge. Together they describe the skeleton's ten-component architecture, neutral execution ports, OTP authority, foreign semantics, wire protocol, custody and generated artifacts. Future execution profiles are defined in [future capabilities](../future/README.md).
 
+The [ecosystem vision](../vision.md) adds the ecosystem-level view in [01](01_system_overview.md) and the integration-reuse feedback in [06](06_configuration_environment_and_generation.md). Existing diagrams remain the detailed technical views for their selected profiles.
+
 ## Diagram index
 
 | Chapter | Coverage |
 | --- | --- |
 | [01 — System overview](01_system_overview.md) | System context, functional layers, deployment, independent configuration dimensions and extension boundaries. |
-| [02 — Source graph and Weld](02_source_graph_and_weld.md) | Lite and Full source compositions, dependency direction, two flat Hex products, tooling and guest asset ownership. |
+| [02 — Source graph and Weld](02_source_graph_and_weld.md) | Lite and Full source compositions, dependency direction, isolated flat Full fixtures, canonical shared ownership, tooling and guest assets. |
 | [03 — Execution paths](03_execution_paths.md) | Direct, pooled and scoped invocation; eligibility, final admission, resource affinity and drain. |
 | [04 — Runtime ownership and supervision](04_runtime_ownership_and_supervision.md) | OTP composition, logical references, failure domains, recovery stores and process-state ownership. |
 | [05 — Distribution and failure boundaries](05_distribution_and_failure_boundaries.md) | Portable identity versus placement, execution outcomes, binding loss, compatibility and distributed authority boundary. |

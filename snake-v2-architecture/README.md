@@ -4,6 +4,12 @@ See the [19 December architecture amendment](20261219/README.md) for direct exec
 
 Snakepit executes operations. SnakeBridge generates documented Python and Rust calls and lowers them into those operations. The only required executor callback is invoke/3. Read [execution](20261219/execution.md) and [binding generation](20261219/generation.md) first. Worker supervision, resource scopes, scheduling and durable jobs are optional profiles.
 
+## Vision: the BEAM as an ecosystem of ecosystems
+
+SnakeBridge is a compiler for integrating foreign software ecosystems; Snakepit is the composable execution substrate for those integrations. The BEAM remains the application's orchestration and supervision foundation. The strategic opportunity is to make choosing Elixir independent of having to recreate Rust, Python and other ecosystems in Elixir: reduce the marginal cost of integrating each foreign library while preserving its semantics and selecting honest execution guarantees.
+
+Read the [ecosystem vision and scaling strategy](vision.md) for Rust-first library cohorts, the integration factory, distribution and measurable adoption criteria. This is an ambition supported by the RFC 002 design, not a claim that the skeleton is qualified or that foreign execution has no physical trade-offs. A NIF still shares the VM fault domain, an external call still pays its transport cost, and some libraries need reviewed facades.
+
 ## Durable-job storage decision under review
 
 **Required behavior.** An acknowledged job remains discoverable after a BEAM restart. A surviving worker can finish it and publish its result while the host is down. If the worker dies after a possible side effect and before recording the outcome, recovery reports `unknown` and never silently replays the job.
@@ -57,7 +63,7 @@ Functional arrows describe invocation, deployment and build flows, not source de
 | SnakeBridge | `tools/snakebridge_observer` | Effectful acquisition, Build, generation tasks and immutable artifact publication |
 | SnakeBridge | `apps/snakebridge` | Public product composition, guest launch and Full wiring |
 
-Lite is the starter source composition. The two Full roots have flat Weld projections. Packaging Lite remains deferred. The independently deployable Python guest is a separate artifact.
+Lite is the starter source composition. The current Full flat Weld projections are isolated research fixtures, not release candidates. Lite and Full must coexist with canonical shared module, OTP app and private asset ownership before publication; exact package partitioning remains open. See [the release boundary](20261219/lite.md). The independently deployable Python guest is a separate artifact.
 
 ## 2. Skeleton design
 
@@ -65,7 +71,8 @@ The skeleton defines the complete structural and behavioral foundation of both p
 
 | Document | Scope |
 | --- | --- |
-| [Architecture contracts](decisions.md) | D-01–D-15: decomposition, configuration, authority, execution, trust and generation |
+| [Ecosystem vision and scaling strategy](vision.md) | Product thesis, Rust-first cohorts, contribution workflow, evidence and marginal integration cost |
+| [Architecture contracts](decisions.md) | D-01–D-16: decomposition, configuration, authority, execution, trust, generation and integration scale |
 | [System requirements](requirements.md) | Capability requirements and C01–C12 safety invariants |
 | [Interfaces and contract identities](interfaces.md) | Neutral request, publication, wire, custody, Python ABI and generation identities |
 | [Configuration standard](configuration.md) | Owning definitions, validation, precedence, immutable per-instance values, defaults and secrets |
@@ -91,7 +98,7 @@ The skeleton defines the complete structural and behavioral foundation of both p
 
 ## 4. Fundamental guarantees
 
-- **One physical admission owner.** Endpoint is authoritative. Pool reservations and structural suitability are not physical admission. Only positively rejected unscoped selection may be retried within its original budget.
+- **One physical admission owner.** The selected backend is authoritative; Endpoint is that owner for the worker profile. Pool reservations and structural suitability are not physical admission. Only positively rejected unscoped selection may be retried within its original budget.
 - **Separate authority and placement.** Portable targets and resource fences do not contain local process references. The guest may run on another host; one BEAM authority owns initial routing.
 - **Independent execution, delivery and cleanup truth.** Unknown execution is never safe replay. Unknown resource publication retires the affected session by default. Loss of a lease or local process is not proof of remote cessation.
 - **One foreign resource authority.** Guest owns objects and managed activities; Endpoint owns caller and scope association. Revocation precedes finalization; arbitrary finalizers are not implicitly replayed.

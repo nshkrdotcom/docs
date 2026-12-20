@@ -224,3 +224,7 @@ The independent Python wheel/sdist contains the guest and channel. Its release m
 [Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
 
 Snakepit composition exposes submit, read-only lookup by submission key, status, result and cancel against an explicit store. Bridge lowers a module call into a strict-copy operation. A durable ID belongs to that store. See the [single-host job contract](local-jobs.md).
+
+## Ecosystem integration boundary
+
+The [ecosystem vision](vision.md) scales the existing interfaces, not the number of core ports. A library declaration and its recorded inventory feed the reviewed plan and immutable generated artifacts; per-operation `operation_id` and `interface_id` remain independent of wrapper names, sibling exports, generation and deployment. Runtime consumes the contract, not the observation tooling. New language frontends own their semantic lowering; backends own actual execution and applicable optional facilities; the host supplies trusted evidence and grants. No common object model, runtime plugin registry, mandatory worker lifecycle or shared transfer mechanism follows from the common operation contract. See [D-16](decisions.md#d-16-industrialize-foreign-integration-without-imposing-universal-machinery) and [X qualification](qualification.md#x--ecosystem-scale-and-integration-economics).

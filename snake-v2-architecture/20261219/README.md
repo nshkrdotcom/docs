@@ -6,11 +6,15 @@ Start with [direct deployments, generated docs and identity](composition.md) for
 See [evolving Sub](custody.md) for optional Mix composition, deployment policy and future reclaim versus adoption.
 Architecture amendment for RFC 002. Supersedes the Python-only scope of Bridge and the assumption that the welded default is the minimum deployment. Use the current Python ABI, guest, gRPC binding, managed worker and durable recovery requirements for their respective profiles. Only current-format data is in scope. This is design and skeleton work. No transport has gained qualification.
 
+## Why this amendment matters
+
+The [ecosystem vision](../vision.md) is to decouple application architecture from the library ecosystem. Operation-centric execution makes the simple path independent of worker machinery; the binding compiler turns approved foreign interfaces into reusable Elixir integrations. Rust-first expansion and Python parity are the initial forcing functions. Build shared type mappings, emission, documentation and qualification once and reuse them across library families. The goal is a shrinking marginal cost of integration, not a large count of unqualified wrappers.
+
 ## What a consumer buys
 
 Menu Nook chooses what to collect, grants access, handles revocation and translates results into authorized evidence. Jarvis never imports a collector. Glim is a Windows observation library in Menu Nook. It understands the difference between file replacement and byte equality. Neither Snake project should understand that distinction.
 
-A consumer with a CLI and a stable exit convention can use Sub alone. A Rust library consumer selects exports once, builds a guest and imports generated functions taking an explicit context. A Python consumer keeps the vLLM/DSPex workflow of declaring a library and compiling wrappers. Both can invoke a single endpoint without starting a registry, pool, scheduler, database, environment manager or runtime compiler.
+A consumer with a CLI and a stable exit convention can use Sub alone. A Rust library consumer selects exports once, builds a guest and imports generated functions taking an explicit context. A Python consumer keeps the vLLM/DSPex workflow of declaring a library and compiling wrappers. Both can invoke through a suitable backend without starting a registry, pool, scheduler, database, environment manager or runtime compiler. A copied operation needs no endpoint unless its selected backend uses one.
 
 | Decision | Owner | Binding commitment |
 |---|---|---|
@@ -30,7 +34,7 @@ A consumer with a CLI and a stable exit convention can use Sub alone. A Rust lib
     optional managed profile -> Direct session owner -> Sub
     build only: observer -> Bridge Compiler -> Elixir + guest dispatch
 
-Use Runtime, Core and an explicit executor for the smallest generated call. The Lite roots supply acquisition helpers. Add Worker for persistent connections. Only a worker context pins an endpoint. No per-call lookup or duplicate admission process. A shared process can implement both session ownership and binding I/O if it never blocks revocation on data. Keep pools, Jobs, systemd operations, grpc, Python tooling and SQLite out of the required graph. Worker currently contains systemd source. No systemd service is needed. Lite and Full must coexist in one dependency graph with a single canonical owner per shared OTP app, module and private asset. Current flat Weld roots remain isolated Full fixtures blocked from release publication. Never load duplicate Core or Runtime modules from two artifacts.
+Use Runtime, Core and an explicit executor for the smallest generated call. The Lite roots supply acquisition helpers. Add Worker for persistent connections. Only a worker context pins an endpoint. No per-call lookup or duplicate admission process. A shared process can implement both session ownership and binding I/O if it never blocks revocation on data. Keep pools, Jobs, systemd operations, grpc, Python tooling and SQLite out of the required graph. Systemd custody belongs to the optional Managed profile. No systemd service is needed for the minimum graph. Lite and Full must coexist in one dependency graph with a single canonical owner per shared OTP app, module and private asset. Current flat Weld roots remain isolated Full fixtures blocked from release publication. Never load duplicate Core or Runtime modules from two artifacts.
 
 ## Build sequence
 
@@ -39,6 +43,8 @@ Use Runtime, Core and an explicit executor for the smallest generated call. The 
 3. Glim supplies typed Windows operations. Start with foreground and separately authorized file sampling after a Watchexec hint. Keep the old hint receipt independent. Invalidate on pause, session lock or owner loss. Require real Windows teardown and late-reply rejection before enabling collection. Add bounded event delivery when continuous observations require it.
 4. Add a document operation outside Glim using the same generator and runtime. Use Python gRPC for a Python-specific analysis. The comparison is how much integration code remains in each consumer, especially codecs, process management and failure handling.
 5. Add other backends only against real requirements. Preserve a separate profile for in-process native execution. Do not gate these steps on pools, durable jobs, independent Sub or new packaging.
+
+After these slices, expand through the [representative library cohorts and staged roadmap](../vision.md#7-roadmap-earn-breadth-by-increasing-reuse). Measure shared versus library-specific work at each step; a new frontend is justified by evidence of reuse rather than language count. These expansion goals do not add prerequisites to the minimum release contract.
 
 The first architecture failure would be requiring every new crate to implement a protocol or supervisor. The second would be needing a Python installation or grpc dependency to compile a Rust-only client. The third would be silently weakening cancellation, ownership or dispatch certainty when changing transport.
 

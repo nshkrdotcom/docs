@@ -2,6 +2,26 @@
 
 [Architecture index](../README.md) · [Architecture contracts](../decisions.md)
 
+## 0. Ecosystem-level view
+
+The [ecosystem vision](../vision.md) puts the BEAM application in control of specialized foreign capabilities. The following map expresses responsibilities and candidate deployment profiles, not runtime dependencies or current qualification.
+
+```mermaid
+flowchart TD
+    L[Rust, Python and future library ecosystems] --> C[SnakeBridge observation, review and generation]
+    C --> A[Documented Elixir interfaces and typed adapters]
+    H[OTP application and host policy] --> A
+    A --> P[Snakepit operation and requirements]
+    H -->|trusted evidence and grants| P
+    P --> I[Invoke-only local backend]
+    P --> S[One-shot process]
+    P --> W[Persistent worker or pool]
+    P --> R[Independent service]
+    Q[Optional scopes, streams, custody and jobs] -. selected by profile .-> P
+```
+
+The following detailed diagram describes the persistent Python reference profile among these choices.
+
 ## 1. One system, independent execution and language semantics
 
 ```mermaid

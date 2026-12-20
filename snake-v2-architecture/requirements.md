@@ -12,11 +12,24 @@ D-identifiers refer to [architecture contracts](decisions.md); C-identifiers spe
 | Independently managed guest | Attached endpoint, exclusive guest lease, no inferred OS kill authority | D-07, D-09 |
 | Verified owned worker | Explicit Systemd provider and durable custody; portable development via attachment | D-09 |
 | Independent source boundaries | Lite and Full roots with shared leaves. no leaf external deps in Core/Worker/Pool; pure Compiler | D-02 |
-| Two public Hex products | Fixed authored graph; explicit publication stage; real flat Weld manifests | D-04 |
+| Canonical public package ownership | Lite and Full coexist; current flat Full projections remain isolated fixtures; final package partition is deferred | D-02, D-04, D-16 |
 | Host application owns OTP supervision | Explicit Runtime options, symbolic resolver reference, no autonomous Bridge tree | D-05 |
 | Portable identity, trace and deadlines | Bounded types, duration budgets, fenced session and resource identity | D-01, D-07, D-15 |
 | Centralized explicit configuration | Same owning-schema/default/validation/precedence convention per product; no redundant aliases or ambient product config | D-03 |
 | Evidence of source, projected and consumer forms | Distinct native/source, real transport and actual projection/consumer checks | [Qualification](qualification.md) |
+
+## Integration scale requirements
+
+These structural requirements support the [ecosystem vision](vision.md); the breadth targets in that document are proposed expansion, not part of the minimum managed-worker release.
+
+| ID | Requirement | Contract / owner |
+| --- | --- | --- |
+| X01 | Minimal copied-operation path | Invoke-only backend needs no synthetic worker, session, scope, registry, framing or unselected facilities; D-01, D-16 |
+| X02 | Reusable integration pipeline | Bounded evidence, reviewed plan, paired emission, docs and coverage; distinct language semantics and per-operation identities; Bridge, D-13, D-16 |
+| X03 | Compatible backend choice | Same semantic contract where demonstrable; independent deployment approval, isolation and lifecycle guarantees; Pit and host, D-01, D-06 |
+| X04 | Composable distribution | One canonical owner per shared OTP app, module and private asset; detached mixed-root consumer; D-02, D-04 |
+| X05 | Honest integration coverage and economics | Record exclusions and separate observed/emitted/compiled/qualified coverage, authored domain versus mechanical glue, and upgrade effort; D-16 |
+| X06 | Native semantics and extension locality | Native differential oracles, explicit facades and profile-specific limits; no language-specific neutral Core changes simply to add a frontend; D-11, D-13, D-16 |
 
 ## Future capability requirements
 

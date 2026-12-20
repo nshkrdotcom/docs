@@ -39,6 +39,10 @@ Core owns pure admission and portable identity. A workflow trace is independent 
 
 Remote guest address and remote BEAM authority are separate choices. Lite pins only local BEAM endpoints, even for remote guests. Full retains the placement selector and can later supply an authenticated resolver. Membership, clock accounting, transport authentication and concurrent ownership transfer remain effect boundaries. No distributed mode is enabled.
 
+## Adoption without dependency lock-in
+
+Lite and Full are composition conveniences, not competing foreign-integration ecosystems. Keep generated calls and operation contracts independent of the selected root. A library author should not force downstream consumers to choose between mutually exclusive package families. The [ecosystem vision](../vision.md#6-distribution-and-adoption) therefore relies on a real mixed-dependency consumer, canonical app/module/asset ownership and independently selectable build and runtime closures. Measure the minimal closure separately from Full. Keep the release boundary below authoritative.
+
 ## Weld and release boundary
 
 Keep two independent roots in each repo, and require Lite and Full to coexist in one consumer dependency graph. Each shared OTP app, module and private asset must retain one canonical source owner across both compositions. Mutually exclusive overlapping packages are rejected: two flat artifacts embedding Core or Runtime cannot coexist in one VM. Current flat Weld projections and staged dependency rewrites remain isolated Full research fixtures only and are blocked from release publication until a detached mixed consumer verifies duplicate-owner absence. No Lite dependency may be rewritten to the full snakepit package by a publication script.

@@ -15,3 +15,7 @@ The execution, ownership, lifecycle, wire, semantic and generation contracts in 
 Core declares portable data, pure validation and the execution ports. Worker owns admission and local scope routes; Pool owns selection state; bindings own transport; guest owns foreign resources; Env owns interpreter resolution; Observer owns acquisition and Build; Compiler owns pure planning. Host applications select policies and integrations. Extensions must not create competing owners for these facts.
 
 Configuration uses the [configuration standard](../configuration.md). Unsupported profiles are not exposed as working configuration modes. Support for an extension requires explicit limits, authorization, ownership, failure and cleanup semantics, and the applicable [conformance cases](../qualification.md).
+
+## Multilingual ecosystem expansion
+
+The [ecosystem vision and roadmap](../vision.md) governs the rationale for additional language frontends, representative Rust library families, reusable mappings, contributed integration recipes and scale evidence. These are proposed extensions through existing component boundaries, not an implicit runtime registry, new universal language ABI or expansion of the initial supported tuple. Refer to [X qualification](../qualification.md#x--ecosystem-scale-and-integration-economics) before claiming broad coverage.

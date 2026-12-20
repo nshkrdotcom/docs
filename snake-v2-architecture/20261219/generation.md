@@ -66,6 +66,14 @@ Separate each operation's `operation_id` and `interface_id` from generation iden
 
 C++ starts with an allowlisted C ABI or reviewed typed facade with explicit exception and allocator boundaries. Go and Zig can emit static dispatch from the same owned-value subset. TypeScript needs runtime validation and a pinned JS environment. Each frontend must explain ownership, errors, cancellation and concurrency. Share the owned subset where it fits. Add NIF emission as a separate build target reusing typed adapters and generated Elixir calls, never as an automatic optimization.
 
+## Scaling integrations as a compiler discipline
+
+The [ecosystem strategy](../vision.md#4-scale-the-integration-factory-not-the-number-of-bespoke-bridges) treats each reviewed operation as a reusable contract, not each generated file as a new library implementation. Reuse observer adapters, shape mappings, semantic lowering, emission templates, guest SDKs and conformance vectors. A contribution records resolved inputs, selection and explicit exclusions, native comparison fixtures, reviewed domain facades where necessary and supported profile evidence. No new transport or supervisor should be needed simply because a new crate is selected.
+
+Classify a gap before extending the architecture: shared language evidence or type mapping belongs in the frontend; backend behavior belongs in an execution profile; domain ownership and policy belong in a reviewed facade or host. Unsupported cases remain visible. Keep generated source and upstream provenance together with coverage and exact artifact hashes. Do not require a central registry or runtime code generation to participate.
+
+Record candidate, selected, emitted, compiled and qualified coverage separately for each pinned library and profile. Measure the authored changes and human effort needed for each additional library and upgrade, separating domain work from repeated mechanical glue. See [ecosystem qualification](../qualification.md#x--ecosystem-scale-and-integration-economics). The initial budgets and review rules above remain in force; broader inventories are partitioned deliberately.
+
 ## Skeleton boundary
 
 The initial Rust input is a trusted observation, supplied explicitly or produced by the bounded single-module syn observer. A recorded Cargo metadata graph can select one exact package ID, library source and feature set. The plan records declared target and toolchain plus module and lock digests. This is evidence about the selected inputs. It cannot prove transitive coverage. Automatic Cargo invocation, structured types, guest network hosting, build staging, signing and NIF emission are follow-on work. Keep the compiler pure. Build scripts and proc macros run only in the explicit trusted build phase. No dependency installation, source inspection or compilation during invocation.

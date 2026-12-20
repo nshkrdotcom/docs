@@ -19,6 +19,12 @@ Each backend must prove suitability from trusted local facts and check current a
 
 Only the worker profile uses session fences. An embedded deployment requires separate review of artifact identity and scheduler safety. A command accepts no live references and must preserve uncertainty once spawn might have succeeded. Identity for an operation, a deployment, a resource and an attempt must remain distinct. The distributed envelope carries portable request and placement facts only. A local adapter, PID or credential cannot cross this boundary.
 
+## Preserve the minimal execution path
+
+The [ecosystem-scale objective](../vision.md) depends on keeping the simplest operation simple. A borrowed invoke-only backend pays for neutral validation, actual admission and correlated settlement, not for unselected worker lifecycle, registry, framing, resource or custody machinery. The common operation contract does not require identical latency, cancellation, fault containment or transfer cost across backends. Compare supported profiles against a native baseline before advertising performance. Never use an embedded optimization to bypass an external-isolation requirement.
+
+The host can compose different execution profiles in one application without a common lifecycle controller. Streams, durable jobs and live-resource interactions retain distinct contracts. Large buffers and batching remain explicit, qualified extensions; do not turn a unary copy protocol into a universal bulk data plane.
+
 ## Compose by guarantees
 
 | Case | Entry | Guarantees and limits |

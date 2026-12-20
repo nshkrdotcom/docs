@@ -84,4 +84,4 @@ flowchart TD
     Live --> Matrix[Qualified profile / artifact compatibility matrix]
 ```
 
-The two public Hex products and the guest distribution are independently built and identified. Build, integrity, origin, reproducibility, native export compatibility, actual import evidence and live runtime qualification are separate checks. A source projection or self-consistent manifest cannot stand in for them. See [conformance](../qualification.md).
+The current isolated Full projections and the guest distribution are independently built and identified. Release publication must satisfy the [canonical Lite/Full ownership boundary](../20261219/lite.md). Build, integrity, origin, reproducibility, native export compatibility, actual import evidence and live runtime qualification are separate checks. A source projection or self-consistent manifest cannot stand in for them. See [conformance](../qualification.md).
