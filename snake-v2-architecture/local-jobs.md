@@ -16,7 +16,7 @@ The host records the required workload release as part of acceptance. The same s
 
 The storage owner checks exact release equality in the atomic transition from queued to running. A mismatched worker skips the job and can claim later matching work. Status exposes the required release. The original deadline continues to run. Any store implementation can enforce this rule.
 
-The SQLite prototype upgrades version 1 stores only after all old jobs are terminal. Drain or cancel queued jobs and settle active attempts using the original deployment before upgrading clients and workers. Historical results retain their IDs and report a null release. Retained keys continue to prevent duplicate submission.
+The greenfield SQLite prototype uses schema version 3. Open a new store or recover a current-format store. Reject other schemas. Store the correlation projection alongside the job and return it in status. An identical submission retains the original IDs.
 
 ## Ownership and cost
 
@@ -24,7 +24,7 @@ The SQLite prototype upgrades version 1 stores only after all old jobs are termi
 |---|---|---|
 | Submission, immutable input, absolute deadline, cancellation intent | Snakepit composition, local SQLite transaction | Committed row in the configured private store |
 | Physical admission and warm Python state | One independent, serial guest per directory | Exclusive lifetime flock on the directory and random incarnation recorded with each claim |
-| Possible dispatch | Guest updates queued to running before foreign code | The job ID identifies the only allowed attempt. A replacement holding the lock marks old running and cancel-requested attempts unknown. |
+| Possible dispatch | Guest updates queued to running before foreign code | The job has one separately identified attempt. A replacement holding the lock marks old running and cancel-requested attempts unknown. |
 | Result | Executing guest conditionally commits against ID, state and incarnation | Terminal transaction with strict copied value or bounded semantic error |
 | Process and descendants | Service manager | Dedicated persistent Linux unit, control-group teardown, bounded restart and configured resource limits |
 | Scoped handles, cursors, stream consumers, callbacks | Existing synchronous endpoints and their owners | Outside the durable value contract |

@@ -2,7 +2,7 @@
 
 Start with [direct deployments, generated docs and identity](composition.md) for the current defaults and coverage boundaries.
 See [evolving Sub](custody.md) for optional Mix composition, deployment policy and future reclaim versus adoption.
-Architecture amendment for RFC 002. Supersedes the Python-only scope of Bridge and the assumption that the welded default is the minimum deployment. Preserve the existing Python ABI, guest, gRPC binding, managed worker and durable recovery requirements for their respective profiles. This is design and skeleton work. No transport has gained qualification.
+Architecture amendment for RFC 002. Supersedes the Python-only scope of Bridge and the assumption that the welded default is the minimum deployment. Use the current Python ABI, guest, gRPC binding, managed worker and durable recovery requirements for their respective profiles. Only current-format data is in scope. This is design and skeleton work. No transport has gained qualification.
 
 ## What a consumer buys
 

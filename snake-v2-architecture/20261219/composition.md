@@ -44,3 +44,11 @@ Keep Bridge-owned observer and guest SDK in one Cargo workspace. Generated hosts
 ## Skeleton scope
 
 The source graph is a design sketch. Planning and explicit capability errors are available independently of live adapters. Public package resolution, complete discovery, native deployment, wire interoperability and restart recovery require separate implementation and qualification. A route plan is never readiness evidence.
+
+## Source entry points
+
+- [SnakeBridge generation and clients](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/multilingual.md) expose `mix snakebridge.bind libraries.json generated` and optional `--full`. Use a fresh output directory. The manifest can point at recorded inventories. Live Python observation currently requires POSIX. Rust handles simple public free functions in a supplied module. Package discovery and publication are separate work.
+- [Snakepit direct composition](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/direct.md) exposes Deployment, Instance and the optional Sub session owner. The host owns a DynamicSupervisor. Each Bridge.Direct.connect receives language, executable or attachment options and returns its own context and stop handle on success. A new call through the same context starts a fresh trace unless a parent was supplied.
+- The managed Sub shell accepts an injected bootstrap adapter. It must install bounded console drains and a session monitor, authenticate the peer and return the binding options. Built-in managed bootstraps, production socket and stdio protocols, CLI execution, embedded Rust and Independent adoption remain deferred. Existing attached gRPC is the most complete path. No managed release is claimed.
+
+The current Rust guest SDK supports multiple generated dispatch entries. Advertise a set of approved interface IDs under the language ABI. Admission requires membership for the selected export. Use the [workspace](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/native/rust) for observer and SDK sources. The first real Rust build must produce and commit a lockfile.
