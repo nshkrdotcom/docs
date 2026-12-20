@@ -1,0 +1,31 @@
+# Minimum release contract for direct execution
+
+The first production claim covers one local BEAM, independent Sub Direct workers, Rust over authenticated loopback and Python over gRPC, on Linux and Windows. Host-owned credentials and approved workloads are assumed. A supported tuple must pass on its actual OS. A stub, an unavailable prerequisite, a skipped case or an empty suite blocks that claim. This is the minimum slice of the [qualification catalogue](../qualification.md). Additional transports, pools, independent recovery, remote authorities and NIFs earn their own claims separately.
+
+## Develop against the following observations
+
+| Gate | Public experiment | Required evidence |
+|---|---|---|
+| P1 · values and causality | Generate bounded nested values and command histories across two direct clients. Include reserved map keys, explicit bytes, UTF-8, signed extremes and repeated payloads. | Exact values and trace, request and attempt IDs on every reply. The external per-worker history equals admitted effects. |
+| P2 · contention | Park A after admission. Race more callers on A and run B before releasing A. Repeat with different owners and a replacement with the same logical name. | A has one active call and bounded rejection. B progresses. No stale client can dispatch to a replacement. |
+| P3 · certainty | Reject invalid, oversized, unavailable and fenced calls. Then inject semantic failure, deadline, caller loss, corrupt settlement and loss after the effect marker. | No effect before dispatch, one visible effect after. A known guest error is completed. Ambiguity is unknown, never automatically replayed. Late results cannot settle another request. |
+| B1 · consumer | Generate preferred and full clients from the same approved inventories into fresh directories. Compile emitted clients and read their BEAM docs. Build the Rust dispatch against a real dependency. | Public names, arity, docs, output and omissions match the declared surface. Reordered input is stable. Ambiguity fails before publishing. |
+| B2 · languages | Use generated functions on concurrent Python and Rust instances. Include omitted defaults, explicit None, bytes, integer limits, Unicode and invalid argument types. | Language-native results, distinct identities, correlated errors, no cross-talk. Assert an independent expected value, never just round-trip a codec against itself. |
+| B3 · authority | Wrong credential or release, stale handle, wrong owner, close then reuse, same name after replacement. | Rejection without user work. Credentials and payloads absent from ordinary diagnostics. |
+| B4 · physical failure | Kill the guest after it records an effect, kill the BEAM owner, stop normally and observe the surviving sibling. | Exactly one marker, unknown after lost reply, sibling works, original process actually gone within the cleanup bound. Require a Job descendant check on Windows. Linux Direct claims only root cleanup. |
+| B5 · distribution | Run the same consumer through staged release assets in a clean directory with no checkout on its import path. | No undeclared host paths or interpreter state. Published docs contain both languages. Before distribution add the full artifact and signing gates. |
+
+## Minimum method
+
+Use the externally visible operation history as the model. A public Binding fixture is a controllable foreign peer. It records effects independently and supplies barriers. Never assert a private function, queue layout, reducer step, supervisor shape or log string. Use async ExUnit cases with per-case resources. Give barriers and cleanup finite outer watchdogs. The only timing assertion concerns a documented deadline. No sleeps to create ordering. Gate real OS claims separately with native process identity retained before the fault. Never infer death from a socket close or recycled PID.
+
+Use deterministic examples for every failure boundary plus at least 100 generated bounded histories per run. Record seed, minimized history, toolchain and lock identities, platform, route and failed correlation IDs. Replay the seed and keep the smallest failing history as a permanent example. Controlled fault injection is mandatory. Random process killing, cluster simulation, soak tests and throughput budgets are deferred until the corresponding execution profile exists. A CI retry must retain the first failure.
+
+Write a failing consumer scenario first, implement the least public behavior to satisfy it, then generalize the invariant. Reuse the same scenarios when a new binding is enabled. Keep public consumer tests separate from exploratory implementation tests. The source suites are executable specifications in progress. Release evidence remains empty until they run. A red live gate is intentional while bootstrap is deferred.
+
+## Dependency decisions
+
+- [ExUnit](https://hexdocs.pm/ex_unit/ExUnit.Case.html) owns concurrency and resource cleanup. [StreamData 1.4.0](https://hex.pm/packages/stream_data/1.4.0) adds [generation and shrinking](https://hexdocs.pm/stream_data/ExUnitProperties.html) with zero transitive package dependencies. Confine it to the Pit test consumer. No mocking framework, global patches or chaos daemon.
+- Python uses [unittest](https://docs.python.org/3/library/unittest.html) and standard subprocess primitives. Only the real channel needs [grpcio](https://pypi.org/project/grpcio/1.85.4/) and [protobuf](https://pypi.org/project/protobuf/7.36.2/). Resolve matching wheels and transitive dependencies for each target. A pure Python harness does not make grpcio pure Python.
+- Rust uses the [built-in parallel runner](https://doc.rust-lang.org/book/ch11-02-running-tests.html). The SDK needs no test crates. syn and serde_json belong to the observer. No second property engine. Elixir drives cross-language schedules.
+- Onboarding uses [checked Mix locks](https://hexdocs.pm/mix/Mix.Tasks.Deps.Get.html), [isolated venv interpreters](https://docs.python.org/3/library/venv.html), [hash-locked packaging](https://pip.pypa.io/en/stable/topics/repeatable-installs/) and [Cargo metadata](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html). A dependency check never substitutes for a run.

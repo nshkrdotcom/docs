@@ -1,5 +1,6 @@
 # 19 December 2026 · Direct execution and generated foreign bindings
 
+The [minimum direct release contract](acceptance.md) defines the first mandatory concurrent consumer suite.
 Start with [direct deployments, generated docs and identity](composition.md) for the current defaults and coverage boundaries.
 See [evolving Sub](custody.md) for optional Mix composition, deployment policy and future reclaim versus adoption.
 Architecture amendment for RFC 002. Supersedes the Python-only scope of Bridge and the assumption that the welded default is the minimum deployment. Use the current Python ABI, guest, gRPC binding, managed worker and durable recovery requirements for their respective profiles. Only current-format data is in scope. This is design and skeleton work. No transport has gained qualification.

@@ -1,5 +1,6 @@
 # Conformance and qualification
 
+Start with the [minimum direct gate](20261219/acceptance.md). The catalogue below also covers optional profiles.
 [Architecture](README.md) · [Requirements](requirements.md) · [Interfaces](interfaces.md)
 
 The acceptance cases below define observable required behavior. A supporting profile is qualified by recorded execution evidence: exact artifact and toolchain identities, environment, fixture or seed, command, result, logs and exclusions. Distinguish prerequisites, deterministic state-model checks, live interoperability, actual containment and deployed artifact checks. Use deterministic barriers for races rather than timing-only sleeps. A fake manager or pure codec cannot establish physical reclamation or live cross-language compatibility.
