@@ -29,3 +29,13 @@ Write a failing consumer scenario first, implement the least public behavior to 
 - Python uses [unittest](https://docs.python.org/3/library/unittest.html) and standard subprocess primitives. Only the real channel needs [grpcio](https://pypi.org/project/grpcio/1.85.4/) and [protobuf](https://pypi.org/project/protobuf/7.36.2/). Resolve matching wheels and transitive dependencies for each target. A pure Python harness does not make grpcio pure Python.
 - Rust uses the [built-in parallel runner](https://doc.rust-lang.org/book/ch11-02-running-tests.html). The SDK needs no test crates. syn and serde_json belong to the observer. No second property engine. Elixir drives cross-language schedules.
 - Onboarding uses [checked Mix locks](https://hexdocs.pm/mix/Mix.Tasks.Deps.Get.html), [isolated venv interpreters](https://docs.python.org/3/library/venv.html), [hash-locked packaging](https://pip.pypa.io/en/stable/topics/repeatable-installs/) and [Cargo metadata](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html). A dependency check never substitutes for a run.
+
+## Runbook and evidence
+
+| Where | Entry | Coverage |
+|---|---|---|
+| [Pit consumer](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/integration/contracts) | [Pit onboarding](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/contract_development.md), then mix test in integration/contracts | P1–P3 |
+| [Bridge consumer](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/integration/contracts) | [Bridge onboarding](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/contract_development.md), Python guest consumer and mix test with full generation | B1–B4, including real attached gRPC and Rust dispatch |
+| Bridge external witnesses | fixtures/lifetime.py, then fixtures/staged.exs in an isolated installed consumer | B4 physical exit and B5 package execution |
+
+Doctor tools mode checks the base installation. Ready mode also requires resolved source dependencies. Bridge live mode additionally checks the generated files and staged executable. None is a qualification result. The first dependency resolution, OS runs and detached distribution remain open. Preserve a blocked result until each missing prerequisite or feature is supplied. Never count a filtered offline pass as the entire gate.
