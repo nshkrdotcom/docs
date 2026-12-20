@@ -1,5 +1,8 @@
 # Snakepit and SnakeBridge
 
+**[D-43–49 · Foundation freeze](foundation-freeze.md)** · Start here for the seven final contract decisions, their implementation boundaries and the concurrent session diagram.
+
+
 ## Start here
 
 **[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)
@@ -86,7 +89,7 @@ Functional arrows describe invocation, deployment and build flows, not source de
 | SnakeBridge | `tools/snakebridge_observer` | Effectful acquisition, Build, generation tasks and immutable artifact publication |
 | SnakeBridge | `apps/snakebridge` | Public product composition, guest launch and Full wiring |
 
-Lite is the starter source composition. The current Full flat Weld projections are isolated research fixtures, not release candidates. Lite and Full must coexist with canonical shared module, OTP app and private asset ownership before publication; exact package partitioning remains open. See [the release boundary](20261219/lite.md). The independently deployable Python guest is a separate artifact.
+Lite is the starter composition. Each reusable OTP app has one canonical package. A detached mixed Lite and Full consumer gates publication. The independently deployable Python guest is a separate artifact.
 
 ## 2. Skeleton design
 
@@ -108,7 +111,7 @@ The skeleton defines the complete structural and behavioral foundation of both p
 | Diagram chapter | Design coverage |
 | --- | --- |
 | [01 System overview](diagrams/01_system_overview.md) | Functional layers, deployment and independent configuration dimensions |
-| [02 Source graph and Weld](diagrams/02_source_graph_and_weld.md) | Component dependencies, public artifacts and asset ownership |
+| [02 Source graph and package ownership](diagrams/02_source_graph.md) | Component dependencies, public artifacts and asset ownership |
 | [03 Execution paths](diagrams/03_execution_paths.md) | Direct, pool and scoped selection; final admission and readiness |
 | [04 Runtime ownership and supervision](diagrams/04_runtime_ownership_and_supervision.md) | OTP topology, symbolic references and single state owners |
 | [05 Distribution and failure boundaries](diagrams/05_distribution_and_failure_boundaries.md) | Identity, outcomes, transport loss, failure domains and distributed placement |

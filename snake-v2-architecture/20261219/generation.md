@@ -1,5 +1,8 @@
 # Binding generation without a universal language ABI
 
+**[D-43–49 · Foundation freeze](../foundation-freeze.md)** · Schema-first declarations and discovery share one reviewed OperationIR. Rich declarations require qualified emitters before they can generate callable exports.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](../execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)
 
 [Amendment](README.md)

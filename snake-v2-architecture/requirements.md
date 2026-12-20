@@ -16,7 +16,7 @@ The [first Lite build](initial-build.md) defines the required delivery slice. Th
 | Independently managed guest | Attached endpoint, exclusive guest lease, no inferred OS kill authority | D-07, D-09 |
 | Verified owned worker | Sub Direct for the first build. Optional managed provider for recoverable custody. | D-09 |
 | Independent source boundaries | Lite and Full roots with shared leaves. no leaf external deps in Core/Worker/Pool; pure Compiler | D-02 |
-| Canonical public package ownership | Lite and Full coexist; current flat Full projections remain isolated fixtures; final package partition is deferred | D-02, D-04, D-16 |
+| Canonical public package ownership | Lite and Full coexist; one package per reusable application with a detached mixed consumer | D-02, D-04, D-16 |
 | Host application owns OTP supervision | Explicit Runtime options, symbolic resolver reference, no autonomous Bridge tree | D-05 |
 | Portable identity, trace and deadlines | Bounded types, duration budgets, fenced session and resource identity | D-01, D-07, D-15 |
 | Centralized explicit configuration | Same owning-schema/default/validation/precedence convention per product; no redundant aliases or ambient product config | D-03 |
@@ -72,7 +72,7 @@ These structural requirements support the [ecosystem vision](vision.md); the bre
 | G05 | Typespecs/docs/discovery metadata | Pure plan projections, no runtime registry |
 | G06 | Generation identity/namespace | Compiler identity, canonical plan/options, immutable output and reserved names; D-13 |
 | G07 | Independent observation/build tooling | Observer owns acquisition and Build; D-02 |
-| G08 | Versioned binding ABI | Explicit descriptor ABI 2 and shared data contract, no extra app; D-13 |
+| G08 | Source and detached mixed Lite/Full consumers | One canonical owner per shared OTP app, module and asset. No checkout dependencies in the detached candidate |
 | O01 | Derived telemetry/status | Synchronous injected sink, direct composition dependency; D-14 |
 | O02 | Causal traces/deadline profiles | Portable trace/budget contract, workflow contexts; D-15 |
 | O03 | Recovery inventory/store fencing | Exclusive lifetime authority, namespace, read-only inventory; D-09 |

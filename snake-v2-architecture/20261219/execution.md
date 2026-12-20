@@ -1,5 +1,8 @@
 # Execution contracts
 
+**[D-43–49 · Foundation freeze](../foundation-freeze.md)** · Dedicated local Sub Direct copied calls rely on installed catalog approval. The per-request Evidence and Grant flow below applies to dynamic authorization. Concurrent sessions use independent exchange and lane limits.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](../execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)
 
 [Amendment](README.md) · [Existing extension constraints](../future/04-conditional-extension-profiles.md)

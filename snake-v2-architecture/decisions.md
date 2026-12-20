@@ -1,5 +1,8 @@
 # Architecture contracts
 
+**[D-43–49 · Foundation freeze](foundation-freeze.md)** · These commitments refine D-01, D-02, D-04 and D-35–42. The unary examples below describe the serial profile.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)
 
 The numbered contracts define the component boundaries, authority model, configuration, execution semantics and distribution of Snakepit and SnakeBridge. The [configuration standard](configuration.md), [lifetime and compatibility contracts](evolution-contracts.md), [interface specification](interfaces.md) and [system diagrams](diagrams/01_system_overview.md) specify their application. The initial profile is a bounded serial execution model; additional profiles must satisfy the same authority invariants and declare their distinct guarantees.
@@ -19,9 +22,9 @@ Direct workers need no scheduler; a pool has no physical admission authority. Al
 
 Both projects have separate Lite and Full roots. Pit Core declares invocation. Worker, Managed, Sub, Pool and gRPC are optional profiles. Bridge has Runtime, Compiler, Channel, Env and Observer components. Env owns explicit Python environment resolution independently of all other product components. Observer owns acquisition and effectful build orchestration, depends on Env and Compiler only, and exposes `SnakeBridge.Build` directly. Compiler remains dependency-free and does not load Runtime. Runtime uses neutral Core in source development and never depends on Python tooling or the effectful Pit components.
 
-ABI, telemetry, authorization, scheduling and resource contracts belong to their designated components. The ABI and environment evidence cross dependency boundaries as data. Source independence is not a promise of separate installed dependency closures after flat publication. Tooling roots and integration fixtures stay outside product closures. The guest Python wheel/sdist is not an OTP app.
+ABI, telemetry, authorization, scheduling and resource contracts belong to their designated components. The ABI and environment evidence cross dependency boundaries as data. Source and installed dependencies preserve application identities. Tooling roots and integration fixtures stay outside product closures. The guest Python wheel/sdist is not an OTP app.
 
-**Anchors:** [Source graph](diagrams/02_source_graph_and_weld.md); both roots' `mix.exs` and `build_support/weld.exs`; Bridge `tools/*/mix.exs`.
+**Anchors:** [Source graph](diagrams/02_source_graph.md); the library `mix.exs` files; Bridge `tools/*/mix.exs`.
 
 ## D-03. Centralized explicit configuration
 
@@ -39,11 +42,11 @@ Bridge's schema gate regenerates the complete Elixir tree and compares its bytes
 before checking the Python descriptor and wire vectors. The binding owns
 authentication, limits and session fencing.
 
-Pit owns neutral modules and canonical `snakepit_channel.proto`; Bridge owns semantic guest and Python channel bindings. No neutral module copies in Bridge. The `.proto` is not duplicated as an authored source. The normal Bridge Runtime Mix declaration always names the sibling `:snakepit_core` path. The isolated Full staging fixture substitutes it with ordinary `{:snakepit, "~> 1.0.0"}` in an isolated staged workspace. `scripts/prepare_publication.py` checks the exact authored declaration, constructs content-addressed source staging under `.publication/`, and validates staged authored files before reuse. Staged build caches/lock resolution are separate. `scripts/weld.sh` operates on the staged root with real Weld. This avoids dependency mode environment variables, unsupported manifest keys and mistaken app aliases. The authored checkout is not mutated.
+Pit owns neutral modules and the serial and concurrent protobuf definitions. Bridge owns language guests and language bindings. Runtime depends on `snakepit_core` in both source and packaged forms. Shared sources and assets always stay with their canonical application.
 
-The existing flat Full research projections must contain their own internal closure only, with public app identities and correctly mapped private assets. This paragraph describes the current staging fixtures, not the final publication architecture. The [Lite release boundary](20261219/lite.md) is authoritative: block release publication until Lite and Full coexist with canonical shared app, module and asset owners. Both projection guardrails reject leaked private component apps. The source graph can require explicit Pit composition in a host that chooses the standard Pit Executor. In the isolated Full staging fixture Bridge depends on the complete Pit package. This rewrite is not permitted for Lite and is not a commitment to the final published dependency graph. Independently deployed guests use a staged Python distribution built from canonical guest/channel trees and schema identity; they need neither the BEAM checkout nor Observer. Source asset lookup uses actual owning module/application and becomes the flat app's `priv` lookup after projection. See [02](diagrams/02_source_graph_and_weld.md) and [06](diagrams/06_configuration_environment_and_generation.md).
+See the [source graph](diagrams/02_source_graph.md) and [release boundary](20261219/lite.md). Independently deployed guests are assembled from canonical guest and channel trees with schema identity.
 
-**Anchors:** Bridge `scripts/prepare_publication.py`, `scripts/weld.sh`, `build_support/weld.exs`, `python/assemble.py`; both `scripts/check_projection.exs`.
+**Anchors** · Bridge `python/assemble.py`, `integration/consumer` and `integration/runtime`.
 
 ## D-05. Runtime identity and supervision follow authority
 

@@ -103,7 +103,7 @@ The acceptance cases below define observable required behavior. A supporting pro
 | G05 | Tamper with bytes and matching manifest, expected trusted digest, independent replan | Integrity ≠ origin; explicit expected artifact and reproducibility verdicts distinguished |
 | G06 | Native generated exports, dynamic calls, old compatible descriptor vs unsupported ABI | Correct semantic ABI/receiver/ordered kwargs; reject unsupported before dispatch |
 | G07 | Mismatched canonical proto and generated stubs | Assembly rejects actual descriptor mismatch |
-| G08 | Real flat Weld projection, exact path/Hex consumer | Two public apps, one Observer, no private/source dependency leaks or duplicated assets |
+| G08 | Source and detached mixed Lite/Full consumers | One canonical owner per shared OTP app, module and asset. No checkout dependencies in the detached candidate |
 | G09 | Wheel/sdist build and install in clean Python | Intended guest entry point/imports; no Observer, independent artifacts |
 | G10 | Independently released supported combinations and rollback order | Tested compatibility matrix with actual package hashes and known exclusions |
 
@@ -113,7 +113,7 @@ The acceptance cases below define observable required behavior. A supporting pro
 |---|---|---|
 | E01 | Missing interpreter, desired lock but wrong installed libs, alternative approved environment | No implicit fallback/install; evidence distinct from intent; host policy explicit |
 | E02 | Ambient cwd/PYTHONPATH/PYTHONHOME shadow, direct Resolution, duplicate environment keys | Intended actual module loads or reject; legitimate child-only workload vars remain |
-| E03 | Changed authority, deployment or policy after compatibility review | Fresh grant required. Reject stale evidence before effects |
+| E03 | Changed authority, deployment or policy after compatibility review | Require current approval and a fresh grant for dynamic authorization. Reject stale evidence before effects |
 | E04 | Failed observation import/native descriptor, bounded output/time | Accurate provenance/availability, no implicit compile-time observation; no containment overclaim |
 
 ## Q — Integrated qualification
@@ -132,7 +132,7 @@ The acceptance cases below define observable required behavior. A supporting pro
 
 ## Qualification execution surfaces
 
-Execute component-native `mix test`, both `scripts/check.sh` and boundary/projection checks. B scripts: `scripts/check_python.sh` (also native prerequisite), `scripts/check_schema.sh ../snakepit`, `scripts/check_runtime.sh`, `scripts/check_runtime.sh --offline`, `scripts/check_runtime.sh --remote --config /absolute/path/remote.exs`, `scripts/check_runtime.sh --owned --config /absolute/path/owned.exs`. Both `scripts/verify_weld.sh`; B `scripts/check_consumer.sh <pit-full-project> <bridge-full-project>` and `scripts/check_hex_consumer.sh <registry-url> <public-key> <pit-tar> <bridge-tar>`. Guest `python3 python/assemble.py <new-stage> --schema <pit-proto> --build`. Use existing repository guides for exact prerequisites, sibling locations and signed registry setup. Implement acceptance cases in the appropriate component or integration suite. Isolated explicit config for remote/owned tests; never require hidden project-specific environment flags. Real OS/crash tests and installed artifacts are mandatory before claiming their corresponding profile, not necessarily to execute every PR unit test.
+Execute component-native `mix test`, both `scripts/check.sh` and boundary checks. B scripts: `scripts/check_python.sh` (also native prerequisite), `scripts/check_schema.sh ../snakepit`, `scripts/check_runtime.sh`, `scripts/check_runtime.sh --offline`, `scripts/check_runtime.sh --remote --config /absolute/path/remote.exs`, `scripts/check_runtime.sh --owned --config /absolute/path/owned.exs`. Use the Bridge consumer scripts and their documented source and registry arguments for G08.
 
 
 
@@ -167,7 +167,7 @@ Exit report shows totals by library/version/feature and exact/matched-tolerance/
 
 [Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
 
-J01 covers committed acceptance, key conflict and concurrent submission. J02 kills the entire BEAM after a side effect and requires the guest to commit its result while the host is down. J03 challenges a live worker with a second authority. J04 kills the guest before terminal commit and verifies one recorded effect and an unknown result. J05 covers cancellation, deadline and storage failure. J06 requires persistent-media reboot qualification. Run the process gates on the installed welded consumer using SnakeBridge’s scripts/check_job_recovery.py. Report host capabilities and observed results separately from this required matrix. See the [single-host job contract](local-jobs.md).
+J01 covers committed acceptance, key conflict and concurrent submission. J02 kills the entire BEAM after a side effect and requires the guest to commit its result while the host is down. J03 challenges a live worker with a second authority. J04 kills the guest before terminal commit and verifies one recorded effect and an unknown result. J05 covers cancellation, deadline and storage failure. J06 requires persistent-media reboot qualification. Run the process gates on the installed mixed consumer using SnakeBridge’s scripts/check_job_recovery.py. Report host capabilities and observed results separately from this required matrix. See the [single-host job contract](local-jobs.md).
 
 J07 covers a deployment change before claim. Queue work for releases A and B in that order. A B worker must skip the first job and execute the second. After a fresh A worker starts, the first job may run once if its original budget remains. Reusing the submission key with another release must report a conflict.
 

@@ -1,5 +1,8 @@
 # Two source compositions, one execution contract
 
+**[D-43–49 · Foundation freeze](../foundation-freeze.md)** · Default to pinned continuity. A separate stateless route can re-resolve only fresh copied attempts. Dedicated Sub Direct copied calls use installed local approval.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](../execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)
 
 This amendment sets the starter path. Choose a Mix root at dependency resolution. Never change topology with a global flag. The original product names remain the full compositions. Both reference consumers start from Lite. Nothing here changes language ABI or authorizes publishing a package.
@@ -45,9 +48,9 @@ Remote guest address and remote BEAM authority are separate choices. Lite pins o
 
 Lite and Full are composition conveniences, not competing foreign-integration ecosystems. Keep generated calls and operation contracts independent of the selected root. A library author should not force downstream consumers to choose between mutually exclusive package families. The [ecosystem vision](../vision.md#6-distribution-and-adoption) therefore relies on a real mixed-dependency consumer, canonical app/module/asset ownership and independently selectable build and runtime closures. Measure the minimal closure separately from Full. Keep the release boundary below authoritative.
 
-## Weld and release boundary
+## Canonical package boundary
 
-Keep two independent roots in each repo, and require Lite and Full to coexist in one consumer dependency graph. Each shared OTP app, module and private asset must retain one canonical source owner across both compositions. Mutually exclusive overlapping packages are rejected: two flat artifacts embedding Core or Runtime cannot coexist in one VM. Current flat Weld projections and staged dependency rewrites remain isolated Full research fixtures only and are blocked from release publication until a detached mixed consumer verifies duplicate-owner absence. No Lite dependency may be rewritten to the full snakepit package by a publication script.
+Keep two roots in each repository. Preserve one package, module and asset owner per reusable OTP application. Require detached Lite and mixed Lite/Full consumers. See [D-45](../foundation-freeze.md).
 
 Mandatory parity covers generated calls, causality, wrong peer, stale ownership, denial, deadline, lost settlement and sibling isolation. Full alone adds pool contention, registry restart, durable jobs and recovery. A missing implementation is a blocked gate. See [acceptance](acceptance.md).
 
@@ -55,7 +58,7 @@ Mandatory parity covers generated calls, causality, wrong peer, stale ownership,
 
 - [Pit Lite](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/core/snakepit_lite) requires Core. Its caller adds Worker and owns a DynamicSupervisor only for endpoints. [Pit Full](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/core/snakepit) additionally selects Managed, Pool, gRPC, SQLite and telemetry. Worker.Transport.endpoint is the common binding selection boundary.
 - [Bridge Lite](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/apps/snakebridge_lite) depends on Runtime and Pit Lite. [Bridge Full](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/apps/snakebridge) explicitly selects Pit Full and the build and guest projects. The Python channel is independently selectable in Lite.
-- The source contract consumers select Lite. Existing Full integration remains separate. Full Weld manifests enumerate only Full projects. The Bridge staging adapter translates the Full and Runtime edges to one public Pit dependency. No Lite package projection has been built.
+- Source contract consumers select Lite. Bridge also owns the mixed consumer covering all four roots.
 
 ## Generated integration dependencies
 

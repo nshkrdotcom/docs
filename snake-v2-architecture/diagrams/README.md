@@ -11,7 +11,7 @@ The [ecosystem vision](../vision.md) adds the ecosystem-level view in [01](01_sy
 | Chapter | Coverage |
 | --- | --- |
 | [01 — System overview](01_system_overview.md) | System context, functional layers, deployment, independent configuration dimensions and extension boundaries. |
-| [02 — Source graph and Weld](02_source_graph_and_weld.md) | Lite and Full source compositions, dependency direction, isolated flat Full fixtures, canonical shared ownership, tooling and guest assets. |
+| [02 — Source graph and package ownership](02_source_graph.md) | Lite and Full source compositions, dependency direction, canonical packages, canonical shared ownership, tooling and guest assets. |
 | [03 — Execution paths](03_execution_paths.md) | Direct, pooled and scoped invocation; eligibility, final admission, resource affinity and drain. |
 | [04 — Runtime ownership and supervision](04_runtime_ownership_and_supervision.md) | OTP composition, logical references, failure domains, recovery stores and process-state ownership. |
 | [05 — Distribution and failure boundaries](05_distribution_and_failure_boundaries.md) | Portable identity versus placement, execution outcomes, binding loss, compatibility and distributed authority boundary. |
@@ -55,7 +55,7 @@ The dependency graph describes source imports and component boundaries. Executio
 | What can be established after a failed or lost call? | [05](05_distribution_and_failure_boundaries.md), [08](08_publication_and_recovery.md), [10](10_wire_and_compatibility.md) |
 | Who owns a foreign resource and its cleanup? | [07](07_guest_semantics_and_trust.md), [08](08_publication_and_recovery.md) |
 | What distinguishes an owned launch from attachment? | [04](04_runtime_ownership_and_supervision.md), [09](09_owned_custody.md) |
-| Which identities must remain stable across deployment? | [02](02_source_graph_and_weld.md), [06](06_configuration_environment_and_generation.md), [09](09_owned_custody.md), [10](10_wire_and_compatibility.md), [11](11_configuration_and_deployment.md) |
+| Which identities must remain stable across deployment? | [02](02_source_graph.md), [06](06_configuration_environment_and_generation.md), [09](09_owned_custody.md), [10](10_wire_and_compatibility.md), [11](11_configuration_and_deployment.md) |
 | How does the functional core extend to distributed execution? | [05](05_distribution_and_failure_boundaries.md), [12](12_functional_core.md), [distributed execution](../future/05-distributed-execution.md) |
 
 The initial profile places execution authority on one BEAM node, while guests may be local or networked. The future distributed profile extends the effectful placement and authority layer; the neutral data, settlement and ownership contracts retain their meaning. Future profile diagrams do not imply availability of those capabilities in the skeleton.

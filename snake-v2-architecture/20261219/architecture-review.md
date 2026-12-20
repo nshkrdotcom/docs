@@ -38,7 +38,7 @@ Report changes on independent axes. A documentation edit needs a docs review. A 
 |---|---|---|
 | D-19 · Resources | Scope and handle identities use authority and lifetime domain epochs. Worker identity is one mapping. | The current worker pool can use that mapping only. A service with several domains needs an explicit owner resolver. A portable handle cannot transfer ownership or revive after restart. |
 | D-20 · Data | Small portable copied values, inert references, local native tokens and bulk transfer have different rules. | A transfer shape proves no actual transfer. Require locality, bounds, access authority, synchronization, release and crash cleanup. No automatic materialization. |
-| D-23 · Composition | One owner per shared OTP application, module and asset. Generated packages select canonical Runtime and Core. | Source composition and isolated Full Weld builds do not qualify a mixed installed release. Resolve two independent generated packages under both roots before publishing shared leaves. |
+| D-23 · Composition | One owner per shared OTP application, module and asset. Generated packages select canonical Runtime and Core. | Source compositions alone do not qualify a mixed installed release. Resolve two independent generated packages under both roots before publishing shared leaves. |
 | D-24 · Lifecycles | Share identity, authorization vocabulary and causal outcomes. Keep unary calls, cursor ownership, event feeds and durable intents separate. | The current durable prototype rejects referenced work. A stream needs independent revocation, loss accounting and cessation evidence. A durable intent needs explicit approval timing and fresh attempts after restart. |
 
 ## Consumer consequences and sequencing

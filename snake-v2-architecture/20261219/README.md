@@ -1,5 +1,8 @@
 # 19 December 2026 · Direct execution and generated foreign bindings
 
+**[D-43–49 · Foundation freeze](../foundation-freeze.md)** · Use the current decisions for session, schema, packaging, authorization and recovery boundaries.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](../execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)
 
 **[First Lite build](../initial-build.md)** · Rust and Python on Linux and Windows with Sub Direct, three transports and the [release gates](acceptance.md).
@@ -10,7 +13,7 @@
 
 See [operation execution](execution.md), [binding generation](generation.md), [Lite and Full compositions](lite.md), [deployment defaults](composition.md) and [evolving Sub](custody.md) for the detailed contracts.
 
-Architecture amendment for RFC 002. Supersedes the Python-only scope of Bridge and the assumption that the welded default is the minimum deployment. Use the current Python ABI, guest, gRPC binding, managed worker and durable recovery requirements for their respective profiles. Only current-format data is in scope. This is design and skeleton work. No transport has gained qualification.
+Architecture amendment for RFC 002. Supersedes the Python-only scope of Bridge and the assumption that Full is the minimum deployment. Use the current Python ABI, guest, gRPC binding, managed worker and durable recovery requirements for their respective profiles. Only current-format data is in scope. This is design and skeleton work. No transport has gained qualification.
 
 ## Why this amendment matters
 
@@ -42,7 +45,7 @@ A consumer with a CLI and a stable exit convention can use Sub alone. A Rust lib
     optional managed profile -> Direct session owner -> Sub
     build only: observer -> Bridge Compiler -> Elixir + guest dispatch
 
-Use Runtime, Core and an explicit executor for the smallest generated call. The Lite roots supply acquisition helpers. Add Worker for persistent connections. Only a worker context pins an endpoint. No per-call lookup or duplicate admission process. A shared process can implement both session ownership and binding I/O if it never blocks revocation on data. Keep pools, Jobs, systemd operations, grpc, Python tooling and SQLite out of the required graph. Systemd custody belongs to the optional Managed profile. No systemd service is needed for the minimum graph. Lite and Full must coexist in one dependency graph with a single canonical owner per shared OTP app, module and private asset. Current flat Weld roots remain isolated Full fixtures blocked from release publication. Never load duplicate Core or Runtime modules from two artifacts.
+Use Runtime, Core and an explicit executor for the smallest generated call. The Lite roots supply acquisition helpers. Add Worker for persistent connections. Only a worker context pins an endpoint. No per-call lookup or duplicate admission process. A shared process can implement both session ownership and binding I/O if it never blocks revocation on data. Keep pools, Jobs, systemd operations, grpc, Python tooling and SQLite out of the required graph. Systemd custody belongs to the optional Managed profile. No systemd service is needed for the minimum graph. Lite and Full must coexist in one dependency graph with a single canonical owner per shared OTP app, module and private asset. Each reusable library has its own canonical package. Never load duplicate Core or Runtime modules from two artifacts.
 
 ## Build sequence
 

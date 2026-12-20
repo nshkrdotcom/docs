@@ -108,7 +108,7 @@ flowchart LR
     Wheel --> Deploy[Explicitly prepared Python environment]
 ```
 
-Assembly copies canonical source into a generated stage, not a second maintained implementation. It includes schema identity, dependency declaration and entry point. Actual wheel/sdist build remains a separate qualification step. Observer, Compiler and BEAM tooling are not included in this Python artifact. Runtime guest paths remain independently resolved in source and projected forms. See [source graph](02_source_graph_and_weld.md) for asset owners and [validation](../qualification.md) for execution evidence.
+Assembly copies canonical source into a generated stage, not a second maintained implementation. It includes schema identity, dependency declaration and entry point. Actual wheel/sdist build remains a separate qualification step. Observer, Compiler and BEAM tooling are not included in this Python artifact. Runtime guest paths remain independently resolved in source and installed packages. See [source graph](02_source_graph.md) for asset owners and [validation](../qualification.md) for execution evidence.
 
 ## 6. Integration reuse feedback
 

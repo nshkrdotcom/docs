@@ -1,5 +1,8 @@
 # Interfaces and contract identities
 
+**[D-43–49 · Foundation freeze](foundation-freeze.md)** · Core.Session defines optional async service and binding ports, negotiation, exchange identity and delivery tokens. The synchronous service and unary gRPC examples below cover the serial profile.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)
 
 [Architecture](README.md) · [Architecture contracts](decisions.md) · [Diagram atlas](diagrams/README.md)
@@ -25,7 +28,7 @@ The [source compositions](20261219/lite.md) share a single set of contract modul
 | SnakeBridge Observer | Observation acquisition, Build, generation task and immutable publication |
 | SnakeBridge composition | Guest launch profile, Python channel and public product composition |
 
-Snakepit owns the canonical protobuf schema. SnakeBridge Runtime owns the Python semantic guest; SnakeBridge composition owns its channel and launcher. Observer owns `SnakeBridge.Build` and `snakebridge_observe`. Tooling is not a runtime dependency of the semantic guest. The [source and distribution graph](diagrams/02_source_graph_and_weld.md) defines the dependency and artifact boundaries.
+Snakepit owns the canonical protobuf schema. SnakeBridge Runtime owns the Python semantic guest; SnakeBridge composition owns its channel and launcher. Observer owns `SnakeBridge.Build` and `snakebridge_observe`. Tooling is not a runtime dependency of the semantic guest. The [source and distribution graph](diagrams/02_source_graph.md) defines the dependency and artifact boundaries.
 
 ## 2. Independent contract identities
 
@@ -216,7 +219,7 @@ Resource revocation precedes managed finalization. Finalizer failure leaves a kn
 | `SnakeBridge.Build.verify/2` | Manifest and output integrity verification under supplied expectations. |
 | `SnakeBridge.Build.verify_reproducibility/4` | Offline regeneration and comparison of Plan, identity and output. |
 
-Generated wrappers submit bounded semantic input and the exact pair. The selected host installs `__snakebridge_definitions__/0` through `SnakeBridge.Authority.catalog/3`. Python ABI 2 belongs to the native projection. Both host and guest check correspondence. Contract-bound receivers and automatic release authentication remain deferred. `Core.Admission.check/5` verifies the exact request, current authority, principal-bound access, evidence and grant.
+Generated wrappers submit bounded semantic input and the exact pair. The selected host installs `__snakebridge_definitions__/0` through `SnakeBridge.Authority.catalog/3`. Python ABI 2 belongs to the native projection. Both host and guest check correspondence. Contract-bound receivers and automatic release authentication remain deferred. Dedicated local copied calls use `Core.Admission.local/4`. For dynamic authorization `Core.Admission.check/5` verifies the exact request, current authority, principal-bound access, evidence and grant.
 
 Plan identity covers canonical bindings, semantic options and recorded input identity using the declared encoding. The generation ID derives from compiler identity, runtime ABI, plan encoding and canonical plan digest before source emission, while `interface_sha256` digests the sorted list of exact operation/interface pairs independently. The manifest records these identities, namespace, options, observation provenance and file/module/export inventory and hashes. The manifest is published last; a generation is immutable. Integrity verification, reproducibility, compiled export compatibility and authenticated provenance are different guarantees. A self-consistent unsigned manifest alone cannot establish origin.
 

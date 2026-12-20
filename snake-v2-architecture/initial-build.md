@@ -1,5 +1,8 @@
 # First build · SnakeBridge Lite and Snakepit Lite
 
+**[D-43–49 · Foundation freeze](foundation-freeze.md)** · Keep the eight deployment combinations. Add one focused concurrent session proof, one reviewed schema example per language and the mixed consumer gate. The serial fixtures alone cannot qualify the concurrent profile.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)
 
 [Architecture home](README.md) · [Full system](full-system.md) · [Release evidence](20261219/acceptance.md)
@@ -54,14 +57,14 @@ Choose the [Lite Mix roots](20261219/lite.md) at dependency resolution. Bring in
 
 1. Declare both libraries, pinned inputs, target, namespaces and preferred exports in one manifest. Review the planned API, exclusions and reasons.
 2. Emit into a fresh directory using the reviewed ID. Run the same pair of commands with `--full` and a different output directory for complete inventory accounting. Full generation also works with Lite execution.
-3. Build and stage the approved guests and generated Elixir package. Supply the host with the resulting deployment information and a policy that grants the required operations. Development uses explicit options and project defaults without mandatory environment variables.
+3. Build and stage the approved guests and generated Elixir package. Supply the host with the resulting deployment information and approved binding catalog. Development uses explicit options and project defaults without mandatory environment variables.
 
 ```sh
 mix snakebridge.bind libraries.json --plan
 mix snakebridge.bind libraries.json generated --expect-plan REVIEW_ID
 ```
 
-Use the default `:contract_bound` profile. Both option lists include `catalog: catalog` for their installed release and `admission_policy: policy` over approved bindings. Build the catalog once with `SnakeBridge.Authority.catalog(pin, deployment_id, modules)`. Managed `python_opts` includes `export_table: absolute_path` for the matching release table. Keep raw Python experiments on a separately authorized `:trusted_dynamic` guest.
+Use the default `:contract_bound` profile. Both option lists include `catalog: catalog` for their installed release. Dedicated Sub Direct copied calls need no policy callback. Supply `admission_policy: policy` for shared, attached or scoped access. Build the catalog once with `SnakeBridge.Authority.catalog(pin, deployment_id, modules)`. Managed `python_opts` includes `export_table: absolute_path` for the matching release table. Keep raw Python experiments on a separately authorized `:trusted_dynamic` guest.
 
 The intended application code below assumes an existing supervisor, host-approved options and generated namespaces. The application owns cleanup for each successful connection.
 

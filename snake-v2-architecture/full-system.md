@@ -1,5 +1,8 @@
 # Full system · from a local library to distributed execution
 
+**[D-43–49 · Foundation freeze](foundation-freeze.md)** · Full reuses canonical library packages. Concurrent scheduling counts reserved lane capacity through cessation. Unresolved custody blocks only its affected recovery domain.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)
 
 [Architecture home](README.md) · [First Lite build](initial-build.md) · [Product vision](vision.md) · [Detailed diagrams](diagrams/README.md)
@@ -118,5 +121,5 @@ If the link fails after possible dispatch, report uncertainty. Moving authority 
 ## Operating and shipping the result
 
 - **Operate** with explicit configuration, bounded diagnostics, redacted traces, queue and capacity metrics, status, drain and rolling replacement. Preserve enough identity to reconstruct an attempt without recording secrets or user payloads. See [operations](future/03-operations.md).
-- **Package** source and native artifacts with separate provenance, target compatibility, licenses, locks, signatures and upgrade review. Keep one canonical owner per shared OTP app, module and asset when Lite and Full coexist. Flat Weld projections remain isolated fixtures pending the [packaging gate](20261219/lite.md#weld-and-release-boundary).
+- **Package** source and native artifacts with separate provenance, target compatibility, licenses, locks, signatures and upgrade review. Keep one canonical owner per shared OTP app, module and asset when Lite and Full coexist. Apply the [canonical package gate](foundation-freeze.md).
 - **Qualify** each advertised combination against [observable behavior](qualification.md). Expand from the local matrix to real pool contention, recovery after process and host loss, resource and stream faults, then partitions and authority transfer. A feature earns its own evidence before becoming selectable.

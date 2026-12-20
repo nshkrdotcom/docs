@@ -1,5 +1,8 @@
 # Who decides what a call means and whether it can run?
 
+**[D-43–49 · Foundation freeze](foundation-freeze.md)** · Dedicated local Sub Direct copied calls rely on installed catalog approval. The per-request Evidence and Grant flow below applies to dynamic authorization. Concurrent sessions use independent exchange and lane limits.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)**
 
 [First Lite build](initial-build.md) · [Full system](full-system.md) · [Consumer gates](20261219/acceptance.md)
@@ -61,7 +64,7 @@ Python defaults to `Math.isqrt(ctx, [144], %{})` even after discovery learns the
 ## D-39 · Generated connections start contract-bound
 
 1. Stage an authenticated deployment and its unique pair-to-binding index. Python requires the matching `snakebridge.python.exports/2` table. Rust links its generated static exports. A managed Python client supplies an absolute `export_table` path. An attached server must already have the approved table.
-2. Use `:contract_bound` by default. The host policy checks the actual route, arguments, scope, constraints and caller. `Evidence.bindings` comes from the approved deployment. `Grant.access.binding_id` must match that selection and the grant binds this request, deployment and current service epoch or worker fence. Compatibility approval alone cannot mint that grant.
+2. Use `:contract_bound` by default. For dynamic authorization the host policy checks the actual route, arguments, scope, constraints and caller. `Evidence.bindings` comes from the approved deployment. `Grant.access.binding_id` must match that selection and the grant binds this request, deployment and current service epoch or worker fence. Compatibility approval alone cannot mint that grant.
 3. At dispatch check current facts, capacity and ownership again. The guest checks the actual export and route before executing. Reject missing references, wrong bindings, unsupported generated receivers and mismatched releases. No widening on failure.
 4. For trusted raw Python use a separately launched `:trusted_dynamic` connection with no export table. Named `constrained_service` adapters are a separate guest profile. Neither mode is an automatic fallback. Python reflection requires a trusted workload.
 5. Scope creation needs control authority. Cleanup uses the dedicated control API and current owner and resource fences, including after ordinary invocation is revoked. A caller cannot gain cleanup privileges by choosing a payload name.

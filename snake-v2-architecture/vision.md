@@ -113,7 +113,7 @@ Then select one additional frontend to test the abstraction, not to maximize lan
 
 ## 6. Distribution and adoption
 
-A developer should be able to start with a minimal direct integration and add management facilities as needed. A Rust-only consumer must not need Python tooling, gRPC, a pool or SQLite merely to compile or invoke an otherwise independent backend. A second dependency may choose Full without creating overlapping OTP module ownership. Canonical shared packages/assets and a detached mixed Lite/Full consumer are release requirements; the current flat Full projections remain research fixtures under [the packaging decision](20261219/lite.md).
+A developer should be able to start with a minimal direct integration and add management facilities as needed. A Rust-only consumer must not need Python tooling, gRPC, a pool or SQLite merely to compile or invoke an otherwise independent backend. A second dependency may choose Full without creating overlapping OTP module ownership. Canonical shared packages/assets and a detached mixed Lite/Full consumer are release requirements. Each reusable OTP application retains its canonical package identity.
 
 A contribution should consist primarily of a pinned dependency declaration, bounded evidence and selection, any reviewed semantic facade, and meaningful native comparison/negative fixtures. Generation supplies the mechanical binding artifacts, docs, coverage ledger and identity evidence. Keep licenses, attribution, upstream links, exact build identities and supported profile tuples with distributed artifacts. Generated output can be distributed as ordinary source or approved native assets according to the qualified packaging profile. Do not equate integrity hashes with origin or authorize downloaded artifacts automatically.
 
@@ -123,7 +123,7 @@ For updates, compare per-operation contracts separately from generation and arti
 
 | Stage | Deliverable | Exit evidence |
 | --- | --- | --- |
-| Foundation | Complete the existing invoke-only, Rust/Python copied-call, admission and causality slices | Existing P0–P3 and applicable B0–B5 gates; unsupported profiles remain blocked |
+| Foundation | Complete the existing invoke-only, Rust/Python copied-call, admission and causality slices | Existing P0–P4 and applicable B0–B5 gates; unsupported profiles remain blocked |
 | First reusable cohort | Several unrelated Rust libraries plus existing Python cases; include an owned-value library, structured data/error case and one genuine facade | Shared planner, emitters and execution adapter; independent native oracle; ledger of generated versus manual work |
 | Deployment independence | A compatible copied operation on two separately qualified execution profiles, including an external profile | Same operation and callable identities, separate deployment approval; refusal of incompatible isolation and no fake lifecycle |
 | Application composition | A Glim observation workflow plus an unrelated document/analysis workload and a stateful Python operation in one OTP application | Bounded and independent lifecycles, scoped authority, recovery and honest failure; no per-library protocol or supervisor |

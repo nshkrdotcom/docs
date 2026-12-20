@@ -76,9 +76,9 @@ Volatile drain and exclusions are instance actions. Host desired withdrawal is r
 
 ```mermaid
 flowchart TD
-    Canon[Canonical source trees and protocol] --> Pit[Weld Snakepit]
-    Canon --> Stage[Explicit Bridge publication adaptation]
-    Stage --> Bridge[Weld SnakeBridge]
+    Canon[Canonical source trees and protocol] --> Pit[Canonical Pit packages]
+    Canon --> Stage[Resolve canonical dependencies]
+    Stage --> Bridge[Canonical Bridge packages]
     Canon --> Guest[Verified descriptor and Python guest assembly]
     Pit --> Consumer[Detached public Hex consumer]
     Bridge --> Consumer
@@ -88,4 +88,4 @@ flowchart TD
     Live --> Matrix[Qualified profile / artifact compatibility matrix]
 ```
 
-The current isolated Full projections and the guest distribution are independently built and identified. Release publication must satisfy the [canonical Lite/Full ownership boundary](../20261219/lite.md). Build, integrity, origin, reproducibility, native export compatibility, actual import evidence and live runtime qualification are separate checks. A source projection or self-consistent manifest cannot stand in for them. See [conformance](../qualification.md).
+The application packages and the guest distribution are independently built and identified. Release publication must satisfy the [canonical Lite/Full ownership boundary](../20261219/lite.md). Build, integrity, origin, reproducibility, native export compatibility, actual import evidence and live runtime qualification are separate checks. A source projection or self-consistent manifest cannot stand in for them. See [conformance](../qualification.md).

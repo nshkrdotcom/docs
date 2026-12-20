@@ -1,5 +1,8 @@
 # Foundational refinement: semantic contracts and ecosystem composition
 
+**[D-43–49 · Foundation freeze](../foundation-freeze.md)** · Dedicated local Sub Direct copied calls rely on installed catalog approval. The per-request Evidence and Grant flow below applies to dynamic authorization. Concurrent sessions use independent exchange and lane limits.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](../execution-authority.md)**
 
 [Architecture](../README.md) · [Decisions](../decisions.md) · [Vision](../vision.md) · [Qualification](../qualification.md)
@@ -53,7 +56,7 @@ The IR is not a universal source AST. Python descriptors, omissions, ordered kwa
 | Review / generation | Exact selected plan, provenance and semantic options |
 | Artifact / deployment | Actual bytes, resolution and qualified target; host approval separately |
 
-`snakebridge.operation/3`, `snakebridge.interface/3` and `snakebridge.binding/1` are new greenfield identity algorithms; `snakebridge.surface/2`, `snakebridge.compiler/4` and `snakebridge.plan.etf/2` identify revised planning. An approved deployment maps each exact pair to one binding. Reject duplicates before indexing. See [D-36](../contract-ownership.md). No silent equivalence across origins, specializations or backends. The origin field is declared evidence, not authenticated ownership. A package publication must establish canonical family, provenance and namespace rights; no inferred origin is sufficient.
+`snakebridge.operation/3`, `snakebridge.interface/4` and `snakebridge.binding/1` are new greenfield identity algorithms; `snakebridge.surface/2`, `snakebridge.compiler/4` and `snakebridge.plan.etf/2` identify revised planning. An approved deployment maps each exact pair to one binding. Reject duplicates before indexing. See [D-36](../contract-ownership.md). No silent equivalence across origins, specializations or backends. The origin field is declared evidence, not authenticated ownership. A package publication must establish canonical family, provenance and namespace rights; no inferred origin is sufficient.
 
 `Compiler.Frontend` supplies inventory and native emission using trusted explicitly selected build adapters. The shared planner owns selection, collision detection and pins; the current build command still provides Python/Rust resolution and observation. New frontends must implement resolution, evidence, lowering, build description and qualification at explicit build boundaries; no runtime package discovery or module names synthesized from untrusted data. Direct `Runtime.Frontend` profiles use an explicit ABI map. Generated invocations use authority-installed definitions for lowering and assessment. The existing Python-specific resource/cursor convenience APIs remain profile-specific. `Lite.connect_profile` is an explicit trusted profile seam, not automatic language discovery.
 
@@ -87,7 +90,7 @@ Durable admission must declare submission, dispatch or both approval points and 
 
 ## 5. Ecosystem distribution and contributions
 
-Generated integration packages own their declared namespaces and explicit public surface. They depend on canonical Bridge Runtime and Pit Core contracts, not on Full, a transport or observers. Independent consumers can compose packages; incompatible interfaces use deliberate namespaces and guest closures. Multiple packages may share an approved native release only when dependency resolution, dispatch identity, names and resource ownership remain coherent. No implicit combining incompatible native versions, runtime installation or download-and-execute. Full flat Weld artifacts remain research fixtures; exact publication partitions and detached consumer qualification remain open.
+Generated integration packages own their declared namespaces and explicit public surface. They depend on canonical Bridge Runtime and Pit Core contracts, not on Full, a transport or observers. Independent consumers can compose packages; incompatible interfaces use deliberate namespaces and guest closures. Multiple packages may share an approved native release only when dependency resolution, dispatch identity, names and resource ownership remain coherent. No implicit combining incompatible native versions, runtime installation or download-and-execute. D-45 fixes one package per reusable application. Detached consumer qualification remains open.
 
 `Compiler.Integration.Recipe` describes scoped evidence, selection, specializations, reusable mappings, facades, unsupported reasons, provenance and license. `PackageManifest` declares namespace owner, library origin, operation pairs, runtime contract, source/docs digests, native artifacts, dependency closures and qualification. These are design shapes, not ready-to-publish manifests. A recipe is not authorization. Version-scoped reusable semantic mappings belong to the shared compiler; native domain semantics remain in explicit facades. Pair diff distinguishes added/removed/unchanged interfaces; a richer upgrade classifier must compare compatible public surfaces, docs, semantic changes, resolution and artifact changes, and require independent approval. No central service is required.
 
