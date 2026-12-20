@@ -1,0 +1,45 @@
+# Two source compositions, one execution contract
+
+This amendment sets the starter path. Choose a Mix root at dependency resolution. Never change topology with a global flag. The original product names remain the full compositions. Both reference consumers start from Lite. Nothing here changes language ABI or authorizes publishing a package.
+
+| Layer | Starter | Full |
+|---|---|---|
+| Bridge | snakebridge_lite, explicit instance and context | snakebridge, host-selected worker or pool and job API |
+| Pit | snakepit_lite, one supervised instance per connection and PID-pinned executor | snakepit, registry-resolved executor, pool, jobs, managed lifecycle and telemetry |
+| Common | Bridge Runtime and guest semantics, Pit Core and serial Worker, transport modules | Same sources and type identities |
+
+    generated function -> Bridge Runtime -> context.executor
+      Lite -> Direct -> pinned Endpoint -> Binding -> guest
+      Full -> Executor -> registry -> [Pool] -> Endpoint -> Binding -> guest
+
+Lite owns creation, pinning, teardown and the choice of local instance. No registry, controller per call, scheduler, durable store, lifecycle reconciliation or lookup on the ordinary call path. A Sub session owner exists only for a managed child. A host starts one DynamicSupervisor and can create N independent Rust and M Python instances. Stop handles are local. Never auto-reconnect a pinned client to a replacement. A pool migration changes client acquisition and management. The invocation and result contracts stay unchanged.
+
+Full retains explicit supervision, recovery inventory and a pool even if a particular host selects zero pools. Both vertical paths end at the same endpoint. Copying its fencing, scope ownership and uncertainty logic would create two incompatible answers to a lost reply. Keep one copy. Share generated functions, guest SDKs and the functional core. No dependency from either composition root to its counterpart in the same repository.
+
+## Choose transport once
+
+Host-local deployment selects transport, custody and executor shape. The binding implements protocol, codec and framing as a compatible unit. Avoid a Cartesian product of arbitrary codecs and wire protocols. A framed socket and stdio may reuse framing. A packet-4 Port already frames. gRPC owns its codec. CLI dispatch starts at spawn. A reviewed NIF has a separate local executor. Neither needs a synthetic session. Preserve one capability schema and admission at the endpoint. An unavailable choice fails before launch and never chooses another route. Supply a binding explicitly for new protocols. Both roots use the shared endpoint option builder. The full registry supplies names and telemetry after resolution.
+
+Add snakepit_sub for Sub-managed launches, snakepit_grpc for gRPC and snakebridge_channel for the Python guest. The Lite roots alone need no native launcher to attach to an existing guest. The reference host chooses Sub Direct by default. A Rust-only application has no gRPC or Python environment project in its required graph. The shared Runtime currently carries Python lowering and guest source as inert files. It never starts an interpreter. Compiler and observer are build inputs only.
+
+## Decisions about Sub
+
+| Open question | Initial decision and change trigger |
+|---|---|
+| Can Direct implement recoverable ownership? | No. Use volatile acquisition and explicit monitor, owner termination and confirmed cleanup. Promote only after persistent inventory, exclusive authority and reconciliation are public contracts. |
+| Who proves readiness? | Sub proves OS custody. A launch-bound authenticated bootstrap proves peer identity. Require actual requested containment before releasing credentials. Recheck live authority before publishing a pin. |
+| Should a surviving worker be adopted? | Default to reclaim in Full. A future explicit adoption policy needs a durable anchor, exclusive takeover, old-controller fencing, fresh guest authentication and a new epoch. Never revive scopes or replay ambiguous work. Lite refuses independent custody. |
+| What about Linux descendants? | A root receipt covers a root only. A tree-demanding policy fails closed. Map stronger evidence in the adapter when available. |
+| Must transport depend on process ownership? | No. Sub can eventually provide native channels. Implement them behind the same binding boundary. A transport close alone cannot free physical capacity. |
+
+## Distributed boundary
+
+Core owns pure admission and portable identity. A workflow trace is independent of a request, attempt, job, authority epoch and guest session. Machine-local caller PIDs, stop handles, supervisor references, secrets, monotonic timestamps and executor options cannot enter a forwarded envelope. Preserve trace and request identity across hops. Validate authority, expected epoch and finite residual budget before dispatch. Limit hop count. Match settlement against the same authority epoch, request, attempt and trace. A partition or stale reply after possible dispatch yields unknown. A new owner can issue a new route only after fencing. No transparent retries, node discovery, conversion of untrusted strings to atoms or per-call remote work for local clients.
+
+Remote guest address and remote BEAM authority are separate choices. Lite pins only local BEAM endpoints, even for remote guests. Full retains the placement selector and can later supply an authenticated resolver. Membership, clock accounting, transport authentication and concurrent ownership transfer remain effect boundaries. No distributed mode is enabled.
+
+## Weld and release boundary
+
+Keep two independent roots in each repo. Source dependencies are authoritative now. The existing flat projections describe Full only. Record Lite root selection without creating package versions, publishing variants or changing default Weld output. A future release must either publish shared leaves once or enforce mutually exclusive complete pairs. Two flat artifacts embedding Core or Runtime cannot coexist in one VM. Check closure, duplicate modules, assets and optional dependency leakage before choosing a scheme. No Lite dependency may be rewritten to the full snakepit package by a publication script.
+
+Mandatory parity covers generated calls, causality, wrong peer, stale ownership, denial, deadline, lost settlement and sibling isolation. Full alone adds pool contention, registry restart, durable jobs and recovery. A missing implementation is a blocked gate. See [acceptance](acceptance.md).

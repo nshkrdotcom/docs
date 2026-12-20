@@ -1,5 +1,6 @@
 # 19 December 2026 · Direct execution and generated foreign bindings
 
+**Start with [Lite and Full source compositions](lite.md).** This is the current dependency and runtime decision.
 The [minimum direct release contract](acceptance.md) defines the first mandatory concurrent consumer suite.
 Start with [direct deployments, generated docs and identity](composition.md) for the current defaults and coverage boundaries.
 See [evolving Sub](custody.md) for optional Mix composition, deployment policy and future reclaim versus adoption.
