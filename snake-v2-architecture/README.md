@@ -1,4 +1,6 @@
 # Snakepit and SnakeBridge
+
+Read the [cross-repository architecture review](20261219/architecture-review.md) for decisions, limitations and the next release gates.
 See the [19 December architecture amendment](20261219/README.md) for direct execution, Rust and Python generation, and the minimal source dependency graph. It takes precedence on those topics.
 [Lite and Full source compositions](20261219/lite.md) defines the default starter path. The original product roots below are Full.
 

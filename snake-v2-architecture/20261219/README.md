@@ -10,6 +10,8 @@ Architecture amendment for RFC 002. Supersedes the Python-only scope of Bridge a
 
 The [ecosystem vision](../vision.md) is to decouple application architecture from the library ecosystem. Operation-centric execution makes the simple path independent of worker machinery; the binding compiler turns approved foreign interfaces into reusable Elixir integrations. Rust-first expansion and Python parity are the initial forcing functions. Build shared type mappings, emission, documentation and qualification once and reuse them across library families. The goal is a shrinking marginal cost of integration, not a large count of unqualified wrappers.
 
+See the [architecture review](architecture-review.md) for the end-to-end critique of the compiler, runtime, deployment and release contracts.
+
 ## What a consumer buys
 
 Menu Nook chooses what to collect, grants access, handles revocation and translates results into authorized evidence. Jarvis never imports a collector. Glim is a Windows observation library in Menu Nook. It understands the difference between file replacement and byte equality. Neither Snake project should understand that distinction.

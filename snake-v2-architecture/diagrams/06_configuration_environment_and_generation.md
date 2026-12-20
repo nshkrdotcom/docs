@@ -59,7 +59,7 @@ flowchart TD
     WF["Current authority (service epoch or worker fence) + deployment evidence"] --> H
     H --> A[Trusted Admission.Evidence + Admission.Grant]
     G --> R[Runtime]
-    R --> Q[Requirements with per-operation contract and optional isolation]
+    R --> Q[Operation.ref alongside independent hard requirements]
     Q --> Pool[Optional advisory selection filter]
     Pool --> E[Executor / Endpoint Admission.check]
     Q --> E

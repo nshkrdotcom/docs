@@ -39,7 +39,7 @@ These structural requirements support the [ecosystem vision](vision.md); the bre
 | E02 | Usable local deployment | Explicit Systemd verified custody or external attachment; no weaker owned fallback; D-09 |
 | E03 | Setup/status/doctor | Env/host tools, explicit effects; capability contract |
 | E04 | Independent guest deployment | Canonical Python source assembly, installed/bundled launch; D-04 |
-| E05 | Observation/runtime compatibility | Host-controlled generation/fence approval, not hardcoded platform; D-10 |
+| E05 | Observation/runtime compatibility | Host-approved deployment, current authority and exact request grant; D-10 |
 | W01 | Eligibility-aware scheduling | Structural-only subscription cache, Endpoint final admission; D-06 |
 | W02 | Session loss vs readiness | Fenced binding loss notification and independent settlement; D-07 |
 | W03 | Workload requirements | Bounded neutral matching, profile/labels/facts, approved fences; D-06 |

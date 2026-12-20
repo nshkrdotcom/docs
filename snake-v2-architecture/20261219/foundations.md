@@ -4,6 +4,8 @@
 
 This coordinated refinement of RFC 002 governs the shared architecture, both skeleton repositories and their future release contracts. It preserves operation-centric execution, the existing narrow release objective, canonical shared package ownership, explicit contexts, pure compilation and causal settlement. It supersedes conflicting earlier field names and worker-only generalizations. The historical 00111 report is not a competing specification. No new runtime qualification is asserted. All new shapes for unimplemented profiles are design sketches; do not advertise them as capabilities.
 
+See the [architecture review](architecture-review.md) for the authority boundaries, failure cases and remaining conditions on these decisions.
+
 ## Priority register
 
 | Priority | Decision | Skeleton direction | Deferred |

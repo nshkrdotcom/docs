@@ -113,7 +113,7 @@ The acceptance cases below define observable required behavior. A supporting pro
 |---|---|---|
 | E01 | Missing interpreter, desired lock but wrong installed libs, alternative approved environment | No implicit fallback/install; evidence distinct from intent; host policy explicit |
 | E02 | Ambient cwd/PYTHONPATH/PYTHONHOME shadow, direct Resolution, duplicate environment keys | Intended actual module loads or reject; legitimate child-only workload vars remain |
-| E03 | Old Context approval, new fence/environment, policy withdrawal, missing approval | Snapshot semantics explicit; stale/mismatched required approval rejects; structural-only not certification |
+| E03 | Changed authority, deployment or policy after compatibility review | Fresh grant required. Reject stale evidence before effects |
 | E04 | Failed observation import/native descriptor, bounded output/time | Accurate provenance/availability, no implicit compile-time observation; no containment overclaim |
 
 ## Q — Integrated qualification
@@ -209,5 +209,7 @@ The following are future public contract scenarios, not executed tests or eviden
 | FND-08 | Rejection differs from completed semantic error and unknown across profiles; referenced durable prototype rejects; future durable/stream tests establish authorization and recovery. |
 | FND-09 | Contradictory hard requirements and disjoint fences reject; suitability/availability cannot replace final admission or reservation. |
 | FND-10 | Review change in pair, public shape, recipe, license and native artifact independently; changed approval remains explicit. Measure authoring, facade, tooling and upgrade effort separately. |
+
+Negative cases include startup and reconnect warmup under a revoked policy, stale admission during scope creation, a frontend dropping the operation pair, a result validator receiving a rejected call, an emitter changing arity, and two implementations claiming one exact pair in a single dispatch table. Reject conflicting origins. Use independent deployment facts in all admission fixtures. A dynamic receiver exercise cannot qualify generated receiver support.
 
 All gates in this section are unrun. Rich type/resource lowering, live generated Python export-table deployment, generated receiver calls, native-local resource execution, additional language frontends, publication qualification, streaming, bulk transfer, durable contract admission and capacity reservation are blocked or deferred. See [foundations](20261219/foundations.md) for current skeleton boundaries.

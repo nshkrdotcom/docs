@@ -32,15 +32,17 @@ flowchart LR
     Obs --> Plan[Pure Plan and generation identity]
     Evidence --> Policy[Host compatibility policy and identity]
     Plan --> Policy
-    Fence[Current worker fence] --> Policy
-    Policy --> Snapshot[Immutable generation / fence / policy approval]
-    Snapshot --> Ctx[Context requirements]
-    Ctx --> Admission[Endpoint final admission]
+    Fence[Current service epoch or worker fence] --> Policy
+    Policy --> Compatibility[Approved deployment and supported pairs]
+    Compatibility --> Grant[Host decision for exact request]
+    Request[Operation.ref, payload, requirements and attempt] --> Grant
+    Grant --> Admission[Backend final admission and dispatch correspondence]
+    Deployment[Trusted deployment facts] --> Admission
     Change[Policy or environment or fence changes] --> Revoke[Withdraw affected admission]
     Revoke --> Policy
 ```
 
-A declaration, installed dependency fact, observation provenance, generated artifact and deployment approval are different data. Operator attestation is labeled as such. Validate intended interpreter and actual imports, including module origin, Python version/ABI and relevant dependency versions; a lock declaration alone is insufficient. The host may approve compatible alternative environments using explicit policy. A generation approval snapshot includes policy identity and the current authority/epoch/worker/incarnation/session fence. Missing approval means structural-only execution only when policy permits it. When policy requires revocation, withdraw affected admission and refresh approvals/contexts. Cleanup of existing resources is not blocked by ordinary compatibility changes.
+A declaration, installed dependency fact, observation provenance, generated artifact and deployment approval are different data. Operator attestation is labeled as such. Validate intended interpreter and actual imports, including module origin, Python version/ABI and relevant dependency versions; a lock declaration alone is insufficient. The host may approve compatible alternative environments using explicit policy. A deployment approval records compatibility for the current authority. The host grants permission for the actual request at dispatch. Withdrawing eligibility cannot authorize another attempt. Preserve fenced cleanup independently of ordinary revocation.
 
 ## 3. Planned member replacement or clean retention
 
