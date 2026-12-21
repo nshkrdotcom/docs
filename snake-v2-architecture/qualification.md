@@ -41,7 +41,7 @@ The acceptance cases below define observable required behavior. A supporting pro
 | W00 | Regenerate Pit's Elixir frame and RPC bindings with protoc-gen-elixir 0.17.1 | Complete generated tree matches checked-in files byte for byte. Python descriptor, RPC paths and BEAM/Python wire vectors agree. |
 | W01 | Shared positive value vectors, reserved tag escape, bytes/text, typed extension, neutral map | Both languages normalize identical specified semantics; canonical bytes only where contractual |
 | W02 | Extra fields on authority-bearing tags, duplicate JSON fields, malformed handle/scope/outcome | Symmetric reject with bounded safe error; no extra field discarded silently |
-| W03 | Huge decimal, structural uint/budget limits, deep nesting, bad base64, float special cases | Bounded conversion, exact supported values, explicit unsupported/rejected domain |
+| W03 | Huge decimal, structural uint/budget limits, deep nesting, invalid raw byte ranges, float special cases | Bounded conversion, exact supported values, explicit unsupported/rejected domain |
 | W04 | Wrong session/incarnation/worker/attempt/epoch, malformed terminal after dispatch | Never accepted; unknown if possible dispatch; no replay |
 | W05 | Terminal frame oversized after user effect; cursor/handle staged output | Minimal completed error if encodable else unknown; no leaked published resource, no rejected effect |
 | W06 | Matching proto but incompatible body/semantic/capability/ABI | Negotiation before ready rejects; no permissive decoder fallback |
@@ -103,7 +103,7 @@ The acceptance cases below define observable required behavior. A supporting pro
 | G05 | Tamper with bytes and matching manifest, expected trusted digest, independent replan | Integrity ≠ origin; explicit expected artifact and reproducibility verdicts distinguished |
 | G06 | Native generated exports, dynamic calls, old compatible descriptor vs unsupported ABI | Correct semantic ABI/receiver/ordered kwargs; reject unsupported before dispatch |
 | G07 | Mismatched canonical proto and generated stubs | Assembly rejects actual descriptor mismatch |
-| G08 | Source and detached mixed Lite/Full consumers | One canonical owner per shared OTP app, module and asset. No checkout dependencies in the detached candidate |
+| G08 | Source and detached mixed Direct/Full consumers | One canonical owner per shared OTP app, module and asset. No checkout dependencies in the detached candidate |
 | G09 | Wheel/sdist build and install in clean Python | Intended guest entry point/imports; no Observer, independent artifacts |
 | G10 | Independently released supported combinations and rollback order | Tested compatibility matrix with actual package hashes and known exclusions |
 
@@ -165,9 +165,9 @@ Exit report shows totals by library/version/feature and exact/matched-tolerance/
 
 ## Local durable job gates
 
-[Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
+[Decision status](local-jobs.md) distinguishes durable acceptance from execution and settlement.
 
-J01 covers committed acceptance, key conflict and concurrent submission. J02 kills the entire BEAM after a side effect and requires the guest to commit its result while the host is down. J03 challenges a live worker with a second authority. J04 kills the guest before terminal commit and verifies one recorded effect and an unknown result. J05 covers cancellation, deadline and storage failure. J06 requires persistent-media reboot qualification. Run the process gates on the installed mixed consumer using SnakeBridge’s scripts/check_job_recovery.py. Report host capabilities and observed results separately from this required matrix. See the [single-host job contract](local-jobs.md).
+J01 covers committed acceptance, conflicting digests and concurrent submission. J02 drops the caller after a side effect and queries the original receipt after restart. J03 rejects a stale runner fence. J04 loses the runner before terminal commit and checks that the effect remains unknown without replay. J05 covers cancellation, deadline and storage failure. J06 checks the durability claim on persistent media. Record each supported environment and any gaps.
 
 J07 covers a deployment change before claim. Queue work for releases A and B in that order. A B worker must skip the first job and execute the second. After a fresh A worker starts, the first job may run once if its original budget remains. Reusing the submission key with another release must report a conflict.
 
@@ -187,7 +187,7 @@ The [ecosystem vision](vision.md) sets an expansion hypothesis: reduce repeated 
 | X01 | A detached Rust-only copied-call consumer uses the smallest qualified backend; compare dependency closure and invocation path with Full | No unselected Python, gRPC, pool, jobs or managed lifecycle dependency; no fake scope or worker; actual admission and correlated outcomes; measured native and integrated baselines |
 | X02 | Generate a cohort from pinned, unrelated Rust libraries and selected Python packages, including unsupported shapes and one reviewed facade | Shared pipeline and paired artifacts; bounded scope; counts of unique observed, selected, emitted, compiled and qualified operations plus exclusions; reproducible plan/docs; independent native oracles |
 | X03 | Execute one compatible copied operation through two separately qualified backend profiles; withdraw an approval or demand external isolation | Same operation/interface identity where semantics match, separate artifact and deployment evidence; denial before effects on incompatible profile; no silent downgrade or replay |
-| X04 | Install a detached mixed Lite/Full consumer that includes independent generated integrations | One owner for every shared app/module/asset, correct imports and no checkout dependency, documented minimal and Full closures; no publish claim until actual artifacts pass |
+| X04 | Install a detached mixed Direct/Full consumer that includes independent generated integrations | One owner for every shared app/module/asset, correct imports and no checkout dependency, documented minimal and Full closures; no publish claim until actual artifacts pass |
 | X05 | Add an unrelated library and upgrade an existing dependency; compare against a bounded handwritten slice or recorded equivalent baseline | Review and effort ledger, changes classified by shared frontend/backend, domain facade and repeated glue; identity stability for unchanged operations; explicit changed contracts and renewed approval; failed experiments included |
 | X06 | Exercise a further language frontend and a composed OTP workload with distinct copied, resource and event lifecycles as supported | Native semantics preserved or explicitly excluded; no new language-specific Core dependency, generic lifecycle emulation or weakened authority; independent fault and resource evidence for each supported profile |
 

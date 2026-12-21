@@ -1,49 +1,25 @@
 # Snakepit and SnakeBridge
 
-**[D-43–49 · Foundation freeze](foundation-freeze.md)** · Start here for the seven final contract decisions, their implementation boundaries and the concurrent session diagram.
-
+SnakeBridge generates Elixir calls for reviewed Python and Rust exports. Snakepit admits and executes those calls under one authority. The application chooses the deployment. The generated API stays the same.
 
 ## Start here
 
-**[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)
+1. [First build](initial-build.md) follows a call from a reviewed library to a persistent guest. [Direct and Full](20261219/lite.md) explains what to install and what actually starts.
+2. [Execution authority](execution-authority.md), [contract ownership](contract-ownership.md) and the [foundation decisions](foundation-freeze.md) define admission, settlement and resource ownership. See [boundaries](boundaries.md) for the native and compiler boundaries.
+3. [Full system](full-system.md) describes placement, remote authorities, recovery and scheduling. [Durable jobs](local-jobs.md) is an optional extension.
+4. [Wire contracts](diagrams/10_wire_and_compatibility.md) specify guest and authority exchanges. [Release gates](20261219/acceptance.md) distinguish design targets from demonstrated support.
 
-**[1 · First build — SnakeBridge Lite and Snakepit Lite](initial-build.md)**
-
-Build order, repository ownership, generated SDKs and the eight required Linux and Windows combinations for Rust and Python with Sub Direct. Includes the consumer workflow and release criteria.
-
-**[2 · Full system — from a local library to distributed execution](full-system.md)**
-
-See where pools, other languages, recovery, streams, large data and multi-BEAM execution fit in the source tree. Follow a call through the system diagrams.
-
-Both guides describe implementation targets. The repositories are architecture skeletons. The [release contract](20261219/acceptance.md) defines the evidence needed before claiming support.
-
-**[3 · Decisions before implementation](boundaries.md)** · [Native Rust architecture](native-rust.md)
-
-Follow D-27 through D-34 for ownership, dependency direction, execution and compiler identities. The native guide covers crate design, memory, concurrency and FFI.
-
-## Architecture decisions
-
-Snakepit executes operations. SnakeBridge generates documented Python and Rust calls and lowers them into those operations. The only required executor callback is `invoke/3`. Worker supervision, resource scopes, scheduling and durable jobs are optional profiles.
-
-The [19 December amendment](20261219/README.md) governs [execution](20261219/execution.md), [binding generation](20261219/generation.md) and [Lite and Full source compositions](20261219/lite.md). Read the [architecture review](20261219/architecture-review.md) for limitations and design rationale.
+The default is one pinned local endpoint per client with framed standard streams. More clients use independent endpoints. A borrowed executor can implement only `invoke/3`. Package boundaries do not require extra runtime services.
 
 ## Vision: the BEAM as an ecosystem of ecosystems
 
 SnakeBridge is a compiler for integrating foreign software ecosystems; Snakepit is the composable execution substrate for those integrations. The BEAM remains the application's orchestration and supervision foundation. The strategic opportunity is to make choosing Elixir independent of having to recreate Rust, Python and other ecosystems in Elixir: reduce the marginal cost of integrating each foreign library while preserving its semantics and selecting honest execution guarantees.
 
-Read the [ecosystem vision and scaling strategy](vision.md) for Rust-first library cohorts, the integration factory, distribution and measurable adoption criteria. This is an ambition supported by the RFC 002 design, not a claim that the skeleton is qualified or that foreign execution has no physical trade-offs. A NIF still shares the VM fault domain, an external call still pays its transport cost, and some libraries need reviewed facades.
-
-## Full only · durable-job storage decision under review
-
-**Required behavior.** An acknowledged job remains discoverable after a BEAM restart. A surviving worker can finish it and publish its result while the host is down. If the worker dies after a possible side effect and before recording the outcome, recovery reports `unknown` and never silently replays the job.
-
-**Proposed mechanism.** The skeleton demonstrates one trusted Linux worker and its BEAM clients sharing a SQLite database on a local filesystem. The storage model remains open for the Full jobs profile. SQLite, direct guest writes, and a shared filesystem are choices to review together. The recovery guarantees above are the criteria for evaluating alternatives.
+Read the [ecosystem vision and scaling strategy](vision.md) for Rust-first library cohorts, the integration factory, distribution and measurable adoption criteria. This is an ambition supported by the design, not a claim that the skeleton is qualified or that foreign execution has no physical trade-offs. A NIF still shares the VM fault domain, an external call still pays its transport cost, and some libraries need reviewed facades.
 
 ## System architecture specification
 
-[Snakepit](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture) is the language-neutral execution and lifecycle substrate for foreign workloads. [SnakeBridge](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture) defines Python and Rust interoperability, environments, guest semantics and reproducible binding generation on that substrate. The host application owns its topology and supervision. A direct worker invocation requires neither a pool nor a compiler.
-
-The design spans local Rust and Python guests, independently operated remote services, explicitly owned workers, direct invocation, optional scheduling and scoped foreign objects. The persistent Python reference profile uses authenticated unary gRPC, exclusive leased sessions, serial semantic execution and pull cursors. Additional languages, transports and execution profiles use the neutral interfaces subject to their own negotiated guarantees.
+Bridge prepares the environment, typed exports and semantic call. Pit owns the language-neutral execution and guest protocol. The host selects its executor and supervises the chosen runtime. Network carriers and pools require explicit configuration.
 
 ```mermaid
 flowchart TD
@@ -70,26 +46,7 @@ Functional arrows describe invocation, deployment and build flows, not source de
 
 ## 1. Component model
 
-| Repository | Component | Responsibility |
-| --- | --- | --- |
-| Snakepit | `core/snakepit_core` | Portable data, execution ports, request/outcome contracts, eligibility and requirements |
-| Snakepit | core/snakepit_lite | Direct executors and optional endpoint connections |
-| Snakepit | core/snakepit_worker | Endpoint admission, settlement, scope routes and drain |
-| Snakepit | core/snakepit_managed | Recoverable lifecycle and custody |
-| Snakepit | extensions/snakepit_sub | Optional volatile custody and one-shot commands |
-| SnakeBridge | apps/snakebridge_lite | Explicit contexts and optional endpoint connections |
-| SnakeBridge | core/snakebridge_channel | Python channel assets |
-| SnakeBridge | `native/rust/crates` | Rust observer and guest SDK |
-| Snakepit | `core/snakepit_pool` | Logical reservations, bounded waiting, selection and derived eligibility |
-| Snakepit | `extensions/snakepit_grpc` | Authenticated transport, protocol framing, leased sessions and fenced loss events |
-| Snakepit | `core/snakepit` | Host composition, symbolic resolution, supervision, management and Telemetry |
-| SnakeBridge | `core/snakebridge_runtime` | Context, semantic ABI, invocation lowering, Python guest and resources |
-| SnakeBridge | `core/snakebridge_compiler` | Pure observation normalization, binding Plan, source emission and export comparison |
-| SnakeBridge | `tools/snakebridge_env` | Environment declarations, interpreter resolution, preparation and compatibility policy |
-| SnakeBridge | `tools/snakebridge_observer` | Effectful acquisition, Build, generation tasks and immutable artifact publication |
-| SnakeBridge | `apps/snakebridge` | Public product composition, guest launch and Full wiring |
-
-Lite is the starter composition. Each reusable OTP app has one canonical package. A detached mixed Lite and Full consumer gates publication. The independently deployable Python guest is a separate artifact.
+The [package graph](diagrams/02_source_graph.md) records all required edges and separate optional extensions. [Binding generation](20261219/generation.md) and the [Rust SDK](native-rust.md) describe build outputs. The [Direct call lifecycle](20261219/lite.md) describes the runtime.
 
 ## 2. Skeleton design
 
@@ -129,7 +86,7 @@ The skeleton defines the complete structural and behavioral foundation of both p
 - **Separate authority and placement.** Portable targets and resource fences do not contain local process references. The guest may run on another host; one BEAM authority owns initial routing.
 - **Independent execution, delivery and cleanup truth.** Unknown execution is never safe replay. Unknown resource publication retires the affected session by default. Loss of a lease or local process is not proof of remote cessation.
 - **One resource lifetime authority.** The selected profile owns resources and activities. In the worker profile Guest owns objects, and Endpoint owns caller and scope association. Revocation precedes finalization; arbitrary finalizers are not implicitly replayed.
-- **Verified custody.** Owned readiness binds authenticated executing peer to exact controlled launch. Atomic durable intent and exclusive authority precede launch; positive reclamation precedes record retirement. Attachment never grants OS kill rights.
+- **Verified custody.** Owned readiness binds authenticated executing peer to exact controlled launch. For recoverable workloads, durable intent and exclusive authority precede launch; positive reclamation precedes record retirement. Attachment never grants OS kill rights.
 - **Faithful and authorized Python semantics.** Ordered dictionary and keyword inputs, explicit omission, exact supported values and scoped references; unsupported domains are rejected. Trusted reflection and constrained named services are distinct.
 - **Explicit configuration.** Each setting has one owning definition and immutable resolved instance value. No ambient product-specific OS configuration, hidden interpreter discovery or implicit installation.
 - **Deterministic generation.** Observation and compilation are separate. One Plan determines immutable output; semantic ABI, artifact identity, observation provenance and deployment approval are independent.

@@ -5,7 +5,7 @@
 
 **[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)
 
-[Architecture home](README.md) · [First Lite build](initial-build.md) · [Product vision](vision.md) · [Detailed diagrams](diagrams/README.md)
+[Architecture home](README.md) · [First Direct build](initial-build.md) · [Product vision](vision.md) · [Detailed diagrams](diagrams/README.md)
 
 **The goal is to integrate a library once and reuse its documented calls across deployments.** An application can begin with one owned process, later borrow capacity from a pool and eventually route the same operation to another machine. The host changes how it acquires a context. Each deployment must still satisfy the operation's ownership, isolation and failure requirements.
 
@@ -13,47 +13,53 @@ This is the destination for RFC 002. The [first build](initial-build.md) covers 
 
 Keep the [execution boundaries](boundaries.md) and [native ownership rules](native-rust.md) intact when adding profiles.
 
-## Three decisions a consumer makes independently
+## Three independent decisions
 
-| Decision | Choices | Example |
+| Decision | Selected by the host | Authority |
 |---|---|---|
-| Which functions should I generate? | Preferred exports or full inventory review | Generate a small model API and record exclusions. |
-| Who selects an executor? | Lite pins an explicit instance. Full can resolve a service, select a worker or use a pool. | Generate the same preferred API for an application with 20 workers. |
-| What guarantees does this operation need? | Copied call, scoped resource, stream, durable job or an approved combination | Send a prediction to any eligible worker. Keep a live model object with its owner. |
+| Where a call is admitted | Pinned local endpoint, managed selector or remote authority | The current execution owner |
+| Where the guest runs | Local or remote process provider, or an explicitly supported embedded engine | The configured workload owner |
+| How guest calls travel | Standard streams, TLS or a negotiated gRPC binding | The bound guest session |
 
-Full generation can run on Lite. A Full host can use a direct executor. Changing a unary function into a durable submission or stream requires an explicit client API and a new lifecycle contract.
+A remote execution authority can run its guest locally. A local authority can control a guest on another host without placing an Elixir runtime there. Both hops may be remote. The same generated wrapper and semantic arguments apply in each case. Linked execution is local to its original VM. Recoverable external workloads require independent ownership and a trusted recovery record.
 
-## One call through the system
+## Routing and admission
 
-```mermaid
-flowchart TB
-    SDK["Generated Elixir call + explicit context"] --> RT["Bridge Runtime · bounded semantic input"]
-    RT --> C["Pit Core · operation, requirements, correlation"]
-    C --> L["Lite · pinned client"]
-    C --> F["Full · service resolver"]
-    C --> E["Explicit executor · service or embedded"]
-    F --> P["Optional pool · eligibility and reservation"]
-    F --> R["Future remote BEAM authority"]
-    R --> P
-    F --> W["Authority · catalog, principal and final admission"]
-    L --> W
-    P --> W
-    W --> B["Concrete dispatch to selected binding"]
-    B --> G["Guest · dispatch and resource owner"]
-    O["Custody provider · Sub or managed service"] -. owned process only .-> G
-```
+Use a fixed owner and static placement by default. Resolve a selector to candidates, authenticate the chosen peer, then verify its authority identity and epoch. PA1 carries authority operations. PG2 carries selected guest operations. Each hop has its own identity and authorization. An address, route hint or successful connection alone cannot authorize work.
 
-For example, a batch application acquires a Full context for a named inference service. The pool selects a warm worker with the required model release and reserves its capacity. The endpoint rechecks the actual request, current authority, trusted deployment and host grant before dispatch. Calls using a returned live object stay with the resource owner. A new independent prediction may use a different worker. Losing the original worker invalidates its live objects.
+Forward only the remaining duration. Each receiver takes the minimum of the supplied budget, local cap and carrier deadline, then starts its own monotonic clock. Subtract elapsed time before forwarding again. A caller deadline freezes the local observation even if a distant effect can still finish. No comparison of monotonic timestamps across machines is valid.
+
+Recheck the principal, release, capabilities, scope, domain, capacity and deadline at the owner. Discovery and eligibility are advisory. A reservation, when offered, is consumed atomically once for the exact attempt and epoch. The pinned path admits locally without a reservation round trip.
+
+## Sessions and recovery
+
+Copied calls can use an authenticated principal without opening a remote owner session. For retained resources, bind the principal and original owner to an owner ID, session ID, authority epoch, generation and fence. Deduplicate the open nonce only for that principal on the live authority. The local proxy monitors the original caller. A remote observation uses bounded revisioned snapshots with at most one outstanding poll per subscription. Signal gaps when coalescing.
+
+Owner leases default to 30 seconds with renewal at one third of the term. Guest leases have a separate sequence and clock. Only verified linked local standard streams can use PG2 without a lease. Retained independent custody still requires a guest lease. Expiry fences new operations and initiates cleanup. It cannot settle earlier work.
+
+Managed startup records intent before acquisition. After restart, reconcile that intent against the same external owner before allocating another workload. Restoring access to a survivor does not restore a lost execution authority, retired resource domain or expired owner grant. Continuity requires explicit support, the same authenticated owner, a live session and an atomic fence advance.
+
+| Observation | Required decision |
+|---|---|
+| Route lost before any possible handoff | Reject with the known cause. Re-resolve within budget if appropriate. |
+| Reply lost after possible handoff | Freeze unknown and retain the attempt and capacity debt. Query settlement by original identity. |
+| Partition, missed heartbeat or expired lease | Stop new admissions on the affected binding. Keep unresolved effects and resources charged. |
+| Owner restart | Issue a fresh authority epoch. Reject old grants and distinguish unavailable resources from proven retired ones. |
+| Desired replacement | Require positive retirement or an independently enforced ordered fence at the affected resource and independently available capacity. Random epochs only distinguish identities. |
+
+## Managed pool
+
+Full defaults to one member. Set `pool: false` to use the pinned local path. A pool starts with one serial operation per endpoint, FIFO waiting, round-robin among eligible workers, 128 requests and 16 MiB of admitted queue data, and 16 requests per owner. Preserve progress and stop capacity. Selection cannot transfer scope ownership or retire outstanding debt. Use the [Direct executor contract](20261219/lite.md) for every selected endpoint.
 
 ## Where to find the design in source
 
-Follow the RFC 002 branches in [Snakepit](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture) and [SnakeBridge](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture). The middle column identifies today's skeleton. The right column is work to deliver and qualify.
+Follow the RFC 002 branches in [Snakepit](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture) and [SnakeBridge](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture). The middle column identifies target package locations. The right column is work to deliver and qualify.
 
 | Responsibility | Source anchor | Full destination |
 |---|---|---|
 | Dependency acquisition and generation | Bridge `tools/snakebridge_env`, `tools/snakebridge_observer`, `core/snakebridge_compiler` | Reproducible per-target environments, reviewed recipes, language frontends, semantic upgrade reports, generated packages and docs |
-| Language semantics | Bridge `core/snakebridge_runtime`, `core/snakebridge_channel`, Python guest and `native/rust/crates` | Approved ABI adapters, native dispatch, scoped resources and independent guest releases |
-| Application composition | Bridge `apps/snakebridge_lite` and `apps/snakebridge`, Pit `core/snakepit_lite` and `core/snakepit` | Separate Mix roots, explicit host supervision, direct and service contexts, operator APIs and optional job submission |
+| Language semantics | Bridge `core/snakebridge_runtime`, language handlers, Python guest and `native/rust/crates` | Approved ABI adapters, native dispatch, scoped resources and independent guest releases |
+| Application composition | Bridge `apps/snakebridge_direct` and `apps/snakebridge`, Pit `core/snakepit_direct` and `core/snakepit` | Separate Mix roots, explicit host supervision, direct and service contexts, operator APIs and optional job submission |
 | Portable contracts | Pit `core/snakepit_core` | One minimum `invoke/3` contract, exact operation pairs, pure eligibility rules, evidence, grants and outcomes. Placement, reservation, stream, transfer and durable intent shapes still need execution machinery. |
 | Worker and transport | Pit `core/snakepit_worker`, `extensions/snakepit_grpc` and `extensions/snakepit_sub` | Shared endpoint, revocation, session fences, independent binding adapters and custody providers. Sub can evolve without changing guest semantics. |
 | Capacity and lifecycle | Pit `core/snakepit_pool` and `core/snakepit_managed` | Admission queues, affinity, quotas, drain, warmup, replacement and reconciliation with verified physical cleanup |
@@ -92,7 +98,7 @@ A binding owns protocol, framing and codec. Use socket, gRPC or stdio where the 
 | Host dies after accepting a durable job | Recover by submission key and job ID. Preserve the approved release, operation pair, deadline and attempt history. Permit an authorized survivor to publish the result. |
 | Worker disappears after possible effects | Record an unknown outcome. Never turn an ambiguous dispatch into an automatic retry. |
 
-An independently surviving process alone provides no durable acceptance record. The [single-host SQLite prototype](local-jobs.md) explores one storage choice. Its trusted-worker writes and shared filesystem assumptions need review before a production decision. See [custody evolution](20261219/custody.md).
+A surviving workload cannot by itself establish durable acceptance. [Jobs](local-jobs.md) records acceptance and fences runner settlement separately. A lost caller can query the original job by submission key.
 
 ### 3. Resources, streams and large data
 
@@ -121,5 +127,5 @@ If the link fails after possible dispatch, report uncertainty. Moving authority 
 ## Operating and shipping the result
 
 - **Operate** with explicit configuration, bounded diagnostics, redacted traces, queue and capacity metrics, status, drain and rolling replacement. Preserve enough identity to reconstruct an attempt without recording secrets or user payloads. See [operations](future/03-operations.md).
-- **Package** source and native artifacts with separate provenance, target compatibility, licenses, locks, signatures and upgrade review. Keep one canonical owner per shared OTP app, module and asset when Lite and Full coexist. Apply the [canonical package gate](foundation-freeze.md).
+- **Package** source and native artifacts with separate provenance, target compatibility, licenses, locks, signatures and upgrade review. Keep one canonical owner per shared OTP app, module and asset when Direct and Full coexist. Apply the [canonical package gate](foundation-freeze.md).
 - **Qualify** each advertised combination against [observable behavior](qualification.md). Expand from the local matrix to real pool contention, recovery after process and host loss, resource and stream faults, then partitions and authority transfer. A feature earns its own evidence before becoming selectable.

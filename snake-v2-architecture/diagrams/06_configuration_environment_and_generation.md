@@ -98,7 +98,7 @@ flowchart TD
 ```mermaid
 flowchart LR
     SG[Canonical snakebridge_guest sources] --> Assembly[python/assemble.py]
-    CH[Canonical snakebridge_channel sources] --> Assembly
+    CH[Neutral Pit guest SDK] --> Assembly
     Proto[Pit canonical schema identity] --> Assembly
     Recipe[pyproject.toml] --> Assembly
     Assembly --> Tree[Self-contained staging tree]

@@ -2,102 +2,38 @@
 
 [Architecture index](../README.md) · [Interface identities](../interfaces.md#2-independent-contract-identities) · [Configuration](../configuration.md)
 
-## 1. Layered contract
+## Frame layout
 
-```mermaid
-flowchart TB
-    Transport[TLS and bearer authentication] --> Proto[Protobuf Frame protocol 1]
-    Proto --> Body[Bounded JSON snakepit.body/3]
-    Body --> Fence[Worker / incarnation / session]
-    Fence --> Req[Correlated neutral Request and Outcome]
-    Req --> Val[Tagged Core values]
-    Val --> Sem[Versioned operation namespace]
-    Sem --> Py[Python ABI 2 or registered adapter]
+```text
+u32be body_len | u32be meta_len | meta_len bytes of UTF-8 JSON | raw tail
 ```
 
-The canonical schema belongs to `snakepit_grpc/priv/proto/snakepit_channel.proto`. Four unary RPCs share one envelope:
+The first length excludes its own four bytes. Require `2 <= meta_len <= body_len - 4`. The entire frame including both lengths is bounded by the smaller of 8 MiB and the negotiated cap. Metadata is bounded by the smaller of 1 MiB and that cap minus eight bytes. Check arithmetic before allocating. Parse partial reads incrementally. A gRPC Frame contains the same complete byte sequence with carrier overhead accounted separately. Disable automatic retry and compression on invocation.
 
-```proto
-syntax = "proto3";
-package snakepit.channel;
-message Frame {
-  uint32 protocol = 1;
-  bytes body = 2;
-}
-service Endpoint {
-  rpc Hello(Frame) returns (Frame);
-  rpc Invoke(Frame) returns (Frame);
-  rpc Close(Frame) returns (Frame);
-  rpc Renew(Frame) returns (Frame);
-}
-```
+A byte value such as `{"type":"bytes","value":{"offset":0,"length":3}}` selects the first three bytes of the tail. Traverse object keys in RFC 8785 order and arrays in order. Tagged string-map entries are already unique and sorted by UTF-8 bytes. Each offset equals the total length consumed so far. Empty slices share the current offset. Require exact consumption without overlap, gaps or surplus bytes. Pass actual binaries to handlers.
 
-The frame version is independent of body, capabilities, Python namespace and generated ABI. Full uncompressed frame size includes the five-byte gRPC prefix. Authenticate every RPC; only explicit local loopback development may use insecure transport. Peers reject unknown authority-bearing shapes, duplicate JSON fields, invalid UTF-8, oversized input and unsupported versions before execution. Neither executable pickle nor ETF is part of the runtime wire.
+Reject duplicate keys, unknown fields, byte order marks, invalid Unicode, trailing non-whitespace, implicit defaults and noncanonical integers. Distinguish absent optional fields from required nulls. Limit lexical depth to 128 before parsing. Core values allow depth 32, 10,000 nodes, 1 MiB per scalar, 4,096 ASCII bytes per signed decimal integer including any minus sign, and finite doubles. Reject negative integer zero and unsigned values above 18446744073709551615. Trace and pool annotations are limited to depth 4, 64 nodes and 4 KiB. Check actual encoded bytes in addition to schema character counts.
 
-## 2. Session negotiation and request fencing
+## Identity and binding
 
-```mermaid
-sequenceDiagram
-    participant E as Endpoint
-    participant S as gRPC Session
-    participant G as Guest channel
-    E->>S: Connect with explicit peer and limits
-    S->>G: Authenticated Hello / claim
-    G->>G: Validate profile and lease availability
-    G-->>S: Worker, incarnation, session, limits, body and capabilities
-    S->>S: Match expected peer, profile and owned proof if required
-    S-->>E: Fenced binding identity
-    E->>E: Evaluate readiness and requirements
-    loop Lease lifetime
-        S->>G: Renew current session
-        G-->>S: Matching fence or rejection
-    end
-    E->>S: Invoke request with remaining duration
-    S->>G: Fenced invocation
-    G-->>S: Fenced terminal outcome
-    S-->>E: Matching outcome or unknown evidence
-```
+Generate nonzero random 128-bit IDs in lowercase hexadecimal at effect boundaries and 64-bit nonzero spans. Propagate W3C trace context without requiring a telemetry exporter. Compare logical identifiers exactly. A digest identifies bytes. The authenticated peer and host policy establish the principal. Keep request, attempt, transport call, session, owner and domain identities distinct.
 
-Hello establishes `snakepit.body/3`, `snakepit.future/1`, exact worker and new session/incarnation identity, and agreed lease/frame limits. The initial profile requires exact agreement. The capability map declares exact operation namespaces, guarantees, extensions, trust profile, claims and bounds. Missing evidence cannot satisfy a required remote guarantee. Host-local requirements are selection/admission data, not credentials serialized into the request. Guest enforces namespace, scope and trust independently. Renewal and Close use the same current session fence; Close acknowledges closing, not successful cleanup.
+* PG2 uses `protocol=2`. Hello negotiates worker, release, deployment, guest incarnation, session, capabilities, frame limit and lifetime. Linked sessions have null TTL and no renewals. Lease sessions must retain independent control progress. Send selected operations only. Validate the complete session and authority binding and the exact attempt and trace on replies.
+* PA1 uses `v=1`. Only the initial Hello request permits a null authority epoch. Its success binds the actual epoch in both envelope and body. All subsequent requests and successes match it. An unbound failure proves nothing about prior admission. A successful transport exchange can carry an unknown execution outcome.
+* Negotiated leases range from 300 to 300,000 milliseconds. PG2 `renew` and PA1 `renew_owner` independently carry and echo a positive decimal `renewal_seq` starting at 1. Cache the latest receipt. Repeating that sequence cannot extend the lease. Reject stale, skipped, exhausted and expired renewals.
+* For rejected and unknown calls, return a tagged null value, typed error, unchecked validity and evidence-based resource safety. A general guest error without correlated settlement cannot establish completion.
 
-## 3. Neutral envelopes and tagged values
+## Protocol definitions
 
-The request body carries `request_id`, `attempt_id`, positive `budget_ms`, `operation` (`namespace`, `name`, nullable `ref`, tagged `payload`), `trace`, and optional `scope`. The transport adds the current session fence. The outcome carries `status`, request/attempt identity, trace, tagged `value`, `error` and worker identity. Error data has bounded `code`, `message` and tagged `details`. Status is `rejected`, `completed` or `unknown`; a completed error is not a rejected effect. Match all expected fences and correlation before using results. A malformed or mismatched terminal after possible dispatch is unknown.
+Use JSON Schema Draft 2020-12. Resolve relative references locally. The schemas describe metadata. Real codecs also check byte limits and binding state.
 
-| Tag | Payload and interpretation |
-| --- | --- |
-| `null` | No value field; semantic null |
-| `boolean` | JSON boolean, distinct from integer |
-| `integer` | Canonical signed decimal string, at most 4,096 bytes including sign; no leading zeros or negative zero |
-| `float` | Finite floating point JSON number, preserve supported signed zero |
-| `string` | Valid UTF-8 text |
-| `bytes` | Canonical padded base64 representing opaque bytes |
-| `list` | Ordered recursively tagged elements |
-| `map` | Unique UTF-8 key/tagged-value pairs; canonical sorted keys for encoding; no Python insertion-order guarantee |
-| `extension` | Explicit namespace and name plus recursively tagged value; interpreted by supporting semantic profile |
-| `handle` | Closed scoped identity shape; authority checked before use |
+- [Core values and invocations](../contracts/pit-core.schema.json)
+- [PG2 guest exchange](../contracts/pit-guest.schema.json)
+- [PA1 authority exchange](../contracts/pit-authority.schema.json)
+- [Optional Jobs methods](../contracts/pit-jobs.schema.json)
+- [Exact frame examples and malformed inputs](../contracts/frame-vectors.json)
 
-Every user value is tagged; a user map containing `type` is still user data, not a control frame. Reject extra authority-bearing fields and duplicate keys. The default portable value bounds are depth 32, 10,000 items and 1,048,576 bytes; trace metadata uses depth 4, 64 items and 4,096 bytes. Structural JSON nesting is bounded before tree allocation. Check decimal and base64 sizes before conversion and validate decoded values again. Frame and value limits are independent. Shared cross-language fixtures specify exact accepted/rejected representations and preserve semantic equivalence; byte equality is required for explicitly canonical identity encodings.
-
-Python dictionaries use the `python/dict` extension with ordered tagged key/value pairs, not neutral maps. Ordered keyword pairs preserve observable call order. Tuple, set, frozenset and nonfinite floats use explicit semantic extensions. Unsupported value domains fail or become authorized scoped references according to result policy. See [guest semantics](07_guest_semantics_and_trust.md).
-
-## 4. Response validation and control progress
-
-```mermaid
-flowchart TD
-    Work[Invocation may have effects] --> Stage[Guest prepares terminal and pending exports]
-    Stage --> Size{Value and full frame valid?}
-    Size -->|yes| Commit[Commit and send correlated terminal]
-    Size -->|no| Abort[Discard pending exports and invalidate advanced cursor]
-    Abort --> Error{Bounded completed error encodable?}
-    Error -->|yes| Send[Send completed error]
-    Error -->|no| Unknown[Unknown to caller; retire as required]
-    Commit --> Match{Correlation and delivery valid?}
-    Match -->|yes| Complete[Settle and publish resource if needed]
-    Match -->|no| Unknown
-```
-
-Reserve sufficient control-plane progress for renewal and cleanup under bounded RPC ingress. Guest concurrency of RPC handlers is not physical semantic concurrency. A missed renewal or blocked cleanup cannot prove arbitrary execution has ceased. Reject unsafe peers and malformed messages with bounded trust-profile-specific diagnostics; credentials and arbitrary repr never enter default error text.
+The combined authority schema includes optional Jobs methods for validation. A Core-only runtime needs no Jobs service. A serial binding carries one outstanding invocation and allows bounded control progress. Concurrent lanes require explicit negotiation.
 
 ## 5. Compatibility matrix structure
 

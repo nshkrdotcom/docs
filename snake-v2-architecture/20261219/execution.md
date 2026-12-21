@@ -18,7 +18,7 @@ A generated function takes an explicit context and packages bounded semantic inp
       remote API -> authenticated service adapter with its own admission
       embedded Rust -> reviewed local adapter (deferred)
 
-Snakepit.Lite.bind and SnakeBridge.Lite.bind borrow a local backend without supervision. Full can inject the same executor. Stop has no child to reclaim for a borrowed backend. The optional deployment prepare/2 hook translates a CLI or embedded configuration to local executor options. It never grants execution authority. A host can inject an executor directly without implementing prepare. No endpoint, Hello, lease, registry or worker ID is required for a copied operation.
+An application can supply a trusted executor directly to the Runtime context. Full can inject the same executor. Stopping a borrowed context cannot reclaim an externally owned workload.
 
 Each backend must prove suitability from trusted local facts and check current authorization before effects. `Requirements.satisfied?` is advisory suitability filtering; capability advertisement and availability alone confer no execution rights. Generated calls bind one `operation_id` and `interface_id` on `Invocation.ref` before selection and `Operation.ref` on concrete dispatch, and callers may require `isolation: :external`. At dispatch `Core.Admission.check(request, authority, access, evidence, grant)` compares the semantic request, current authority, attested access and concrete dispatch, trusted deployment evidence (approved pair-to-binding map and isolation) and an exact-request host grant naming the selected binding. The backend also verifies actual dispatch correspondence, scope, capacity and policy. Default contract-bound mode rejects nil-ref ordinary calls; trusted dynamic is a separate explicit trust boundary. Only the worker profile uses full session fences; an independently operated service or stateless backend authorizes with `authority_id` and `authority_epoch`. Reject unmet limits, incompatible contracts, embedded execution when external isolation is required, missing grants, unsupported resource requirements and stale fences before effects. An executor with only invoke/3 cannot service a live reference. Resource support adds open_scope/3, close_scope/3 and release/4 together. Eligibility snapshots and notifications form a separate protocol. Streams, scheduling, custody and durable jobs each carry their own obligations. A callback existing on a module cannot prove a particular target supports it.
 
@@ -34,10 +34,10 @@ The host can compose different execution profiles in one application without a c
 
 | Case | Entry | Guarantees and limits |
 |---|---|---|
-| One-shot command | Sub.spawn, bounded drain and wait | Explicit argv and exit parser. Dispatch may begin at spawn. No synthetic handshake. |
+| One-shot command | Explicit launch, bounded drain and wait | Explicit argv and exit parser. Dispatch may begin at spawn. No synthetic handshake. |
 | Signal or termination | Custody operation on a live session | OS acceptance cannot settle a semantic call. |
 | Framed stdio or OTP Port | Binding if peer supports the session protocol | Framing alone proves neither readiness nor descendant control. Bound output, reserve diagnostics separately. |
-| Local Rust guest | Authenticated loopback binding | First new transport. Sub owns the process, only bootstrap and diagnostics use console. |
+| Local Rust or Python guest | Pinned framed stdio | Bind the session to the actual acquired workload and verify PG2 before readiness. |
 | Python gRPC or independently operated service | Existing Binding, attached or managed | Preserve lease, peer authentication and scope guarantees. No local launch for a remote service. |
 | WebSocket or HTTP | Optional adapter | Require explicit peer, request correlation, flow control and loss rules. Webpack is build tooling. |
 | Rustler NIF | Explicit local executor | No Sub, fake peer or transport. Admit only reviewed bounded functions with an explicit scheduler, memory and crash policy. |
@@ -49,9 +49,9 @@ One operation can be lowered to multiple backends only if each meets its require
 
 Sub Direct is VM-bound. Windows owns a Job, Linux owns the root only. The existing Lifecycle.Provider requires persistent intent, inventory, reconciliation and proof of absence after failure. Keep those obligations intact. A direct owner uses a separate volatile session. No durable receipt, no survival promise and no Linux tree guarantee.
 
-1. Host starts a supervised owner with a pinned executable, explicit limits, owner monitor and finite startup deadline. Retain the Sub handle before waiting for readiness. Start monitor and bounded stderr drain immediately. Track acquisition uncertainty even if startup times out.
-2. Bind local-only, provision a per-launch secret over private inherited bootstrap I/O, never argv or logs. Authenticate both directions using a vetted secure channel with launch-specific trust. Bind the handshake to the expected worker, fresh incarnation, protocol, deployment identity and limits. A port number and a self-reported digest confer no authority.
-3. Use Endpoint attached to that authenticated session. The host owns Sub separately. Pass only the live session reference to Binding.connect. Reject stale or second attachments. Couple owner, transport and endpoint deaths, invalidate credentials on loss. Do not call the recoverable owned-worker path. Pin PID and approved fence for direct calls. Install the verified catalog and enforce principal-bound grants through `admission_policy` at dispatch.
+1. The endpoint prepares the binding and acquires the selected workload asynchronously under one finite startup deadline. Retain acquisition evidence and drain diagnostics while waiting.
+2. Bind the inherited streams to verified local ownership and negotiate linked PG2 with null TTL. A network profile separately authenticates both directions and negotiates a guest lease.
+3. The endpoint owns binding state and advances it on bounded process-provider events. Pin the approved worker, incarnation, catalog, domain and principal. See [Direct](lite.md).
 4. Revoke admission immediately on owner loss, lock or pause. Fence late events before draining. Bound disconnect and cancellation, then terminate via Sub and observe actual status and drain. A cancel acknowledgement, TCP close or missing monitor does not prove cessation. Quarantine uncertain capacity until resolved. Never silently replace a lost owner with a new generation.
 5. No persistent recovery claim on VM death. Require an independently enforced peer lease or EOF shutdown for loss of the authorizing owner while the VM lives. Qualify host crash, stuck native calls, partial bootstrap, output saturation and cleanup on each OS.
 

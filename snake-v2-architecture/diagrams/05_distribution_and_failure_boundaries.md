@@ -212,7 +212,7 @@ flowchart TD
 
 Envelope, body, capabilities, operation namespaces, native Python descriptor ABI, artifact approval and persistent custody formats are independently identified contracts. Protobuf schema compatibility does not establish body or Python semantic compatibility. Authenticated negotiation establishes a supported combination before readiness. Each operation is still subject to its namespace, trust, bounds, scope and capability checks.
 
-The skeleton gRPC profile requires frame protocol 1, `snakepit.body/3` and supported `snakepit.future/1` capability data. Python operation namespace `snakebridge.python/2` and descriptor ABI 2 identify separate semantic boundaries. Compatible product releases may share these contracts. Unsupported profiles are rejected; a later negotiated combination must preserve closed authority-bearing shapes, value domains, correlation and bounded limits. Persistent records retain their original identity under compatible readers. See [Wire protocol and compatibility](10_wire_and_compatibility.md) and [Interfaces](../interfaces.md).
+The guest gRPC profile requires PG2 framing and supported `snakepit.future/1` capability data. Python operation namespace `snakebridge.python/2` and descriptor ABI 2 identify separate semantic boundaries. Compatible product releases may share these contracts. Unsupported profiles are rejected; a later negotiated combination must preserve closed authority-bearing shapes, value domains, correlation and bounded limits. Persistent records retain their original identity under compatible readers. See [Wire protocol and compatibility](10_wire_and_compatibility.md) and [Interfaces](../interfaces.md).
 
 ## 7. Future distributed BEAM authority
 

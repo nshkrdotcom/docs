@@ -19,15 +19,15 @@ Documentation is an output of each emitter. Emit visible module docs and functio
 
 ## Ownership and routes
 
-SnakeBridge owns observers, language runtimes, guests and Rust-specific NIF emission. Snakepit owns execution, wire contracts and custody adapters. Its optional Sub dependency may build native code. Pit does not depend on any guest language toolchain for its Core. One context routes a generated function independently of its deployment.
+SnakeBridge owns observation, language semantics and launch preparation. Snakepit owns authority, neutral guest SDKs, bindings and process-provider adapters. The generated context is independent of placement.
 
 | Route | Default custody and semantics |
 |---|---|
-| local socket | Sub Direct for Rust. Authenticated local RPC, bounded events separately negotiated |
+| Local framed stdio | Default for both languages. Reserve stdout for PG2 and drain bounded diagnostics separately. |
 | gRPC | Sub Direct for a managed Python guest, or attached for an existing service. Same guest protocol on either path |
-| framed stdio | Sub Direct owns child and console. Incremental bounded framing, stdout reserved, stderr drained separately. Bare OTP Port supports only an explicitly weaker custody contract |
+| Authenticated socket | Explicit carrier with peer and session checks. |
 | CLI | One Sub session per attempt, declared argv codec, independent output bounds and exit mapping. Dispatch may occur at spawn. No live objects |
-| embedded | Rust NIF only, deferred. Explicit executor with no Sub. Build typed adapters separately from network code |
+| Embedded | Pythonx requires explicit trusted selection. A Rust NIF requires separate qualification. |
 
 No universal handshake for CLI or embedded execution. No shared dynamic atom registry. One persistent worker instance owns one supervised session, isolated credentials, budget, queues and endpoint. Connect one release repeatedly for N independent sessions. Mix languages by composing instances in the host supervisor. A failed start cannot rebind an existing context. Select a pool through a separately created context when needed. Per-instance start, drain, pin and stop are then replaced by pool management, while generated calls stay identical. Deferred effects return a Core.Error with code :not_implemented and a stable feature label. Never fall back to another route.
 
@@ -54,7 +54,7 @@ The source graph is a design sketch. Planning and explicit capability errors are
 ## Source entry points
 
 - [SnakeBridge generation and clients](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/multilingual.md) expose `mix snakebridge.bind libraries.json generated` and optional `--full`. Use a fresh output directory. The manifest can point at recorded inventories. Live Python observation currently requires POSIX. Rust handles simple public free functions in a supplied module. Package discovery and publication are separate work.
-- [Snakepit direct composition](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/direct.md) exposes Deployment, Instance and the optional Sub session owner. The host owns a DynamicSupervisor. Each SnakeBridge.Lite.connect receives language, executable or attachment options and returns its own context and stop handle on success. A new call through the same context starts a fresh trace unless a parent was supplied.
+- [Snakepit direct composition](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/direct.md) exposes Deployment, Instance and the optional Sub session owner. The host owns a DynamicSupervisor. Each SnakeBridge.Direct.connect receives language, executable or attachment options and returns its own context and stop handle on success. A new call through the same context starts a fresh trace unless a parent was supplied.
 - The managed Sub shell accepts an injected bootstrap adapter. It must install bounded console drains and a session monitor, authenticate the peer and return the binding options. Built-in managed bootstraps and production socket and stdio protocols are outstanding first-build work. CLI execution, embedded Rust and Independent adoption remain deferred. Existing attached gRPC is the most complete path. No managed release is claimed.
 
 The current Rust guest SDK dispatches over per-operation `(operation_id, interface_id)` export entries, so adding an unrelated export or renaming an Elixir wrapper does not invalidate existing operation contracts. Host admission verifies trusted deployment evidence, isolation and an explicit operation grant rather than trusting peer capability advertisements. Use the [workspace](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/native/rust) for observer and SDK sources. The first real Rust build must produce and commit a lockfile.

@@ -6,7 +6,7 @@ D-identifiers refer to [architecture contracts](decisions.md); C-identifiers spe
 
 ## System scope
 
-The [first Lite build](initial-build.md) defines the required delivery slice. This table also covers optional [Full system](full-system.md) profiles.
+The [first Direct build](initial-build.md) defines the required delivery slice. This table also covers optional [Full system](full-system.md) profiles.
 
 | Requirement | Architectural expression | Decision |
 | --- | --- | --- |
@@ -15,8 +15,8 @@ The [first Lite build](initial-build.md) defines the required delivery slice. Th
 | Local Rust and Python guests, optional remote services | Authenticated socket, gRPC and private framed stdio by profile. Separate authority placement from guest location. | D-01, D-15 |
 | Independently managed guest | Attached endpoint, exclusive guest lease, no inferred OS kill authority | D-07, D-09 |
 | Verified owned worker | Sub Direct for the first build. Optional managed provider for recoverable custody. | D-09 |
-| Independent source boundaries | Lite and Full roots with shared leaves. no leaf external deps in Core/Worker/Pool; pure Compiler | D-02 |
-| Canonical public package ownership | Lite and Full coexist; one package per reusable application with a detached mixed consumer | D-02, D-04, D-16 |
+| Independent source boundaries | Direct and Full roots with shared leaves. no leaf external deps in Core/Worker/Pool; pure Compiler | D-02 |
+| Canonical public package ownership | Direct and Full coexist; one package per reusable application with a detached mixed consumer | D-02, D-04, D-16 |
 | Host application owns OTP supervision | Explicit Runtime options, symbolic resolver reference, no autonomous Bridge tree | D-05 |
 | Portable identity, trace and deadlines | Bounded types, duration budgets, fenced session and resource identity | D-01, D-07, D-15 |
 | Centralized explicit configuration | Same owning-schema/default/validation/precedence convention per product; no redundant aliases or ambient product config | D-03 |
@@ -72,7 +72,7 @@ These structural requirements support the [ecosystem vision](vision.md); the bre
 | G05 | Typespecs/docs/discovery metadata | Pure plan projections, no runtime registry |
 | G06 | Generation identity/namespace | Compiler identity, canonical plan/options, immutable output and reserved names; D-13 |
 | G07 | Independent observation/build tooling | Observer owns acquisition and Build; D-02 |
-| G08 | Source and detached mixed Lite/Full consumers | One canonical owner per shared OTP app, module and asset. No checkout dependencies in the detached candidate |
+| G08 | Source and detached mixed Direct/Full consumers | One canonical owner per shared OTP app, module and asset. No checkout dependencies in the detached candidate |
 | O01 | Derived telemetry/status | Synchronous injected sink, direct composition dependency; D-14 |
 | O02 | Causal traces/deadline profiles | Portable trace/budget contract, workflow contexts; D-15 |
 | O03 | Recovery inventory/store fencing | Exclusive lifetime authority, namespace, read-only inventory; D-09 |
@@ -131,9 +131,9 @@ See [future capabilities](future/README.md) for the functional extensions, [inte
 
 ## Durable work in the Full jobs profile
 
-[Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
+[Decision status](local-jobs.md) distinguishes durable acceptance from execution and settlement.
 
-An acknowledged job survives a BEAM restart. A surviving worker can finish during host downtime. A guest crash after possible dispatch produces a discoverable unknown outcome. See the [single-host job contract](local-jobs.md).
+An acknowledged job remains discoverable after a caller restart. Lost settlement after possible dispatch leaves the original attempt unknown. Never infer replay safety from a dead runner. See [Jobs](local-jobs.md).
 
 ## Foundational constraints (D-17–D-26)
 

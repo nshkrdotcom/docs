@@ -1,10 +1,10 @@
-# D-27 through D-34 · Decisions before building Lite
+# D-27 through D-34 · Decisions before building Direct
 
 **[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)**
 
 [First build](initial-build.md) · [Rust architecture](native-rust.md) · [Decision record](decisions.md) · [Consumer gates](20261219/acceptance.md)
 
-These decisions extend [D-17 through D-26](20261219/foundations.md). They govern the two RFC branches. The same contracts apply across Lite and Full. The first build still requires four managed routes on each of Linux and Windows. No new runtime, scheduler or external service is required.
+These decisions extend [D-17 through D-26](20261219/foundations.md). They govern the two RFC branches. The same contracts apply across Direct and Full. The first build still requires four managed routes on each of Linux and Windows. No new runtime, scheduler or external service is required.
 
 ## D-27 · A library owns the native operation
 
@@ -41,9 +41,9 @@ The host owns authorization and revocation. The domain owns use and destruction.
 | `Surface.review/1` and the emission entry point | Snapshot fields, frontend syntax trees, query plans, caches and target lowering records |
 | Versioned guest operation semantics and approved export tables | Rust data layout, generated dispatch functions, parser dependency types and native storage |
 
-Preserve the direction of the Mix and Cargo graphs. Pit Core and the Bridge compiler have no external package dependencies. Worker and Lite consume Core. Runtime consumes Core contracts. Observers may depend on the compiler. Generated packages never require the compiler at runtime. Keep a single owner of each shared app, module and asset. Require a separate review before growing a mandatory callback group or publishing a new crate.
+Preserve the direction of the Mix and Cargo graphs. Pit Core and the Bridge compiler have no external package dependencies. Worker and Direct consume Core. Runtime consumes Core contracts. Observers may depend on the compiler. Generated packages never require the compiler at runtime. Keep a single owner of each shared app, module and asset. Require a separate review before growing a mandatory callback group or publishing a new crate.
 
-**Evidence** · P0 and B0 exercise the minimum executor and review surfaces. Verify resolved dependency graphs and simultaneous Lite/Full installation before publication. Local source composition alone cannot establish package coexistence.
+**Evidence** · P0 and B0 exercise the minimum executor and review surfaces. Verify resolved dependency graphs and simultaneous Direct/Full installation before publication. Local source composition alone cannot establish package coexistence.
 
 ## D-31 · Make consequential transitions explicit
 
@@ -68,7 +68,7 @@ A Rust `Matched` value proves a unique local export pair, matching ABI and posit
 
 ## D-32 · Bound concurrency and account for cessation
 
-Each task has one owner responsible for cancellation, observing the result and cleanup. Specify active calls, queued bytes, native threads and callback policy per execution lane. Lite admits one active call per worker, rejects contention and keeps unrelated workers independent. Account for native thread pools across instances. A blocked user call or full pipe must leave control and revocation responsive.
+Each task has one owner responsible for cancellation, observing the result and cleanup. Specify active calls, queued bytes, native threads and callback policy per execution lane. Direct admits one active call per worker, rejects contention and keeps unrelated workers independent. Account for native thread pools across instances. A blocked user call or full pipe must leave control and revocation responsive.
 
 Use an absolute deadline only inside its local clock domain. Carry a decreasing duration across boundaries. A caller deadline settles the logical attempt. A physical slot stays charged until completion or positive cleanup evidence. An unresolved session is quarantined. Correlate trace, request, attempt and authority separately. Emit bounded reason codes without payloads or credentials.
 

@@ -5,7 +5,7 @@
 
 **[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)**
 
-[First Lite build](initial-build.md) · [Full system](full-system.md) · [Consumer gates](20261219/acceptance.md)
+[First Direct build](initial-build.md) · [Full system](full-system.md) · [Consumer gates](20261219/acceptance.md)
 
 These five decisions apply to both compositions. They describe the target and the current skeleton contracts. Live deployment, equivalence qualification and cross-target behavior remain unproven.
 
@@ -43,7 +43,7 @@ A Python and Rust text echo may share a pair after review of encoding, conversio
 
 ## D-37 · Compose capabilities independently
 
-`Core.Deployment.plan/5` compares trusted declarations as data. `Lite.Profiles` provides names and defaults. Full can reuse declarations while adding scheduling and recovery. New mechanisms supply declarations and a concrete driver outside Core.
+`Core.Deployment.plan/5` compares trusted declarations as data. `Direct.Profiles` provides names and defaults. Full can reuse declarations while adding scheduling and recovery. New mechanisms supply declarations and a concrete driver outside Core.
 
 | Host chooses | Core compares |
 |---|---|
@@ -51,9 +51,9 @@ A Python and Rust text echo may share a pair after review of encoding, conversio
 | Custody | Driver, provided capabilities and isolation |
 | Operation needs | Isolation and subsets of required resources and representations |
 
-An endpoint needs an owner or attached binding. A one-shot call needs an owner or executor. A local call uses an embedded executor. A Python gRPC endpoint may declare scopes and cursors. A copied stdio profile must reject those needs. A Rust NIF cannot satisfy external isolation. A scope-capable declaration still needs live resource authority. Unsupported drivers stay deferred.
+An endpoint needs an owner or attached binding. A one-shot call needs an owner or executor. A local call may use an external or embedded engine. A Python gRPC endpoint may declare scopes and cursors. A copy-only profile rejects those needs regardless of carrier. A Rust NIF cannot satisfy external isolation. A scope-capable declaration still needs live resource authority. Unsupported drivers stay deferred.
 
-Sub Direct owns VM-bound processes. Socket and gRPC traffic can bypass console mediation. A selected stdio profile explicitly requires bounded console service. A future Sub provider can supply new capabilities at the same composition point. Independent recovery still needs a durable owner, reconciliation and fencing. Installing a provider alone cannot enable it in Lite.
+Sub Direct owns VM-bound processes. Socket and gRPC traffic can bypass console mediation. A selected stdio profile explicitly requires bounded console service. A future Sub provider can supply new capabilities at the same composition point. Independent recovery still needs a durable owner, reconciliation and fencing. Installing a provider alone cannot enable it in Direct.
 
 ## D-38 · Approve the Elixir surface separately
 

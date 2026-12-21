@@ -20,7 +20,7 @@ Direct workers need no scheduler; a pool has no physical admission authority. Al
 
 ## D-02. Shared components and independent composition roots
 
-Both projects have separate Lite and Full roots. Pit Core declares invocation. Worker, Managed, Sub, Pool and gRPC are optional profiles. Bridge has Runtime, Compiler, Channel, Env and Observer components. Env owns explicit Python environment resolution independently of all other product components. Observer owns acquisition and effectful build orchestration, depends on Env and Compiler only, and exposes `SnakeBridge.Build` directly. Compiler remains dependency-free and does not load Runtime. Runtime uses neutral Core in source development and never depends on Python tooling or the effectful Pit components.
+Direct and Full share one [package graph](diagrams/02_source_graph.md). Direct composes the worker and process adapter. Full adds managed placement and scheduling. Jobs remains independently selectable. Generated clients depend on Runtime and Core. Environment preparation, observation and compilation run explicitly.
 
 ABI, telemetry, authorization, scheduling and resource contracts belong to their designated components. The ABI and environment evidence cross dependency boundaries as data. Source and installed dependencies preserve application identities. Tooling roots and integration fixtures stay outside product closures. The guest Python wheel/sdist is not an OTP app.
 
@@ -36,11 +36,7 @@ Both products use the same explicit, centralized configuration convention in [Co
 
 ## D-04. Fixed source graph; explicit publication adaptation
 
-The frame and RPC definitions have one editable source, `snakepit_channel.proto`.
-Pit checks in the output of `protoc-gen-elixir` 0.17.1 with the gRPC plugin.
-Bridge's schema gate regenerates the complete Elixir tree and compares its bytes
-before checking the Python descriptor and wire vectors. The binding owns
-authentication, limits and session fencing.
+Pit Core defines PG2 guest and PA1 authority metadata. The [wire contract](diagrams/10_wire_and_compatibility.md) defines the single frame representation across carriers. Pit gRPC owns the protobuf projections. Compare generated descriptors and interoperate against the same language-neutral vectors.
 
 Pit owns neutral modules and the serial and concurrent protobuf definitions. Bridge owns language guests and language bindings. Runtime depends on `snakepit_core` in both source and packaged forms. Shared sources and assets always stay with their canonical application.
 
@@ -80,7 +76,7 @@ Idle loss withdraws readiness and revokes local scope routes. Attached endpoints
 
 Healthy pre-dispatch explicit close rejection retains the scope and owner; successful close removes it. Ownerless cleanup is a distinct obligation. Post-dispatch failure, unknown cleanup or failed finalizer keeps the whole-incarnation safety boundary until positively resolved. Cleanup history is monotonic; a later successful recovery does not erase prior failure. Arbitrary user finalizers are never implicitly replayed by default. Bounded explicitly retry-safe cleanup may be retried by the existing cleanup owner; eligibility requires positive resolution, not a second successful RPC alone. Use bounded `cleanup_status` and `unresolved_cleanup_count` diagnostics, not a per-resource mirror; a count is known obligations, not a census of guest objects. Guest remains sole object authority. Resource release and close ignore ordinary deployment suitability requirements; they still obey admission, scope and security fences.
 
-Capability schema `snakepit.future/1` uses a bounded map: `operations` keyed by exact namespace, `guarantees`, namespaced `extensions`, `trust_profile`, `claims` and any limits. Pit does not interpret Python awaitable or cursor semantics. The initial guest advertises `snakebridge.python/2`, not an unversioned namespace, and `snakepit.resource` only when authorized. Versioned operation availability is enforced by Endpoint before dispatch. Existing unversioned custom binding facts remain an explicitly limited source seam; do not infer unsupported capabilities. Frame protocol, body contract, capability schema, operation namespace version, and generated ABI are distinct. Current exact Hello profile is frame protocol 1 with `snakepit.body/3`; this does not establish compatibility with previous bodies.
+Capability schema `snakepit.future/1` uses a bounded map: `operations` keyed by exact namespace, `guarantees`, namespaced `extensions`, `trust_profile`, `claims` and any limits. Pit does not interpret Python awaitable or cursor semantics. The initial guest advertises `snakebridge.python/2`, not an unversioned namespace, and `snakepit.resource` only when authorized. Versioned operation availability is enforced by Endpoint before dispatch. Existing unversioned custom binding facts remain an explicitly limited source seam; do not infer unsupported capabilities. Frame protocol, body contract, capability schema, operation namespace version, and generated ABI are distinct. PG2 Hello validates the selected deployment and negotiates the guest session.
 
 Warmup is an optional configured ordinary Operation with a finite budget, admitted through Endpoint's attempt machinery in an administrative phase. Configured warmup is required for workload readiness in the initial profile. It may establish guest-incarnation-owned state; no invented caller scope or handle export. Failure keeps the endpoint unavailable; uncertainty follows quarantine rules. No second initialization scheduler.
 
@@ -88,7 +84,7 @@ Physical settlement, resource publication, caller delivery and cleanup are separ
 
 Independently version the frame/body, capability and semantic contracts where their compatibility differs. Negotiate explicitly supported combinations before readiness; exact tested combinations are sufficient initially, not package-version equality. Closed authority-bearing shapes reject extra fields, duplicates, unknown extensions and invalid correlation consistently in both languages. Specify tagged value domains, bounded structural integers, digit/depth/frame limits and a canonical encoding where bytes matter. A malformed terminal after possible dispatch remains unknown. The shared cross-language fixtures are release gates, not a second protocol implementation. See [Lifetime and compatibility contracts](evolution-contracts.md#4-contract-evolution-and-wire-compatibility).
 
-**Anchors:** Pit `extensions/snakepit_grpc/lib/snakepit/grpc/{session,binding,codec}.ex`, Worker `endpoint.ex`; Bridge channel `lease.py`, `server.py`, guest `guest.py`.
+**Anchors:** Pit `extensions/snakepit_grpc/lib/snakepit/grpc/{session,binding,codec}.ex`, Worker `endpoint.ex`; Pit guest SDK, guest `guest.py`.
 
 ## D-08. Drain and membership changes preserve resource routes
 
@@ -126,11 +122,11 @@ Resolution, installed package/import evidence and approval are distinct. Declare
 
 ## D-11. Guest trust and extension seam, not a second execution authority
 
-Channel owns authentication, bounded framing and leased session admission; `Guest.execute` owns serial semantic preflight, resource authority, outcome construction and handle publication. `GuestRouter` authorizes exact versioned namespaces before reflective lookup/import. `GuestAdapter` in `router.py` exposes `namespaces`, `prepare(name, payload)`, and `invoke(prepared)`; application routes are explicit `app.*` versioned namespaces and duplicates are rejected. Adapter code is trusted deployment code, not an adversarial sandbox. The minimal seam has no independent session/handle table, attempt settlement, or guest-wide cleanup. Adapter initialization/lifecycle can be extended inside this boundary.
+The Pit binding owns authentication, bounded framing and negotiated session admission; `Guest.execute` owns serial semantic preflight, resource authority, outcome construction and handle publication. `GuestRouter` authorizes exact versioned namespaces before reflective lookup/import. `GuestAdapter` in `router.py` exposes `namespaces`, `prepare(name, payload)`, and `invoke(prepared)`; application routes are explicit `app.*` versioned namespaces and duplicates are rejected. Adapter code is trusted deployment code, not an adversarial sandbox. The minimal seam has no independent session/handle table, attempt settlement, or guest-wide cleanup. Adapter initialization/lifecycle can be extended inside this boundary.
 
 Default `contract_bound` permits approved Python exports only. Separate `trusted_dynamic` enables raw reflection for trusted callers. Scope controls require independent authority. `constrained_service` disables reflective and generic resource operations by default, exposes only declared named operations and strict copied results; it does not provide arbitrary handles. Generic allowlists cannot sandbox Python reflection. Any future constrained handle support needs explicit per-handle operation and lifetime authorization. Resource control requests validate request/payload scope consistency (creation proposes a new scope, not an already bound scope). A BEAM PID is never a remote credential.
 
-**Anchors:** Bridge Runtime `priv/python/snakebridge_guest/{guest,router}.py`; channel `server.py`, `__main__.py`; Pit `grpc_protocol.md`.
+**Anchors:** Bridge Runtime `priv/python/snakebridge_guest/{guest,router}.py`; Pit guest SDK; Pit `grpc_protocol.md`.
 
 ## D-12. Python results, activities and cursor publication
 
@@ -142,7 +138,7 @@ Cursor advancement is irreversible. Guest records an advanced cursor in its curr
 
 Faithful supported Python semantics are a design requirement: neutral maps are unordered; Python dictionaries preserve insertion order and supported key semantics via an explicit ordered Python representation, and kwargs use ordered unique string-name pairs. Ordinary Elixir map input is a documented unordered convenience, never represented as if it had caller insertion order; use an ordered input where order matters. Preserve omission versus None, type distinctions, numeric precision within declared bounds, copied-value versus reference identity, aliasing limits and native descriptor behavior; reject unsupported shapes rather than silently coercing. Managed cursors cannot be advanced or passed through unrestricted reflective paths as if still managed. Use distinct raw trusted references/explicit relinquishment for arbitrary FFI, with the loss of managed guarantees stated. A failed finalizer revokes use and retains unresolved cleanup. Retry arbitrary code only under an explicit, applicable retry-safety contract; no automatic replay after ambiguous cleanup. Differential testing against native Python and representative real libraries is required; exact comparison except where domain-specific numerical tolerances are explicitly justified.
 
-**Anchors:** Runtime `context.ex`, `runtime.ex`, `python.ex`, guest `guest.py`, `values.py`; channel `server.py`.
+**Anchors:** Runtime `context.ex`, `runtime.ex`, `python.ex`, guest `guest.py`, `values.py`; Pit guest SDK.
 
 ## D-13. Pure compilation, explicit acquisition and non-circular identity
 
@@ -176,7 +172,7 @@ Integrations are bounded, reviewed semantic surfaces, not promises to wrap an en
 
 Use measured marginal effort and representative native differential tests to justify expansion. No requirement for a central registry, runtime compiler, universal object model or new dependency on every backend. The existing narrow release gates are unchanged; broader ecosystem claims need their own evidence.
 
-**Anchors:** [Generation](20261219/generation.md), [Execution](20261219/execution.md), [Lite release boundary](20261219/lite.md), [Ecosystem qualification](qualification.md#x--ecosystem-scale-and-integration-economics).
+**Anchors:** [Generation](20261219/generation.md), [Execution](20261219/execution.md), [Direct release boundary](20261219/lite.md), [Ecosystem qualification](qualification.md#x--ecosystem-scale-and-integration-economics).
 
 ## D-17. One canonical semantic operation IR and reviewed plan
 
@@ -220,7 +216,7 @@ Version-scoped recipes are review inputs, not authority. Distinguish common sema
 
 ## Implementation boundaries · D-27 through D-34
 
-The [decision rationale and qualification criteria](boundaries.md) apply to Lite and Full.
+The [decision rationale and qualification criteria](boundaries.md) apply to Direct and Full.
 
 | Decision | Commitment |
 |---|---|

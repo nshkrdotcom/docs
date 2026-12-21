@@ -1,65 +1,59 @@
-# Two source compositions, one execution contract
+# Direct and Full execution
 
-**[D-43–49 · Foundation freeze](../foundation-freeze.md)** · Default to pinned continuity. A separate stateless route can re-resolve only fresh copied attempts. Dedicated Sub Direct copied calls use installed local approval.
+[First build](../initial-build.md) · [Package graph](../diagrams/02_source_graph.md) · [Deployment](../full-system.md)
 
+Select `snakebridge_direct` or `snakepit_direct` for a pinned client. Full uses the same execution contract and adds managed composition. The host selects the topology at construction. Calling a generated function cannot change it.
 
-**[D-40–42 · Execution authority, late lowering and principals](../execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)
+## What runs
 
-This amendment sets the starter path. Choose a Mix root at dependency resolution. Never change topology with a global flag. The original product names remain the full compositions. Both reference consumers start from Lite. Nothing here changes language ABI or authorizes publishing a package.
+A Direct client owns one pinned Worker endpoint, one local process-provider session and one external guest under native supervision. The endpoint holds the mutable execution lane. The guest binding consists of parser state and functions inside that endpoint. It advances on bounded I/O completions, control events and deadlines. No process per function, dispatch task, intermediate proxy, listener, pool, owner heartbeat or database is required.
 
-| Layer | Starter | Full |
+Create N explicit clients for N independent serial lanes. Select the desired context at the caller. Each client has one ordinary slot and reserved capacity for progress and stop. Reject excess calls with `busy`. Never accumulate a hidden queue. Full configured with `pool: false` and the same pinned profile has the same runtime inventory. Idle linked clients perform no guest polling or lease renewal.
+
+## Executor contract
+
+The following signatures describe the Elixir surface. The values shown are illustrative.
+
+```elixir
+# conceptual public types; retain existing structs and field validation
+%Core.Target{authority_id: "local", selector: {:worker, "math"}, node: :local}
+%Core.Request{request_id: id, attempt_id: attempt, budget_ms: 30_000,
+  operation: %Core.Invocation{ref: %Core.OperationRef{...}, input: value},
+  trace: trace, scope: nil, requirements: nil}
+
+@callback invoke(Core.Target.t(), Core.Request.t(), keyword()) :: Core.Outcome.t()
+@callback open_scope(Core.Target.t(), owner_id, keyword()) :: {:ok, Core.Scope.t()} | {:error, Core.Error.t()}
+@callback release(Core.Target.t(), Core.Scope.t(), [Core.Handle.t()], keyword()) :: Core.Outcome.t()
+@callback close_scope(Core.Target.t(), Core.Scope.t(), keyword()) :: Core.Outcome.t()
+@callback describe(Core.Target.t(), keyword()) :: {:ok, Core.Eligibility.t()} | {:error, Core.Error.t()}
+@callback subscribe(Core.Target.t(), pid(), keyword()) :: {:ok, subscription, pid(), Core.Eligibility.t()} | {:error, Core.Error.t()}
+@callback unsubscribe(Core.Target.t(), subscription, keyword()) :: :ok
+```
+
+Only `invoke/3` is required. Offer the three resource callbacks together and the three eligibility callbacks together. Subscriber PIDs and monitor references stay local. The host binds trusted options and the authenticated principal. A target carries a logical selector and a route hint. Passing a context to another process does not transfer resource ownership.
+
+## Startup and invocation
+
+1. Prepare an immutable catalog, release, engine, binding and capability intersection once. Acquire asynchronously and check the actual workload identity and containment. Complete PG2 Hello with the expected release, deployment, worker, guest incarnation, session and domain. Expose readiness only after all checks succeed. A call during startup is rejected.
+2. At entry, create a request ID, a distinct attempt ID and trace. Set one monotonic deadline. Pit defaults to 5 seconds and Bridge to 30 seconds. The maximum is 24 hours. Each queue, connect, write and wait consumes the same budget.
+3. Resolve the semantic `Invocation` against the selected approved Definition. Check authorization, live ownership, exact argument structure, capabilities, limits and capacity. Lower to the selected `Operation` only at the authority. Cache immutable validation work and keep dynamic checks per attempt. A dynamic export requires an explicit trusted policy.
+4. Reserve the slot and transition to possibly dispatched **before** a handoff can have effects. Encode once. Submit bounded chunks and drain output on credit. Track exact completions, retain partial frame state and release acknowledged bytes once. Keep diagnostics separate from the protocol stream. Never block the endpoint while waiting for guest bytes.
+5. Correlate the reply to the binding, request, attempt, original trace, release and operation. Verify the entire result and preflight encoding before publishing references. The authority assesses validity and safety. Freeze the caller outcome once. Keep the slot charged until exact settlement or justified retirement.
+
+The pure transition functions take explicit events, clock readings and identities and return state plus bounded effects. The endpoint performs effects and supplies evidence back to those functions. Keep the parser, execution attempt and owner decisions separate while sharing the same event loop. A stalled invocation must still allow timeout, shutdown and cleanup to progress.
+
+## Outcomes
+
+| Status | Required evidence | What the caller can infer |
 |---|---|---|
-| Bridge | snakebridge_lite, explicit context and optional instance | snakebridge, host-selected worker or pool and job API |
-| Pit | snakepit_lite, borrowed executor or pinned worker connection | snakepit, registry-resolved executor, pool, jobs, managed lifecycle and telemetry |
-| Common | Bridge Runtime and guest semantics, Pit Core, optional Worker and transport modules | Same sources and type identities |
+| `rejected` | The attempt could not have reached the effect boundary. | A new attempt may use the remaining budget after correcting the cause. |
+| `completed` | A correlated terminal receipt from the selected execution. | Inspect the result or foreign exception and its validity. An invalid completed result requires quarantine. |
+| `unknown` | Dispatch was possible and terminal evidence is missing or unreliable. | Reconcile the original attempt. Automatic replay, hedging and rerouting are unsafe. |
 
-    generated function -> Bridge Runtime -> context.executor
-      Either -> invoke-only backend -> copied outcome
-      Lite worker -> Direct -> pinned Endpoint -> Binding -> guest
-      Full worker -> Executor -> registry -> [Pool] -> Endpoint -> Binding -> guest
+A timeout can yield either rejection or uncertainty depending on dispatch. Cancellation acknowledges intent. It proves neither physical cleanup nor execution settlement. A receipt arriving after the caller outcome freezes is a separate observation. A missing cache entry cannot establish that work never ran.
 
-For persistent workers Lite owns creation, pinning, teardown and the choice of local instance. No registry, controller per call, scheduler, durable store, lifecycle reconciliation or lookup on the ordinary call path. A Sub session owner exists only for a managed child. A host starts one DynamicSupervisor and can create N independent Rust and M Python instances. Stop handles are local. Never auto-reconnect a pinned client to a replacement. A pool migration changes client acquisition and management. The invocation and result contracts stay unchanged.
+## Resource lifetime
 
-Full retains explicit supervision, recovery inventory and a pool even if a particular host selects zero pools. Both worker paths share one endpoint implementation. Plain executors bypass it. Copying its fencing, scope ownership and uncertainty logic would create two incompatible answers to a lost reply. Keep one copy. Share generated functions, guest SDKs and the functional core. No dependency from either composition root to its counterpart in the same repository.
+A scope binds `authority_id`, `authority_epoch`, `domain_id`, `domain_epoch`, `id`, `owner_id`, `generation` and a pool hint. A handle names that authority, domain and owner plus scope ID and generation, handle ID and kind. Require exact matches at admission and mutation. A pool hint never confers access.
 
-## Choose transport once
-
-Host-local deployment selects transport, custody and executor shape. The binding implements protocol, codec and framing as a compatible unit. Avoid a Cartesian product of arbitrary codecs and wire protocols. A framed socket and stdio may reuse framing. A packet-4 Port already frames. gRPC owns its codec. CLI dispatch starts at spawn. A reviewed NIF has a separate local executor. Neither needs a synthetic session. Preserve one requirements schema. Each backend enforces admission, including the endpoint for persistent guests. An unavailable choice fails before launch and never chooses another route. Supply a binding explicitly for new protocols. Both roots use the shared endpoint option builder. The full registry supplies names and telemetry after resolution.
-
-Add snakepit_sub for Sub-managed launches, snakepit_grpc for gRPC and snakebridge_channel for the Python guest. The Lite roots alone need no native launcher to attach to an existing guest. The reference host chooses Sub Direct by default. A Rust-only application has no gRPC or Python environment project in its required graph. The shared Runtime currently carries Python lowering and guest source as inert files. It never starts an interpreter. Compiler and observer are build inputs only.
-
-## Decisions about Sub
-
-| Open question | Initial decision and change trigger |
-|---|---|
-| Can Direct implement recoverable ownership? | No. Use volatile acquisition and explicit monitor, owner termination and confirmed cleanup. Promote only after persistent inventory, exclusive authority and reconciliation are public contracts. |
-| Who proves readiness? | Sub proves OS custody. A launch-bound authenticated bootstrap proves peer identity. Require actual requested containment before releasing credentials. Recheck live authority before publishing a pin. |
-| Should a surviving worker be adopted? | Default to reclaim in Full. A future explicit adoption policy needs a durable anchor, exclusive takeover, old-controller fencing, fresh guest authentication and a new epoch. Never revive scopes or replay ambiguous work. Lite refuses independent custody. |
-| What about Linux descendants? | A root receipt covers a root only. A tree-demanding policy fails closed. Map stronger evidence in the adapter when available. |
-| Must transport depend on process ownership? | No. Sub can eventually provide native channels. Implement them behind the same binding boundary. A transport close alone cannot free physical capacity. |
-
-## Distributed boundary
-
-Core owns pure admission and portable identity. A workflow trace is independent of a request, attempt, job, authority epoch and guest session. Machine-local caller PIDs, stop handles, supervisor references, secrets, monotonic timestamps and executor options cannot enter a forwarded envelope. Preserve trace and request identity across hops. Validate authority, expected epoch and finite residual budget before dispatch. Limit hop count. Match settlement against the same authority epoch, request, attempt and trace. A partition or stale reply after possible dispatch yields unknown. A new owner can issue a new route only after fencing. No transparent retries, node discovery, conversion of untrusted strings to atoms or per-call remote work for local clients.
-
-Remote guest address and remote BEAM authority are separate choices. Lite pins only local BEAM endpoints, even for remote guests. Full retains the placement selector and can later supply an authenticated resolver. Membership, clock accounting, transport authentication and concurrent ownership transfer remain effect boundaries. No distributed mode is enabled.
-
-## Adoption without dependency lock-in
-
-Lite and Full are composition conveniences, not competing foreign-integration ecosystems. Keep generated calls and operation contracts independent of the selected root. A library author should not force downstream consumers to choose between mutually exclusive package families. The [ecosystem vision](../vision.md#6-distribution-and-adoption) therefore relies on a real mixed-dependency consumer, canonical app/module/asset ownership and independently selectable build and runtime closures. Measure the minimal closure separately from Full. Keep the release boundary below authoritative.
-
-## Canonical package boundary
-
-Keep two roots in each repository. Preserve one package, module and asset owner per reusable OTP application. Require detached Lite and mixed Lite/Full consumers. See [D-45](../foundation-freeze.md).
-
-Mandatory parity covers generated calls, causality, wrong peer, stale ownership, denial, deadline, lost settlement and sibling isolation. Full alone adds pool contention, registry restart, durable jobs and recovery. A missing implementation is a blocked gate. See [acceptance](acceptance.md).
-
-## Source entry points
-
-- [Pit Lite](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/core/snakepit_lite) requires Core. Its caller adds Worker and owns a DynamicSupervisor only for endpoints. [Pit Full](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/core/snakepit) additionally selects Managed, Pool, gRPC, SQLite and telemetry. Worker.Transport.endpoint is the common binding selection boundary.
-- [Bridge Lite](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/apps/snakebridge_lite) depends on Runtime and Pit Lite. [Bridge Full](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/apps/snakebridge) explicitly selects Pit Full and the build and guest projects. The Python channel is independently selectable in Lite.
-- Source contract consumers select Lite. Bridge also owns the mixed consumer covering all four roots.
-
-## Generated integration dependencies
-
-A generated surface owns its namespace and declares the canonical Runtime/Core contracts it requires. Native artifacts and build tools have separate dependency closures; hosts choose Lite, Full or a borrowed executor. See [foundations](foundations.md#5-ecosystem-distribution-and-contributions). Publication and detached coexistence remain unqualified.
+Monitor the original local owner. On owner loss close admission, settle outstanding operations or quarantine the domain, and release only proven references. A lost scope-open reply yields `scope_open_unknown` with correlation IDs and no usable descriptor. An inaccessible domain is unavailable. Only evidence of retirement or a mismatched generation establishes a stale handle. Stop waits within its cleanup budget and exposes unresolved custody independently of the invocation result.

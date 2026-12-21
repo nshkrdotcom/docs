@@ -20,7 +20,7 @@ flowchart TD
     Unknown --> Retire[Retire affected session for unresolved resource publication]
 ```
 
-The channel authenticates and manages the exclusive lease; Guest owns the serial semantic lock, scopes, objects and settlement. Guest adapter preparation is performed before application effects; adapter invocation does not independently construct a wire outcome or maintain another resource table. A successful foreign operation followed by an encoding failure is not a pre-dispatch rejection. Actual response send occurs after final frame validation and guest-side commit. Commit, API-boundary publication and caller delivery are distinct. Preallocated owner-correlated operation identity allows the Endpoint to abandon unresolved publication; retire session by default. No Pool resource mirror.
+The Pit binding enforces linked or leased session access. The guest owns the serial semantic lock, scopes, objects and settlement. Guest adapter preparation is performed before application effects; adapter invocation does not independently construct a wire outcome or maintain another resource table. A successful foreign operation followed by an encoding failure is not a pre-dispatch rejection. Actual response send occurs after final frame validation and guest-side commit. Commit, API-boundary publication and caller delivery are distinct. Preallocated owner-correlated operation identity allows the Endpoint to abandon unresolved publication; retire session by default. No Pool resource mirror.
 
 ## 2. Explicit trust profiles
 

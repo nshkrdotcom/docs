@@ -12,7 +12,7 @@ Distributed execution allows a Snakepit client to invoke a service whose executi
 | Distributed synchronous | Local or remote BEAM authority; local or remote foreign guest | Same invocation and resource semantics, with authenticated inter-node routing and owner sessions |
 | Durable distributed jobs | Explicit job authority and durable state; execution through local or distributed Executor | Persistent acceptance, authorized status and result retrieval, declared recovery and replay semantics |
 
-The [first Lite build](../initial-build.md) covers local synchronous execution with local guests. [Single-host durable jobs](../local-jobs.md) belong to the optional Full jobs profile. Distributed synchronous execution and distributed durable jobs are future profiles. Each has its own support and configuration boundary.
+The [first Direct build](../initial-build.md) covers local synchronous execution with local guests. [Single-host durable jobs](../local-jobs.md) belong to the optional Full jobs profile. Distributed synchronous execution and distributed durable jobs are future profiles. Each has its own support and configuration boundary.
 
 Distributed synchronous execution requires neither a global scheduler nor a replicated Pool, shared guest heap, global resource registry or durable job store. Host integrations determine membership, placement, deployment orchestration and any exclusive distributed claim mechanism. Exclusive authority must be established at the controlled resource before a profile offers authority transfer or automatic failover.
 

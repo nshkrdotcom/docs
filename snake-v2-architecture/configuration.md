@@ -38,7 +38,7 @@ Resolution is pure where possible; interpreter discovery, credential loading, fi
 | Bridge Env | `Spec`, provider-specific options, resolution and preparation, child environment/import policy and evidence. Host selects approval policy. |
 | Bridge Compiler | Plan/selection/namespace/missing/stub policy, identity and canonical serialization. Pure options, no host scanning. |
 | Bridge Observer | Acquisition/process bounds and explicit Build publication inputs; sole owner of observer CLI defaults and asset selection. |
-| Bridge composition / channel | Guest launch distribution, explicit endpoint and authentication, channel lease/ingress bounds, trust profile and adapters. Guest validates negotiated contract itself. |
+| Bridge composition | Prepare the language environment and handler. Pit validates the selected binding, authority, lease policy and ingress bounds. |
 
 A setting with a host and guest counterpart is not two independently chosen defaults for one negotiated fact. Choose one canonical default for shared policy and have the other side consume explicit resolved input or negotiate its own independently enforced ceiling. Independent Python launch may use its own documented default; Elixir launcher passes resolved values explicitly rather than depending on CLI coincidence. Do not overwrite remote guest policy in a host Context.
 
@@ -100,9 +100,9 @@ These parameter definitions establish the starting profile; implementation-speci
 
 ## Durable worker configuration
 
-[Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
+[Decision status](local-jobs.md) distinguishes durable acceptance from execution and settlement.
 
-Configure a private persistent directory, trusted service account, interpreter and independent service-manager unit. One serial worker serves the directory. Ordinary invocation requires no store. See the [single-host job contract](local-jobs.md).
+Configure a private store, trusted principal mapping, registered runner, claim limits and retention for [Jobs](local-jobs.md). Ordinary invocations require no store.
 
 ## Trust and frontend selection
 

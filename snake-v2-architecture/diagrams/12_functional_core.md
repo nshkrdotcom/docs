@@ -106,9 +106,9 @@ A distributed executor and authority protocol are outside the skeleton. They are
 
 ## Durable work
 
-[Decision status](../local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
+[Decision status](../local-jobs.md) distinguishes durable acceptance from execution and settlement.
 
-Host submission → SQLite acceptance → guest claim → existing semantic guest → conditional terminal commit → host retrieval. Only the composition and guest perform I/O. The durable row survives every client and directly enforces the allowed transitions. See the [single-host job contract](../local-jobs.md).
+Host submission → store commit → fenced runner claim → guest operation → conditional settlement → host lookup. The guest has no database access. See [Jobs](../local-jobs.md).
 
 ## Foundation refinement
 

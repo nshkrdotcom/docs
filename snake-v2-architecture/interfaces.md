@@ -26,16 +26,16 @@ The [source compositions](20261219/lite.md) share a single set of contract modul
 | SnakeBridge Compiler | Pure observation normalization, binding plan, identity and source emission |
 | SnakeBridge Env | Explicit environment specification, resolution, evidence and compatibility policy |
 | SnakeBridge Observer | Observation acquisition, Build, generation task and immutable publication |
-| SnakeBridge composition | Guest launch profile, Python channel and public product composition |
+| SnakeBridge composition | Language launch preparation, handler selection and public product composition |
 
-Snakepit owns the canonical protobuf schema. SnakeBridge Runtime owns the Python semantic guest; SnakeBridge composition owns its channel and launcher. Observer owns `SnakeBridge.Build` and `snakebridge_observe`. Tooling is not a runtime dependency of the semantic guest. The [source and distribution graph](diagrams/02_source_graph.md) defines the dependency and artifact boundaries.
+Snakepit owns the neutral wire SDKs and binding contracts. Bridge supplies the Python and Rust handlers and their launch preparation.
 
 ## 2. Independent contract identities
 
 | Contract | Identifier | Interpretation |
 | --- | --- | --- |
-| Protobuf envelope | `Frame.protocol = 1` | Shared frame for the four unary RPCs |
-| Hello/body | `snakepit.body/3` | Tagged body, fencing, correlation and negotiation semantics |
+| Authority | `PA1` | Authenticated authority exchange, control and observations |
+| Serial guest | `PG2` | Framed metadata and raw bytes, binding fences and negotiated session lifetime |
 | Future capability namespace | `snakepit.future/1` | Capability description and required guarantees |
 | Python operation namespace | `snakebridge.python/2` | Python semantic operations advertised by the guest |
 | Native Python descriptor | integer `abi: 2` | Authority lowering and explicit reflection |
@@ -185,7 +185,7 @@ The [owned containment and custody specification](diagrams/09_owned_custody.md) 
 
 ## 7. Wire and Python semantic ABI
 
-The gRPC profile authenticates every RPC. `Hello`, `Invoke`, `Renew` and `Close` use the same protobuf frame and bounded `snakepit.body/3` JSON representation. Hello establishes the current fence, supported capabilities and agreed limits before readiness. A request carries its correlation, remaining budget, operation, trace and optional scope; the transport supplies the session fence. Host-local requirements and service handles are not serialized as guest authorization. Both peers enforce authority-bearing structure and value bounds. See the [wire specification](diagrams/10_wire_and_compatibility.md).
+The gRPC profile authenticates every RPC and carries the same complete PG2 or PA1 frame as the stream carriers. Check authority and session identity, trace and remaining budget. See the [wire specification](diagrams/10_wire_and_compatibility.md).
 
 Python ABI 2 uses the `snakebridge.python/2` operation namespace and explicit descriptor ABI. Python values are layered over neutral tagged values; Core does not interpret Python extensions.
 
@@ -229,7 +229,7 @@ The independent Python wheel/sdist contains the guest and channel. Its release m
 
 ## Asynchronous single-host interface
 
-[Decision status](local-jobs.md) distinguishes the required recovery behavior from the proposed SQLite implementation.
+[Decision status](local-jobs.md) distinguishes durable acceptance from execution and settlement.
 
 Snakepit composition exposes submit, read-only lookup by submission key, status, result and cancel against an explicit store. Bridge lowers a module call into a strict-copy operation. A durable ID belongs to that store. See the [single-host job contract](local-jobs.md).
 

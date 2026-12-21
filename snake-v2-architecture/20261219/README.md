@@ -5,13 +5,13 @@
 
 **[D-40–42 · Execution authority, late lowering and principals](../execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)
 
-**[First Lite build](../initial-build.md)** · Rust and Python on Linux and Windows with Sub Direct, three transports and the [release gates](acceptance.md).
+**[First Direct build](../initial-build.md)** · Rust and Python over local framed standard streams on Linux and Windows. See [release gates](acceptance.md).
 
 **[Full system](../full-system.md)** · Source map and expansion through pooling, additional languages, durable work and distributed computing.
 
 [Decisions D-27 through D-34](../boundaries.md) and [native Rust architecture](../native-rust.md) govern the execution, compiler and native boundaries of both compositions.
 
-See [operation execution](execution.md), [binding generation](generation.md), [Lite and Full compositions](lite.md), [deployment defaults](composition.md) and [evolving Sub](custody.md) for the detailed contracts.
+See [operation execution](execution.md), [binding generation](generation.md), [Direct and Full compositions](lite.md), [deployment defaults](composition.md) and [evolving Sub](custody.md) for the detailed contracts.
 
 Architecture amendment for RFC 002. Supersedes the Python-only scope of Bridge and the assumption that Full is the minimum deployment. Use the current Python ABI, guest, gRPC binding, managed worker and durable recovery requirements for their respective profiles. Only current-format data is in scope. This is design and skeleton work. No transport has gained qualification.
 
@@ -38,20 +38,11 @@ A consumer with a CLI and a stable exit convention can use Sub alone. A Rust lib
 
 ## The minimum deployed graph
 
-    host -> SnakeBridge.Lite -> Snakepit.Lite
-    generated Elixir -> Bridge Runtime -> Pit Core
-    context -> invoke-only backend
-    optional persistent profile -> Pit Worker.Direct -> Endpoint -> chosen Binding -> guest
-    optional managed profile -> Direct session owner -> Sub
-    build only: observer -> Bridge Compiler -> Elixir + guest dispatch
-
-Use Runtime, Core and an explicit executor for the smallest generated call. The Lite roots supply acquisition helpers. Add Worker for persistent connections. Only a worker context pins an endpoint. No per-call lookup or duplicate admission process. A shared process can implement both session ownership and binding I/O if it never blocks revocation on data. Keep pools, Jobs, systemd operations, grpc, Python tooling and SQLite out of the required graph. Systemd custody belongs to the optional Managed profile. No systemd service is needed for the minimum graph. Lite and Full must coexist in one dependency graph with a single canonical owner per shared OTP app, module and private asset. Each reusable library has its own canonical package. Never load duplicate Core or Runtime modules from two artifacts.
+[Direct](lite.md) binds the generated client to one endpoint and one guest through the process provider. A borrowed executor requires only Runtime and Core. The [source graph](../diagrams/02_source_graph.md) separates the build tools and runtime.
 
 ## Build sequence
 
-The [first build guide](../initial-build.md) owns the scope and order across both repositories. Start with one reviewed function per language. Bring up both managed defaults, then qualify framed stdio for both. Complete language coverage, generated documentation and staged deployment across all eight combinations.
-
-Menu Nook can then consume Glim's typed Windows operations. Start with foreground and separately authorized file sampling after a Watchexec hint. Preserve the original hint receipt. Invalidate on pause, session lock or owner loss. Require real Windows teardown and late-reply rejection before enabling collection. Add bounded event delivery when continuous observations require it.
+Start with one reviewed function per language. Exercise the generated calls with actual local guests, then verify the same contracts across the supported platforms. See the [first build](../initial-build.md).
 
 After these slices, expand through the [representative library cohorts and staged roadmap](../vision.md#7-roadmap-earn-breadth-by-increasing-reuse). Measure shared versus library-specific work at each step; a new frontend is justified by evidence of reuse rather than language count. These expansion goals do not add prerequisites to the minimum release contract.
 
@@ -59,7 +50,7 @@ The first architecture failure would be requiring every new crate to implement a
 
 ## Source landmarks
 
-- [Snakepit direct executor and custody skeleton](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/direct.md). Core and Worker remain usable without Sub. The optional extension contains acquisition, observation and cleanup effects.
+- [Snakepit direct executor and custody skeleton](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/direct.md). Core and Worker remain usable with a custom provider. The process adapter contains acquisition, observation and cleanup effects.
 - [SnakeBridge paired generation skeleton](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/multilingual.md). An offline Rust observer and typed manifest feed two emitters. Generated calls reuse context, approval, request validation and settlement.
 - These are architecture sketches without build or runtime qualification. Next implement the supervised owner and authenticated local binding with the Rust guest codec, then add owned records for actual Windows snapshots. The current scalar profile cannot express a full desktop observation.
 

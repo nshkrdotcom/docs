@@ -2,7 +2,7 @@
 
 **Scope · D-43 through D-49 · 20 December 2026**
 
-These are design commitments for both compositions. Skeletons and contract fixtures describe intended behavior. No profile gains a support claim from this document. Start with the [Lite build](initial-build.md), then use the [release gates](20261219/acceptance.md). [Execution authority](execution-authority.md) still owns lowering, result assessment and principal attestation.
+These are design commitments for both compositions. Skeletons and contract fixtures describe intended behavior. No profile gains a support claim from this document. Start with the [Direct build](initial-build.md), then use the [release gates](20261219/acceptance.md). [Execution authority](execution-authority.md) still owns lowering, result assessment and principal attestation.
 
 | Decision | Fixed now | Left to implementation |
 |---|---|---|
@@ -62,17 +62,17 @@ Hash the versioned semantic projection with the operation ID under `snakebridge.
 
 ## D-45 · Canonical publishing graph
 
-Each reusable library Mix project owns one OTP app and one corresponding package. Both roots depend on those same identities. Tooling workspaces and consumers stay private. Generated packages own their wrappers and depend on Runtime and Core. The [ownership graph](diagrams/02_source_graph.md) lists the apps. A source checkout uses path dependencies. A candidate must resolve those same app identities through package dependencies. No source merging, copied shared modules or dependency substitution. Gate on a detached mixed Lite and Full consumer with unique modules and private assets. Guest distributions and native artifacts have independent provenance.
+Each reusable library Mix project owns one OTP app and one corresponding package. Both roots depend on those same identities. Tooling workspaces and consumers stay private. Generated packages own their wrappers and depend on Runtime and Core. The [ownership graph](diagrams/02_source_graph.md) lists the apps. A source checkout uses path dependencies. A candidate must resolve those same app identities through package dependencies. No source merging, copied shared modules or dependency substitution. Gate on a detached mixed Direct and Full consumer with unique modules and private assets. Guest distributions and native artifacts have independent provenance.
 
 ## D-46 · Representation and attachments
 
-`snakepit_session.proto` is the concurrent gRPC mapping. `snakepit_channel.proto` remains the serial mapping. Other transports may map the same session semantics to their own envelopes. Authenticate and bound the initial envelope before decoding a body. Intersect host-approved release capabilities with peer offers. Select exactly one payload codec and explicit representations, attachment kinds, limits and initiators for that epoch. Empty required intersection, invalid bounds or changed pin fails closed. A peer cannot broaden authority. `snakepit.body/3` is the copied baseline. The interface fingerprint excludes framing.
+Use the [PG2 frame](diagrams/10_wire_and_compatibility.md) for serial guest traffic across carriers. gRPC carries the complete frame. Negotiate explicit capabilities, session lifetime and limits against the approved release before readiness. Concurrent sessions require a separate capability. The semantic interface fingerprint excludes framing.
 
-Negotiate raw binary chunks separately. Bind each ID to an exchange, type, length, owner and release rule. Reject unknown IDs, overlapping or missing offsets, excess bytes and inconsistent final lengths before exposing data. Count live bytes across streams and partial assemblies. Release once on completion, abandonment or owner loss. Retain cleanup debt on ambiguous release. Native pointers never cross the boundary. Shared mappings need separately approved locality, synchronization, revocation and lifetime. Never silently materialize or fall back to base64.
+The raw tail is part of the copied baseline. Negotiate separate streaming attachments only when both ends implement their ownership and release protocol. Bound aggregate live bytes and retain debt after ambiguous release. Never expose process pointers to a peer.
 
 ## D-47 · Static local approval and dynamic policy
 
-A dedicated VM-bound Sub Direct Lite guest can run generated, unscoped copied calls with the local application principal and a verified installed catalog. The host approves the release, deployment, exact bindings and isolation at installation. Each attempt still checks current fence, catalog, input, route, requirements, capacity and result. The guest independently checks exports. No custom policy function is required in this case. Never accept local approval as a caller option.
+A dedicated VM-bound Sub Direct guest can run generated, unscoped copied calls with the local application principal and a verified installed catalog. The host approves the release, deployment, exact bindings and isolation at installation. Each attempt still checks current fence, catalog, input, route, requirements, capacity and result. The guest independently checks exports. No custom policy function is required in this case. Never accept local approval as a caller option.
 
 Attached, shared, delegated, scoped and named-service access require explicit host authorization. Explicit trusted-dynamic Python stays separately isolated. A supplied restriction always applies. Pure bounded snapshots may decide locally. Dynamic lookups run outside the control loop against a bounded pending decision. Bind nonce, revision, request, principal, dispatch, owner, deployment, deadline and fence. Recheck before effects. Deny stale, late or failed lookups. Cleanup retains its narrow authority after revocation.
 
@@ -82,4 +82,4 @@ Validate global topology first. Inventory every retained store, including an emp
 
 ## D-49 · Client continuity
 
-Default `continuity: :pinned` binds the client to one incarnation. Opt-in `:stateless` gives a dedicated Lite client a stable logical route. Connect, authenticate, negotiate and warm asynchronously under separate bounded deadlines. Expose readiness only after all required stages. Pin each new attempt once. During replacement reject new work until authority, custody, release, catalog and profile are re-established. Never replay in-flight work. Scopes, handles, tokens, streams and attachments remain tied to the original epoch. No migration or adoption. No shared Registry or pool is required in Lite.
+Default `continuity: :pinned` binds the client to one incarnation. Opt-in `:stateless` gives a dedicated Direct client a stable logical route. Connect, authenticate, negotiate and warm asynchronously under separate bounded deadlines. Expose readiness only after all required stages. Pin each new attempt once. During replacement reject new work until authority, custody, release, catalog and profile are re-established. Never replay in-flight work. Scopes, handles, tokens, streams and attachments remain tied to the original epoch. No migration or adoption. No shared Registry or pool is required in Direct.

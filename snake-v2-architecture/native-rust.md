@@ -59,4 +59,4 @@ On revocation, stop new work, invalidate access, then drain or isolate active wo
 - **Bulk or streaming** · Require bounds, demand, gap reporting, synchronization and a witness for release during cancellation or owner death. Preserve batch operations where per-element conversion would dominate the work.
 - **Additional host runtime** · Verify the same documented semantic operations against independent expected results. Demonstrate that disabling the new host removes its runtime dependencies. No blanket Tokio or Rayon requirement.
 
-These are conditional gates. The [Lite release suite](20261219/acceptance.md) covers the two initial Rust transports alongside Python and remains the implementation guide.
+Qualify the [Direct release](20261219/acceptance.md) on framed standard streams alongside Python. Additional transports and embedded execution have separate gates.
