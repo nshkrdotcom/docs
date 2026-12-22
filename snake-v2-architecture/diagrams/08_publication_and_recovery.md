@@ -130,7 +130,7 @@ flowchart TD
 
 The Pool owns queue deadlines and caller-delivery accounting; Endpoint owns admitted work and its physical settlement. Expiry before proven submission can establish rejection. After possible submission, a caller timeout or stopped Pool task does not establish cessation or non-dispatch. Later matching evidence may establish physical completion without a second caller response, replay or revival of a fenced route.
 
-The skeleton publication policy retires the affected session when a possible resource export cannot be resolved. It may revoke other scopes in that session but does not authorize unrelated worker retirement. No ownerless live route remains merely because the Guest committed an export.
+The initial design publication policy retires the affected session when a possible resource export cannot be resolved. It may revoke other scopes in that session but does not authorize unrelated worker retirement. No ownerless live route remains merely because the Guest committed an export.
 
 ## 5. Session and incarnation safety
 
@@ -176,7 +176,7 @@ flowchart TD
 
 A clean handoff requires withdrawal of new work, settlement of admitted work, resolved managed activities and resources, fencing of the old session and authorized new admission. Old scopes remain revoked. Trusted managed-activity evidence must cover the workload's actual quiescence contract; it does not establish cessation of arbitrary hidden native activity.
 
-Verified replacement is the skeleton policy after unresolved uncertainty. Owned replacement additionally requires positive reclamation under current exclusive custody; an attached Endpoint has no authority to destroy the external guest. In both modes, unavailable evidence leaves the endpoint unavailable. See [owned containment and durable custody](09_owned_custody.md).
+Verified replacement is the current policy after unresolved uncertainty. Owned replacement additionally requires positive reclamation under current exclusive custody; an attached Endpoint has no authority to destroy the external guest. In both modes, unavailable evidence leaves the endpoint unavailable. See [owned containment and durable custody](09_owned_custody.md).
 
 ## 6. Logical cleanup and physical reclamation
 

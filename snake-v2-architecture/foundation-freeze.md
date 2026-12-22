@@ -1,8 +1,8 @@
-# Foundation freeze for RFC 002
+# Foundation freeze
 
 **Scope · D-43 through D-49 · 20 December 2026**
 
-These are design commitments for both compositions. Skeletons and contract fixtures describe intended behavior. No profile gains a support claim from this document. Start with the [Direct build](initial-build.md), then use the [release gates](20261219/acceptance.md). [Execution authority](execution-authority.md) still owns lowering, result assessment and principal attestation.
+These are design commitments for both compositions. Use the consumer runs to establish which profiles have been exercised. No profile gains a support claim from this document. Start with the [Direct build](initial-build.md), then use the [release gates](20261219/acceptance.md). [Execution authority](execution-authority.md) still owns lowering, result assessment and principal attestation.
 
 | Decision | Fixed now | Left to implementation |
 |---|---|---|

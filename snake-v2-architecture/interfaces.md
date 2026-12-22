@@ -46,7 +46,7 @@ Snakepit owns the neutral wire SDKs and binding contracts. Bridge supplies the P
 | Systemd intent | `snakepit.systemd.intent/1` | Persistent owned-launch record format |
 | Systemd identity algorithm | `etf-sha256/1` | Original containment identity derivation |
 
-Each identity governs its own boundary. Product release numbers, deployment approval, observation provenance and custody authority are independent. The skeleton requires exact body and descriptor ABI compatibility and a supported custody reader. Compatible releases preserve the meaning of a contract identity and the original identities of existing custody obligations. See [wire compatibility](diagrams/10_wire_and_compatibility.md) and [lifetime and compatibility contracts](evolution-contracts.md).
+Each identity governs its own boundary. Product release numbers, deployment approval, observation provenance and custody authority are independent. The initial design requires exact body and descriptor ABI compatibility and a supported custody reader. Compatible releases preserve the meaning of a contract identity and the original identities of existing custody obligations. See [wire compatibility](diagrams/10_wire_and_compatibility.md) and [lifetime and compatibility contracts](evolution-contracts.md).
 
 ## 3. Neutral execution ports
 
@@ -171,7 +171,7 @@ sequenceDiagram
 
 Direct and pooled paths preserve the same identity and original consumer. Owner death, delivery-path loss, deadline expiry and uncertain confirmation trigger the same safety rule when publication cannot be resolved: withdraw admission and retire the affected session. Known physical settlement remains known. A positively rejected creation does not retire a healthy session.
 
-The guest lease distinguishes clean voluntary close from involuntary loss or unsafe closure. `Close` acknowledges closure, not cleanup completion. Clean handoff requires positively established cessation, resolved managed resources and activities, fencing of the old session and authorized new admission. Expiry, reconnection or a new host authority epoch cannot clear an unsafe-incarnation fact. The skeleton recovery policy is verified replacement after unresolved uncertainty. The [publication and recovery diagrams](diagrams/08_publication_and_recovery.md) specify the complete transitions.
+The guest lease distinguishes clean voluntary close from involuntary loss or unsafe closure. `Close` acknowledges closure, not cleanup completion. Clean handoff requires positively established cessation, resolved managed resources and activities, fencing of the old session and authorized new admission. Expiry, reconnection or a new host authority epoch cannot clear an unsafe-incarnation fact. The initial design recovery policy is verified replacement after unresolved uncertainty. The [publication and recovery diagrams](diagrams/08_publication_and_recovery.md) specify the complete transitions.
 
 ## 6. Owned lifecycle and custody
 

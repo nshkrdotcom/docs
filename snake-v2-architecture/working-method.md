@@ -1,6 +1,6 @@
 # Changing the stack
 
-Before work, on resumption and before each substantial change, refresh the [user journey](initial-build.md), [execution authority](execution-authority.md), [contract ownership](contract-ownership.md), [configuration](full-system.md) and [acceptance gates](20261219/acceptance.md). Check actual source, dependency graph, artifacts and current branch changes. Keep this reference current as the product evolves.
+Before work, on resumption and before each substantial change, refresh the [user journey](initial-build.md), [execution authority](execution-authority.md), [contract ownership](contract-ownership.md), [configuration](full-system.md) and [acceptance gates](20261219/acceptance.md). Check actual source, dependency graph, artifacts and pending changes. Keep this reference current as the product evolves.
 
 ## Follow one call through the system
 

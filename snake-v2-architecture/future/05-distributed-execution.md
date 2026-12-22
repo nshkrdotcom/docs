@@ -48,7 +48,7 @@ flowchart TB
 
 The Executor is the location-independent application port. The Service is the authority-local execution port. The Binding is the foreign communication port. None of these interfaces grants custody or physical admission by itself.
 
-| Skeleton contract | Distributed realization |
+| Local contract | Distributed realization |
 | --- | --- |
 | `Core.Target` | Logical authority, service selector and portable placement label |
 | `Core.Executor` | Placement-aware invocation and scope routing; authenticated forwarding where remote |

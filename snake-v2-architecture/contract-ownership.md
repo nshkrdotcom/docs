@@ -7,7 +7,7 @@
 
 [First Direct build](initial-build.md) · [Full system](full-system.md) · [Consumer gates](20261219/acceptance.md)
 
-These five decisions apply to both compositions. They describe the target and the current skeleton contracts. Live deployment, equivalence qualification and cross-target behavior remain unproven.
+These five decisions apply to both compositions. The [development consumer](initial-build.md) exercises generated Python and Rust calls with linked and Independent custody. Each additional executor must demonstrate the same guarantees on its own targets.
 
 | Question | Authority | Evidence |
 |---|---|---|

@@ -7,16 +7,16 @@
 
 [Architecture](../README.md) · [Decisions](../decisions.md) · [Vision](../vision.md) · [Qualification](../qualification.md)
 
-This coordinated refinement of RFC 002 governs the shared architecture, both skeleton repositories and their future release contracts. It preserves operation-centric execution, the existing narrow release objective, canonical shared package ownership, explicit contexts, pure compilation and causal settlement. It supersedes conflicting earlier field names and worker-only generalizations. The historical 00111 report is not a competing specification. No new runtime qualification is asserted. All new shapes for unimplemented profiles are design sketches; do not advertise them as capabilities.
+These decisions govern both repositories. They preserve operation identity, explicit contexts, pure compilation and causal settlement. See the [current source build](../initial-build.md) for the supported development subset. Proposed profiles need separate qualification.
 
 See the [architecture review](architecture-review.md) for the authority boundaries, failure cases and remaining conditions on these decisions.
 
 ## Priority register
 
-| Priority | Decision | Skeleton direction | Deferred |
+| Priority | Decision | Design direction | Deferred |
 |---|---|---|---|
 | 1 Critical | D-17 canonical operation IR | One reviewed plan supplies validated projections to emitters | Rich type projections; complete evidence acquisition |
-| 2 Critical | D-18 operation-bound admission | `Invocation.ref`, principal-bound request grant, trusted evidence and host-selected mode | Authenticated Python export-table deployment and typed receiver admission; external backend qualification |
+| 2 Critical | D-18 operation-bound admission | `Invocation.ref`, principal-bound request grant, trusted evidence and host-selected mode | Automated distribution of trusted tables, typed receiver admission and external backend qualification |
 | 3 Critical | D-19 resource lifetime domains | `Scope` and `Handle` use `domain_id` and `domain_epoch`; worker adapter maps real worker identity | Native-local resource execution, typed portable resources, multiple domains |
 | 4 Very high | D-21 frontend extension | Trusted compiler frontend and runtime ABI adapter seams | New languages, generic resolution/build adapters |
 | 5 Very high | D-20 semantic type vs representation | Control-plane Value; optional local-resource and transfer-spec design shapes | Actual bulk, zero-copy, GPU and shared memory |
@@ -24,7 +24,7 @@ See the [architecture review](architecture-review.md) for the authority boundari
 | 7 Very high | D-23 integration packages | Recipe and package-manifest design shapes; canonical dependencies | Publication graph qualification, signing, distribution, registry |
 | 8 High | D-24 lifecycle semantics | Profile intent shapes, typed Rust settlement; dynamic-only durable prototype | Contract-bound durable admission, streams, richer cancellation |
 | 9 High | D-25 requirements and capacity | Conjunction of hard constraints; reservation design shape | Real capacity algorithms and profile-specific checks |
-| 10 High | D-26 contribution and upgrade | Version-scoped recipe and pair-diff skeleton | Full recipe execution, upgrade classifier and measured integration economics |
+| 10 High | D-26 contribution and upgrade | Version-scoped recipe and pair-diff model | Full recipe execution, upgrade classifier and measured integration economics |
 
 ## 1. Compiler: a reviewed plan is the authority
 
@@ -70,9 +70,9 @@ The IR is not a universal source AST. Python descriptors, omissions, ordered kwa
 | Trusted dynamic | Explicit opt-in on a separate connection. The host chooses this trust boundary because raw reflection is not an untrusted service. A referenced call or external-isolation requirement still needs approval. If a host policy is configured, ordinary calls need its grant. |
 | Resource control / cleanup | Separate scoped control action, not arbitrary user payload under a cleanup label. Existing ownership/fences remain mandatory. Revocation of ordinary work cannot strand authorized cleanup. |
 
-For Python contract-bound module dispatch, the guest must have the explicitly supplied trusted export table and verify the pair and actual route before reflective work. Missing tables, generated receiver calls and unsupported custom dispatch with a ref refuse. The skeleton does not implement automatic table staging/authenticated deployment; live generated Python execution remains blocked until that prerequisite is supplied and qualified. A local executor must enforce the same admission responsibilities according to its own authority. A host-side exact grant alone is not proof of guest code integrity. The trusted BEAM VM is not a hostile-code sandbox.
+For Python contract-bound module dispatch, the guest must have the explicitly supplied trusted export table and verify the pair and actual route before reflective work. Missing tables, generated receiver calls and unsupported custom dispatch with a ref refuse. The development consumer stages the reviewed Python table explicitly. For agent execution, pin the target executable and argument list in the approved profile and supply the matching table and generated module to the controller. Automatic distribution remains future work. A local executor must enforce the same admission responsibilities according to its own authority. A host-side exact grant alone is not proof of guest code integrity. The trusted BEAM VM is not a hostile-code sandbox.
 
-In PG2 the selected operation contains an explicit `ref` (null or exact two-string map); scope/handle resource-domain fields replace worker fields in these resource shapes only. Transport session fences still use real worker/incarnation IDs. Python descriptor ABI 2 and Rust ABI 1 remain separate; old body/identity versions are intentionally unsupported in greenfield skeletons. Compatibility claims require qualification, not version labels.
+In PG2 the selected operation contains an explicit `ref` (null or exact two-string map); scope/handle resource-domain fields replace worker fields in these resource shapes only. Transport session fences still use real worker/incarnation IDs. Python descriptor ABI 2 and Rust ABI 1 remain separate; old body/identity versions are intentionally unsupported in the source build. Compatibility claims require qualification, not version labels.
 
 ## 3. Resources and representation
 
@@ -86,7 +86,7 @@ Share operation reference, requirements, authority, correlated causal evidence a
 
 Durable admission must declare submission, dispatch or both approval points and revocation semantics. Persist operation, requirements and policy identity, not a live host grant; later dispatch uses a fresh attempt and current applicable authority. No silent replay after ambiguous effects. The current SQLite prototype is **trusted dynamic only**; referenced jobs refuse and current schema is 4, no migration implied. Streaming admission, typed resources and durable authorization remain separate future contracts, not features of invoke-only backends.
 
-`Requirements.combine/2` conjoins hard constraints; nil is unconstrained, conflicting exact values or disjoint approved fences reject. Host and operation constraints must not silently replace each other; the eventual resource and deployment policy supply their own constraints. Structural suitability and preferences may inform routing. Availability snapshots are not permission or reservation; selected backend proves final capacity and authorization before effects. The current skeleton has limited nested predicates and isolation; quantitative capacity, locality, affinity and transfer budgets require separately typed profile contracts. A copied scalar operation need not instantiate a scheduler.
+`Requirements.combine/2` conjoins hard constraints; nil is unconstrained, conflicting exact values or disjoint approved fences reject. Host and operation constraints must not silently replace each other; the eventual resource and deployment policy supply their own constraints. Structural suitability and preferences may inform routing. Availability snapshots are not permission or reservation; selected backend proves final capacity and authorization before effects. The current implementation has limited nested predicates and isolation; quantitative capacity, locality, affinity and transfer budgets require separately typed profile contracts. A copied scalar operation need not instantiate a scheduler.
 
 ## 5. Ecosystem distribution and contributions
 

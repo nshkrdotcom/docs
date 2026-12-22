@@ -9,7 +9,7 @@
 
 **The goal is to integrate a library once and reuse its documented calls across deployments.** An application can begin with one owned process, later borrow capacity from a pool and eventually route the same operation to another machine. The host changes how it acquires a context. Each deployment must still satisfy the operation's ownership, isolation and failure requirements.
 
-This is the destination for RFC 002. The [first build](initial-build.md) covers one local BEAM with independently managed guests. The map below distinguishes existing source locations from contracts and proposed extensions. None of the diagrams imply runtime qualification.
+The [current build](initial-build.md) keeps authority in one BEAM VM and runs guests locally or through an authenticated native agent. The design below extends placement to execution authorities, pools and durable work. Each extension requires its own qualification.
 
 Keep the [execution boundaries](boundaries.md) and [native ownership rules](native-rust.md) intact when adding profiles.
 
@@ -55,7 +55,7 @@ Full defaults to one member. Set `pool: false` to use the pinned local path. A p
 
 ## Where to find the design in source
 
-Follow the RFC 002 branches in [Snakepit](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture) and [SnakeBridge](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture). The middle column identifies target package locations. The right column is work to deliver and qualify.
+The source map links responsibilities in [Snakepit](https://github.com/nshkrdotcom/snakepit) and [SnakeBridge](https://github.com/nshkrdotcom/snakebridge) to the intended system. The last column includes work still to implement and qualify.
 
 | Responsibility | Source anchor | Full destination |
 |---|---|---|

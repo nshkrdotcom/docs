@@ -41,7 +41,7 @@ An attached Endpoint can withdraw admission, revoke local routes and abandon its
 
 ## 2. Systemd containment profile
 
-The skeleton owned provider uses the Systemd system manager (254 or later) and unified cgroup v2. Its containment identity is the original service unit and assigned control-group subtree associated with a unique durable intent. The deployment supplies a supported Linux environment, private recovery directory, explicit workload account and executable, bounded controller operations and the required system-manager and cgroup permissions.
+The systemd provider requires systemd 254 or later and unified cgroup v2. Its containment identity is the original service unit and assigned control-group subtree associated with a unique durable intent. The deployment supplies a supported Linux environment, private recovery directory, explicit workload account and executable, bounded controller operations and the required system-manager and cgroup permissions.
 
 ```mermaid
 flowchart TD
@@ -259,6 +259,6 @@ No failed lookup, missing manager reply, elapsed stop timeout, local supervisor 
 
 Compatible releases use the same record contract. A reader for a different identity algorithm or record format requires explicit compatibility or migration semantics preserving the original obligation. Product release compatibility alone does not grant concurrent controller authority, permit unsafe record conversion or migrate live handles.
 
-The skeleton uses verified replacement after unresolved uncertainty. Clean retained-incarnation handoff requires the positive conditions in [publication and recovery](08_publication_and_recovery.md), including valid custody and peer identity. Future distributed authority transfer follows the [distributed execution contract](../future/05-distributed-execution.md): placement changes do not transfer custody without exclusive authority and positive fencing at the controlled resource.
+The initial design uses verified replacement after unresolved uncertainty. Clean retained-incarnation handoff requires the positive conditions in [publication and recovery](08_publication_and_recovery.md), including valid custody and peer identity. Future distributed authority transfer follows the [distributed execution contract](../future/05-distributed-execution.md): placement changes do not transfer custody without exclusive authority and positive fencing at the controlled resource.
 
 Next: [Wire protocol and compatibility](10_wire_and_compatibility.md).

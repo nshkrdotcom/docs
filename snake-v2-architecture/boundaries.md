@@ -4,7 +4,7 @@
 
 [First build](initial-build.md) · [Rust architecture](native-rust.md) · [Decision record](decisions.md) · [Consumer gates](20261219/acceptance.md)
 
-These decisions extend [D-17 through D-26](20261219/foundations.md). They govern the two RFC branches. The same contracts apply across Direct and Full. The first build still requires four managed routes on each of Linux and Windows. No new runtime, scheduler or external service is required.
+These decisions extend [D-17 through D-26](20261219/foundations.md) across SnakeBridge and Snakepit. The same contracts apply to Direct and Full. The [current build](initial-build.md) exercises both languages with linked, local Independent and remote Independent custody. Additional profiles have separate acceptance gates.
 
 ## D-27 · A library owns the native operation
 

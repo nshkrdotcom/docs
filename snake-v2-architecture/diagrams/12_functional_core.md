@@ -92,7 +92,7 @@ flowchart TD
 
 ## 4. Distribution boundary
 
-| Stable skeleton boundary | Future distributed realization |
+| Stable contract boundary | Future distributed realization |
 | --- | --- |
 | Pure request, eligibility, settlement and resource identity | Identical data semantics on each BEAM node |
 | `Core.Executor` with portable `Target` | Placement-aware effectful executor and authenticated remote service ingress |
@@ -102,7 +102,7 @@ flowchart TD
 | Effect-local publication confirmation | Remote owner-session-bound delivery protocol; local closure/PID never serialized |
 | Local monotonic deadline and portable duration | Remaining duration at each boundary; independent caller timer |
 
-A distributed executor and authority protocol are outside the skeleton. They are defined in [Distributed execution](../future/05-distributed-execution.md). Remote Python guests are already represented by the Binding boundary; multi-BEAM control is a separate dimension. The two are composable without moving transport, Python semantics or distributed coordination into Core.
+A distributed executor and authority protocol are outside the initial design. They are defined in [Distributed execution](../future/05-distributed-execution.md). Remote Python guests are already represented by the Binding boundary; multi-BEAM control is a separate dimension. The two are composable without moving transport, Python semantics or distributed coordination into Core.
 
 ## Durable work
 

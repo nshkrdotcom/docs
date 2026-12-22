@@ -4,7 +4,7 @@ The [source consumer](../initial-build.md) is the development baseline. Remote n
 
 [System architecture](../README.md) · [System requirements](../requirements.md)
 
-The execution, ownership, lifecycle, wire, semantic and generation contracts in the architecture define the skeleton. This section specifies functional expansion beyond that skeleton. A capability description does not announce implementation or availability. Each extension uses the existing component boundaries and preserves the required safety properties; a distinct execution profile is needed wherever its guarantees differ from the serial managed profile.
+The execution, ownership, lifecycle, wire, semantic and generation contracts in the architecture define the initial design. This section specifies functional expansion beyond that design. A capability description does not announce implementation or availability. Each extension uses the existing component boundaries and preserves the required safety properties; a distinct execution profile is needed wherever its guarantees differ from the serial managed profile.
 
 | Document | Functional scope |
 | --- | --- |

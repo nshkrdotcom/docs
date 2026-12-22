@@ -4,9 +4,13 @@
 
 The smallest complete path runs real generated Rust and Python calls on local external guests. Use the same framed standard streams for both. A supported platform needs evidence from both languages on that platform. Qualify native Linux and Windows separately. Test alternative carriers only when claiming their capabilities.
 
+## What has been exercised
+
+The current source builds run generated unary operations on x86-64 WSL Linux and native Windows. The integration consumer exercises 1, 2 and 8 persistent clients, scoped buffers, contention, blocked output, controller loss and cleanup. Full with pooling disabled uses the Direct path. Remote custody has been exercised in both directions between the Windows host and its Linux VM. Production packaging, arbitrary library coverage and remote execution authority remain open.
+
 ## Choose custody
 
-Start with [the four Markdown examples](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/examples). Run `elixir examples/run.exs` from SnakeBridge on Linux or from a signed Windows development session. Each language renders one document, then three explicit clients render two documents each. The runner verifies 14 HTML results and checks cleanup for every guest.
+Start with [the four Markdown examples](https://github.com/nshkrdotcom/snakebridge/tree/main/examples). Run `elixir examples/run.exs` from SnakeBridge on Linux or from a signed Windows development session. Each language renders one document, then three explicit clients render two documents each. The runner verifies 14 HTML results and checks cleanup for every guest.
 
 | Development configuration | What owns the process | What survives controller loss |
 |---|---|---|
@@ -14,25 +18,26 @@ Start with [the four Markdown examples](https://github.com/nshkrdotcom/snakebrid
 | Local Independent | SubInd and the original host's native guardian | A private custody record and the original domain, subject to lease and retention |
 | Remote Independent | SubInd on the controller and an authenticated agent and guardian on the target | Recovery at the original host and namespace under a fresh attachment epoch |
 
-Use `elixir examples/run.exs independent CONFIG` with the [deployment instructions](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/examples#independent-custody). Keep the execution authority on the controller. The agent runs only approved profiles and requires no BEAM on the execution host. Use the target's reviewed export digest and generated module together. Platform-specific binary hashes can differ while semantic identities stay the same.
+Use `elixir examples/run.exs independent CONFIG` with the [deployment instructions](https://github.com/nshkrdotcom/snakebridge/tree/main/examples#independent-custody). Keep the execution authority on the controller. The agent runs only approved profiles and requires no BEAM on the execution host. Use the target's reviewed export digest and generated module together. Platform-specific binary hashes can differ while semantic identities stay the same.
 
-Use uv for Python environments. The guardian launches the interpreter directly. On Windows pin the interpreter from the prepared environment and pass the child-only venv identity described in [the launch contract](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/direct.md). Include both in the approved agent profile. Verify direct OS parentage when measuring each guest.
+Use uv for Python environments. The guardian launches the interpreter directly. On Windows pin the interpreter from the prepared environment and pass the child-only venv identity described in [the launch contract](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/direct.md). Include both in the approved agent profile. Verify direct OS parentage when measuring each guest.
 
 The endpoint owns one serial lane in every configuration. A separate admission decision precedes dispatch. A terminal can carry a foreign error. Published references require live owner confirmation. After possible dispatch, loss without a terminal leaves the outcome unknown. Reclaim the original domain for cleanup only. Never replay START, renew an expired grant or restore an old reference.
 
 ## Run the Linux source consumer
 
-Check out snakebridge, snakepit and sub as siblings. Follow the [toolchain and consumer guide](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/contract_development.md). From snakebridge run
+Check out snakebridge, snakepit and sub as siblings. Follow the [toolchain and consumer guide](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/contract_development.md). From snakebridge run
 
 ```sh
 scripts/prepare-linked.sh
 scripts/check_python.sh
 scripts/check_runtime.sh
+scripts/check_full.sh
 cd integration/contracts
 ./run-prod.sh measure.exs >_build/results.jsonl
 ```
 
-The reviewed Python calls use math, zlib, builtins and a local fixture. The Rust executable links the numbers fixture and a hex facade. See [profiles and results](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/direct.md) for the supported unary types and scoped buffer limits. Each concurrent client has its own endpoint, Sub session, guardian and guest. The commands exercise linked stdio on Linux. Use the [native Windows instructions](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/contract_development.md#native-windows) for the equivalent run. Exercise each Independent route separately with the matching host profiles.
+The reviewed Python calls use math, zlib, builtins and a local fixture. The Rust executable links the numbers fixture and a hex facade. See [profiles and results](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/direct.md) for the supported unary types and scoped buffer limits. Each concurrent client has its own endpoint, Sub session, guardian and guest. The commands exercise linked stdio on Linux. Use the [native Windows instructions](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/contract_development.md#native-windows) for the equivalent run. Exercise each Independent route separately with the matching host profiles.
 
 ## Start with one client
 
@@ -48,7 +53,7 @@ Load integration/contracts/fixtures/live.exs in the consumer first. PyExample is
 
 ## Build the generated client
 
-
+The [example generator](https://github.com/nshkrdotcom/snakebridge/blob/main/examples/generate.exs) produces the Elixir wrappers, export tables and typed Rust entry point. The broader generation and deployment contract below also covers planned artifacts.
 
 1. The observer records trusted source declarations and environment evidence. Separate source model, projection, semantic interface and release identities. The compiler consumes immutable input and emits deterministic values without probing a host.
 2. Generate the Elixir API, operation references and typed schemas, semantic manifest, deployment intent, export table or typed Rust module, and vectors. The build process writes these outputs. Compiling a generated client never installs an interpreter, imports foreign code or builds a guest.
@@ -88,4 +93,4 @@ For this broader target, both generators must emit typespecs, signatures, exampl
 
 
 
-Continue to [the full system](full-system.md) for pooling, independent recovery, additional languages, distributed execution and packaging.
+Continue to [the full system](full-system.md) for pooling, additional languages, distributed execution and packaging.

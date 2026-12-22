@@ -33,7 +33,7 @@ The one-command bind is useful for initial generation. For repeat builds pin the
 | Review limits | Initial budgets are 64 preferred and 1,024 full exports per library. Block on overflow, empty selection, conflicting names or normalized output collisions. Narrow or partition deliberately. |
 | Changes | Compare public names and arities, argument passing, defaults, types, ownership, result, errors and lowering. Require review on API growth even when compilation succeeds. |
 
-The skeleton supports explicit routes and a bounded root heuristic. Recipe and package-manifest design shapes and pair-level diffs exist; recipe execution, proven alias unification, general re-export resolution, richer semantic diff classification and automated publication remain open. Never merge routes by spelling alone. An overload needs unambiguous dispatch. Reserve framework and host namespaces.
+The initial design supports explicit routes and a bounded root heuristic. Recipe and package-manifest design shapes and pair-level diffs exist; recipe execution, proven alias unification, general re-export resolution, richer semantic diff classification and automated publication remain open. Never merge routes by spelling alone. An overload needs unambiguous dispatch. Reserve framework and host namespaces.
 
 ### Keep identities separate
 
@@ -83,9 +83,9 @@ Classify a gap before extending the architecture: shared language evidence or ty
 
 Record candidate, selected, emitted, compiled and qualified coverage separately for each pinned library and profile. Measure the authored changes and human effort needed for each additional library and upgrade, separating domain work from repeated mechanical glue. See [ecosystem qualification](../qualification.md#x--ecosystem-scale-and-integration-economics). The initial budgets and review rules above remain in force; broader inventories are partitioned deliberately.
 
-## Skeleton boundary
+## Current generation boundary
 
-The initial Rust input is a trusted observation, supplied explicitly or produced by the bounded single-module syn observer. A recorded Cargo metadata graph can select one exact package ID, library source and feature set. The plan records declared target and toolchain plus module and lock digests. This is evidence about the selected inputs. It cannot prove transitive coverage. The [first build](../initial-build.md) still needs concrete Cargo build integration, owned structured types, guest network hosting and staging. Distribution signing and NIF emission have separate gates. Keep the compiler pure. Build scripts and proc macros run only in the explicit trusted build phase. No dependency installation, source inspection or compilation during invocation.
+The initial Rust input is a trusted observation, supplied explicitly or produced by the bounded single-module syn observer. A recorded Cargo metadata graph can select one exact package ID, library source and feature set. The plan records declared target and toolchain plus module and lock digests. This is evidence about the selected inputs. It cannot prove transitive coverage. The [current build](../initial-build.md) compiles a typed Rust guest with Cargo and runs it locally or through a native agent. Richer owned types, automated distribution and direct network hosting by a guest require additional work. Distribution signing and NIF emission have separate gates. Keep the compiler pure. Build scripts and proc macros run only in the explicit trusted build phase. No dependency installation, source inspection or compilation during invocation.
 
 ## Qualification sequence and stopping rules
 

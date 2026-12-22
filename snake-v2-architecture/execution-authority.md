@@ -5,7 +5,7 @@
 
 [First Direct build](initial-build.md) · [Full system](full-system.md) · [D-35–39](contract-ownership.md) · [Contract gates](20261219/acceptance.md)
 
-A client asks for an operation. The selected authority knows which approved code will execute it. That authority validates the input, constructs the dispatch, authorizes the actual work and assesses the reply before reuse. These decisions apply to the skeletons. No live transport, deployment or delegation is qualified by this document.
+A client asks for an operation. The selected authority knows which approved code will execute it. That authority validates the input, constructs the dispatch, authorizes the actual work and assesses the reply before reuse. The [current consumer](initial-build.md) exercises those decisions at the controller. Delegating execution authority remains a separate step.
 
 ```mermaid
 flowchart TD

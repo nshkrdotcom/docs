@@ -23,7 +23,7 @@ flowchart TD
 
 `Target` consists of a logical authority, selector and BEAM placement label. The standard local Executor supports `:local`. `Runtime.Ref` selects the local Registry; a resolved service or binding handle belongs to its local effect owner. Guest addresses and channel credentials belong to Binding configuration. A placement label is neither a network address nor a credential.
 
-| Dimension | Skeleton profile | Future profile |
+| Dimension | Local profile | Future profile |
 | --- | --- | --- |
 | BEAM execution authority | Local, explicitly resolved Runtime and Service. | Authenticated remote authority resolution and ingress. |
 | Guest transport | Unary gRPC or a compatible explicitly configured Binding. | Additional transports under their own negotiated contracts. |

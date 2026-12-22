@@ -2,7 +2,7 @@
 
 **[D-40–42 · Execution authority, late lowering and principals](../execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)
 
-The [first Direct build](../initial-build.md) targets Rust and Python over linked standard streams on native x86-64 Linux and Windows. Record language, target and artifact separately. Missing prerequisites and skipped cases leave the corresponding claim open.
+The [development build](../initial-build.md) exercises Python and Rust on x86-64 WSL Linux and native Windows with linked and local Independent custody, plus authenticated remote custody in both directions. Run release gates separately for each language, target, artifact and deployment. Missing prerequisites and skipped cases leave the corresponding claim open.
 
 ## How to apply the gates
 
@@ -57,8 +57,8 @@ Prefer one controlled scenario that demonstrates several guarantees. Reuse exist
 
 | Where | Entry | Coverage |
 |---|---|---|
-| [Pit consumer](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/integration/contracts) | [Pit onboarding](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/contract_development.md), then mix test in integration/contracts | P0–P4 |
-| [Bridge consumer](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/integration/contracts) | [Linux source procedure](../initial-build.md), generate.exs, test/linked_test.exs, live.exs and measure.exs | Generated Python and Rust through persistent linked guests, faults and resource evidence |
+| [Pit consumer](https://github.com/nshkrdotcom/snakepit/tree/main/integration/contracts) | [Pit onboarding](https://github.com/nshkrdotcom/snakepit/blob/main/guides/contract_development.md), then mix test in integration/contracts | P0–P4 |
+| [Bridge consumer](https://github.com/nshkrdotcom/snakebridge/tree/main/integration/contracts) | [Linux and Windows source procedures](../initial-build.md#run-the-linux-source-consumer), generate.exs, test/linked_test.exs, live.exs and measure.exs | Generated Python and Rust through persistent linked guests, faults and resource evidence |
 
 Use the neutral Pit tests for state transitions and frame vectors. Repeat physical lifecycle checks on each operating system. Managed recovery, attached execution, independent custody and clean installed-package execution require distinct witnesses. A doctor check only establishes prerequisites.
 

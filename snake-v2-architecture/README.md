@@ -1,8 +1,18 @@
 # Snakepit and SnakeBridge
 
-**Development architecture.** Start with the [runnable Markdown examples](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/examples) and [current deployment choices](initial-build.md#choose-custody). The broader design includes planned features. Product distribution and release qualification remain separate work.
+**In development.** Start with the [four runnable Markdown examples](https://github.com/nshkrdotcom/snakebridge/tree/main/examples). The source builds demonstrate generated Python and typed Rust calls on native Windows and WSL Linux. The Hex packages describe earlier releases.
 
 SnakeBridge generates Elixir calls for reviewed Python and Rust exports. Snakepit admits and executes those calls under one authority. The application chooses the deployment. The generated API stays the same.
+
+## Current scope
+
+| Exercised in the source build | What it establishes |
+|---|---|
+| Linked Direct and Full with pooling disabled | One persistent guest per client, serial admission and independent progress across clients. |
+| Local Independent on both platforms | Controller restart, lease expiry and verified cleanup of the original process. |
+| Remote Independent between Windows and WSL in both directions | An authenticated native agent hosts the approved guest. The controller retains execution authority. |
+
+See [the deployment choices and limits](initial-build.md#choose-custody). Moving execution authority to another node, qualifying pooled workloads, expanding the language surface and publishing reproducible packages are further work. The diagrams cover the intended system as well as the working subset.
 
 ## Start here
 
@@ -19,7 +29,7 @@ The default is one pinned local endpoint per client with framed standard streams
 
 SnakeBridge is a compiler for integrating foreign software ecosystems; Snakepit is the composable execution substrate for those integrations. The BEAM remains the application's orchestration and supervision foundation. The strategic opportunity is to make choosing Elixir independent of having to recreate Rust, Python and other ecosystems in Elixir: reduce the marginal cost of integrating each foreign library while preserving its semantics and selecting honest execution guarantees.
 
-Read the [ecosystem vision and scaling strategy](vision.md) for Rust-first library cohorts, the integration factory, distribution and measurable adoption criteria. This is an ambition supported by the design, not a claim that the skeleton is qualified or that foreign execution has no physical trade-offs. A NIF still shares the VM fault domain, an external call still pays its transport cost, and some libraries need reviewed facades.
+The [ecosystem vision and scaling strategy](vision.md) describes how to evaluate larger library cohorts. Each library needs evidence for the operations it exposes. Some APIs require a reviewed facade. An external call incurs transport costs, while a native function loaded into the VM shares its fault domain.
 
 ## System architecture specification
 

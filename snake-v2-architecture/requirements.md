@@ -2,7 +2,7 @@
 
 **[D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)**
 
-D-identifiers refer to [architecture contracts](decisions.md); C-identifiers specify cross-cutting safety obligations. E/W/N/P/G/O/F identify future capability families. The system scope and structural/safety invariants define the skeleton; the future capability requirements identify the extensions and their established owners.
+D-identifiers refer to [architecture contracts](decisions.md); C-identifiers specify cross-cutting safety obligations. E/W/N/P/G/O/F identify future capability families. The system scope and structural/safety invariants define the initial design; the future capability requirements identify the extensions and their established owners.
 
 ## System scope
 

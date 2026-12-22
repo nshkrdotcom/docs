@@ -1,8 +1,8 @@
 # Native Rust architecture
 
-[Decisions D-27 through D-34](boundaries.md) · [First build](initial-build.md) · [Bridge workspace](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/native) · [Pit execution boundaries](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/execution_boundaries.md)
+[Decisions D-27 through D-34](boundaries.md) · [First build](initial-build.md) · [Bridge workspace](https://github.com/nshkrdotcom/snakebridge/tree/main/native) · [Pit execution boundaries](https://github.com/nshkrdotcom/snakepit/blob/main/guides/execution_boundaries.md)
 
-**Build one native library adapter that several hosts can use.** The initial deliverable is generated Rust dispatch in Sub Direct guests on Linux and Windows. The future NIF, CLI, bulk transfer and affine-resource profiles stay disabled. Skeleton types establish ownership and dependency direction.
+**Build one native library adapter that several hosts can use.** Generated Rust dispatch runs in external guests under linked and Independent custody on Linux and Windows. The future NIF, CLI, bulk transfer and affine-resource profiles stay disabled.
 
 ## Build and deployment
 

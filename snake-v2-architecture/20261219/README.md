@@ -15,7 +15,7 @@ For the working development path, start with [generated calls](../initial-build.
 
 See [operation execution](execution.md), [binding generation](generation.md), [Direct and Full compositions](direct.md), [deployment defaults](composition.md) and [evolving Sub](custody.md) for the detailed contracts.
 
-Architecture amendment for RFC 002. Supersedes the Python-only scope of Bridge and the assumption that Full is the minimum deployment. Use the current Python ABI, guest, gRPC binding, managed worker and durable recovery requirements for their respective profiles. Only current-format data is in scope. See the [Linux source consumer](../initial-build.md) for the implemented subset.
+The initial source build covers both Python and Rust. Applications can start with a pinned Direct client and opt into managed composition when needed. Use the [current consumer and deployment instructions](../initial-build.md) to distinguish exercised behavior from design targets.
 
 ## Why this amendment matters
 
@@ -52,6 +52,6 @@ The first architecture failure would be requiring every new crate to implement a
 
 ## Source landmarks
 
-- [Snakepit Direct executor and custody](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/direct.md). Core and Worker remain usable with a custom provider. The process adapter contains acquisition, observation and cleanup effects.
-- [SnakeBridge paired generation](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/multilingual.md). An offline Rust observer and typed manifest feed two emitters. Generated calls reuse context, approval, request validation and settlement.
+- [Snakepit Direct executor and custody](https://github.com/nshkrdotcom/snakepit/blob/main/guides/direct.md). Core and Worker remain usable with a custom provider. The process adapter contains acquisition, observation and cleanup effects.
+- [SnakeBridge paired generation](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/multilingual.md). An offline Rust observer and typed manifest feed two emitters. Generated calls reuse context, approval, request validation and settlement.
 - The linked source consumer exercises approved unary exports. Desktop records, independent custody and release artifacts require separate qualification.

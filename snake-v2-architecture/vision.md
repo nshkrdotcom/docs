@@ -4,7 +4,7 @@
 
 **Thesis:** Decouple the choice of application runtime from the choice of library ecosystem. Make existing foreign software capabilities accessible to BEAM applications through industrialized binding generation and explicitly selected execution guarantees.
 
-RFC 002 is a contract-first foundation for this thesis, not a claim of universal interoperability or production readiness. This document defines the product direction, scaling strategy and evidence needed to substantiate it. The execution, admission, resource, custody and compatibility contracts remain authoritative. The roadmap below is proposed expansion, not an additional prerequisite for the first managed-worker release.
+The [initial build](initial-build.md) tests this approach on selected Python and Rust operations. This document sets out the wider product direction and the evidence needed to justify expansion. Execution, admission, resource, custody and compatibility contracts remain in force as coverage grows.
 
 ## 1. The opportunity
 

@@ -4,7 +4,7 @@ Use the [current stdio path](../initial-build.md#choose-custody) to interpret th
 
 [System architecture](../README.md) · [Architecture contracts](../decisions.md) · [Interfaces](../interfaces.md) · [Configuration](../configuration.md)
 
-The diagrams specify the structural, behavioral and deployment models of Snakepit and SnakeBridge. Together they describe the skeleton's ten-component architecture, neutral execution ports, OTP authority, foreign semantics, wire protocol, custody and generated artifacts. Future execution profiles are defined in [future capabilities](../future/README.md).
+The diagrams specify the structural, behavioral and deployment models of Snakepit and SnakeBridge. Together they describe the component architecture, neutral execution ports, OTP authority, foreign semantics, wire protocol, custody and generated artifacts. Future execution profiles are defined in [future capabilities](../future/README.md).
 
 The [ecosystem vision](../vision.md) adds the ecosystem-level view in [01](01_system_overview.md) and the integration-reuse feedback in [06](06_configuration_environment_and_generation.md). Existing diagrams remain the detailed technical views for their selected profiles.
 
@@ -60,6 +60,6 @@ The dependency graph describes source imports and component boundaries. Executio
 | Which identities must remain stable across deployment? | [02](02_source_graph.md), [06](06_configuration_environment_and_generation.md), [09](09_owned_custody.md), [10](10_wire_and_compatibility.md), [11](11_configuration_and_deployment.md) |
 | How does the functional core extend to distributed execution? | [05](05_distribution_and_failure_boundaries.md), [12](12_functional_core.md), [distributed execution](../future/05-distributed-execution.md) |
 
-The initial profile places execution authority on one BEAM node, while guests may be local or networked. The future distributed profile extends the effectful placement and authority layer; the neutral data, settlement and ownership contracts retain their meaning. Future profile diagrams do not imply availability of those capabilities in the skeleton.
+The initial profile places execution authority on one BEAM node, while guests may be local or networked. The future distributed profile extends the effectful placement and authority layer; the neutral data, settlement and ownership contracts retain their meaning. Future profile diagrams do not imply availability of those capabilities in the initial design.
 
 For exact interface identities and signatures, use [Interfaces](../interfaces.md). For cross-boundary invariants, use [Architecture contracts](../decisions.md) and [Lifetime, recovery and compatibility](../evolution-contracts.md). For supported-profile conformance, use [Qualification](../qualification.md).
