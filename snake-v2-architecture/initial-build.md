@@ -4,6 +4,22 @@
 
 The smallest complete path runs real generated Rust and Python calls on local external guests. Use the same framed standard streams for both. A supported platform needs evidence from both languages on that platform. Qualify native Linux and Windows separately. Test alternative carriers only when claiming their capabilities.
 
+## Choose custody
+
+Start with [the four Markdown examples](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/examples). Run `elixir examples/run.exs` from SnakeBridge on Linux or from a signed Windows development session. Each language renders one document, then three explicit clients render two documents each. The runner verifies 14 HTML results and checks cleanup for every guest.
+
+| Development configuration | What owns the process | What survives controller loss |
+|---|---|---|
+| Linked on the original VM | One Sub session with one guardian Port, one native guardian and one guest per client | No recoverable session |
+| Local Independent | SubInd and the original host's native guardian | A private custody record and the original domain, subject to lease and retention |
+| Remote Independent | SubInd on the controller and an authenticated agent and guardian on the target | Recovery at the original host and namespace under a fresh attachment epoch |
+
+Use `elixir examples/run.exs independent CONFIG` with the [deployment instructions](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/examples#independent-custody). Keep the execution authority on the controller. The agent runs only approved profiles and requires no BEAM on the execution host. Use the target's reviewed export digest and generated module together. Platform-specific binary hashes can differ while semantic identities stay the same.
+
+Use uv for Python environments. The guardian launches the interpreter directly. On Windows pin the interpreter from the prepared environment and pass the child-only venv identity described in [the launch contract](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/direct.md). Include both in the approved agent profile. Verify direct OS parentage when measuring each guest.
+
+The endpoint owns one serial lane in every configuration. A separate admission decision precedes dispatch. A terminal can carry a foreign error. Published references require live owner confirmation. After possible dispatch, loss without a terminal leaves the outcome unknown. Reclaim the original domain for cleanup only. Never replay START, renew an expired grant or restore an old reference.
+
 ## Run the Linux source consumer
 
 Check out snakebridge, snakepit and sub as siblings. Follow the [toolchain and consumer guide](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/contract_development.md). From snakebridge run
@@ -16,7 +32,7 @@ cd integration/contracts
 ./run-prod.sh measure.exs >_build/results.jsonl
 ```
 
-The reviewed Python calls use math, zlib, builtins and a local fixture. The Rust executable links the numbers fixture and a hex facade. See [profiles and results](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/direct.md) for the supported unary types and scoped buffer limits. Each concurrent client has its own endpoint, Sub session, guardian and guest. The commands exercise linked stdio on Linux. Native Windows and independent custody require separate evidence.
+The reviewed Python calls use math, zlib, builtins and a local fixture. The Rust executable links the numbers fixture and a hex facade. See [profiles and results](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/direct.md) for the supported unary types and scoped buffer limits. Each concurrent client has its own endpoint, Sub session, guardian and guest. The commands exercise linked stdio on Linux. Use the [native Windows instructions](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/contract_development.md#native-windows) for the equivalent run. Exercise each Independent route separately with the matching host profiles.
 
 ## Start with one client
 
@@ -67,7 +83,7 @@ For this broader target, both generators must emit typespecs, signatures, exampl
 
 - **Before dispatch** check the exact operation/interface pair, selected binding, current worker fence, trusted deployment evidence, host grant, limits and deadline. A peer's capabilities grant no rights.
 - **After dispatch** distinguish a completed value or guest error, a known rejection before execution and an unknown outcome after possible effects. Preserve trace, request and attempt identities. A correlated completion with an invalid semantic result keeps its status, suppresses the value and quarantines the worker. Never replay an ambiguous call.
-- **Across instances** block one guest and observe another progress. Revoke, crash and replace the first. Reject its late replies and old handles. Confirm actual cleanup after owner and VM death. Windows requires a Job descendant witness. Linux Direct guarantees root cleanup only. Reject stronger requirements without evidence.
+- **Across instances** block one guest and observe another progress. Revoke, crash and replace the first. Reject its late replies and old handles. Confirm actual cleanup after owner and VM death. Windows requires a Job descendant witness. The Linux stdio consumer requires process-group cleanup. Processes that leave the group are outside that proof. Reject stronger requirements without evidence.
 - **For every matrix row on each OS** record the exact build, dependency locks, route, evidence and unresolved failures. Run the [P/B release gates](20261219/acceptance.md) and compare generated calls against independent expected results. No skipped combination counts.
 
 

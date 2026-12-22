@@ -1,5 +1,7 @@
 # Architecture diagram atlas
 
+Use the [current stdio path](../initial-build.md#choose-custody) to interpret these development diagrams. The linked baseline has one endpoint and one Sub session per client. Only Independent custody needs persistent intent and takeover.
+
 [System architecture](../README.md) · [Architecture contracts](../decisions.md) · [Interfaces](../interfaces.md) · [Configuration](../configuration.md)
 
 The diagrams specify the structural, behavioral and deployment models of Snakepit and SnakeBridge. Together they describe the skeleton's ten-component architecture, neutral execution ports, OTP authority, foreign semantics, wire protocol, custody and generated artifacts. Future execution profiles are defined in [future capabilities](../future/README.md).

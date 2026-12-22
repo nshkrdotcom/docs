@@ -1,5 +1,7 @@
 # 19 December 2026 · Direct execution and generated foreign bindings
 
+For the working development path, start with [generated calls](../initial-build.md) and [custody](custody.md). Check target-specific behavior before relying on a design profile.
+
 **[D-43–49 · Foundation freeze](../foundation-freeze.md)** · Use the current decisions for session, schema, packaging, authorization and recovery boundaries.
 
 

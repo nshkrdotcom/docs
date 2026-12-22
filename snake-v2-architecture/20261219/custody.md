@@ -2,7 +2,7 @@
 
 [Architecture amendment](README.md) · [Execution](execution.md)
 
-A borrowed executor needs no process custody. For a managed guest the word direct has two independent uses. Worker.Direct routes to one endpoint. Sub Direct controls a process for a VM lifetime. A direct call can use a persistent service. A pool can manage volatile subprocesses. Neither choice determines framing, language or whether an invocation is a durable job.
+A borrowed executor needs no process custody. For a managed guest the word direct has two independent uses. Snakepit.Direct creates a pinned endpoint for stdio. Sub Direct controls a process for a VM lifetime. A direct call can use a persistent service. A pool can manage volatile subprocesses. Neither choice determines framing, language or whether an invocation is a durable job.
 
 ## Composition points
 
@@ -11,11 +11,11 @@ A borrowed executor needs no process custody. For a managed guest the word direc
 | Borrowed backend | Core and the supplied executor | Invoke directly. No acquisition or shutdown protocol |
 | Existing guest | Worker and selected binding | Authenticate, attach and pin |
 | VM-bound child | extensions/snakepit_sub plus sibling sub/apps/sub | Host owner holds Sub handle, monitors and revokes, binding attaches to authenticated launch |
-| Recoverable launch with reclaim | Future Sub provider for Worker.Lifecycle.Provider | Persist intent, reconcile, inspect and reclaim under exclusive authority before replacement |
+| Recoverable launch with reclaim | Managed intent and SubInd through the Sub adapter | Persist intent, reconcile, inspect and reclaim under exclusive authority before replacement |
 | Surviving service with adoption | Future adoption coordinator plus capable binding | Prove exclusive transfer, rotate credentials and re-establish service readiness before issuing new contexts |
 | Embedded Rust | Explicit local executor and generated native target | No process dependency. Require separate fault-domain approval |
 
-Choose the adapter at Mix composition and inject the provider and binding at host startup. Keep transport dependencies out of custody packages and Sub dependencies out of Worker and Core. The present source adapter requires Elixir 1.20 because Sub does. No need to raise the baseline for unrelated deployments. If future Sub exposes independent mode through the same package, a sibling provider module can live in that extension. Split the package only for distinct dependencies or release constraints.
+Choose the adapter at Mix composition and inject the provider and binding at host startup. Keep transport dependencies out of custody packages and Sub dependencies out of Worker and Core. The present source adapter requires Elixir 1.20 because Sub does. No need to raise the baseline for unrelated deployments. Independent explicitly adds `snakepit_managed` and `sub_ind`. A remote controller also declares OTP SSL. Keep those additions out of the linked baseline.
 
 ## Which guarantees can change?
 
@@ -25,7 +25,7 @@ Keep the mapping from Sub capability names and cleanup receipts to policy inside
 
 ## Reclaim versus resume
 
-The current Owned contract reconciles prior workloads to absence. A future Sub provider can implement that contract after stable identity, persistent intent, bounded inspection, exclusive authority, inventory and proven reclamation exist. This alone does not allow adoption. Avoid changing the meaning of reconcile for existing providers.
+For generated Independent clients, Managed stores the exact portable anchor, sensitive START bytes and claim before preparation. Only the administrative owner of the private record may reclaim it. After fencing the lost controller, `SnakeBridge.Direct.reclaim/1` inspects the original host and namespace, checks the exact anchor, takes over with a new claim at the observed epoch and rebinds before reconciling START. Only confirmed physical cleanup and successful retirement release the record. Ambiguous or pre-attachment reservations require investigation by the original operator. Native settled records may remain charged through retention.
 
 For a surviving service, require a separate opt-in adoption path. Before reconciliation destroys anything, classify the recorded workload under its original declared policy. Acquire exclusive authority with a new epoch. Match immutable workload identity, approved release, actual containment and peer identity. Fence the old controller at the service, rotate launch credentials, negotiate fresh sessions, then publish a new endpoint and approved fence. If exclusive transfer cannot be proved, quarantine and resolve custody. Do not start a competing worker or turn an ambiguous call into a retry.
 

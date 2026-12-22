@@ -23,6 +23,8 @@ Keep the [execution boundaries](boundaries.md) and [native ownership rules](nati
 
 A remote execution authority can run its guest locally. A local authority can control a guest on another host without placing an Elixir runtime there. Both hops may be remote. The same generated wrapper and semantic arguments apply in each case. Linked execution is local to its original VM. Recoverable external workloads require independent ownership and a trusted recovery record.
 
+The [development consumer](initial-build.md#choose-custody) implements a local controller with either local custody or a native agent. Remote authority routing and distributed scheduling are separate design targets.
+
 ## Routing and admission
 
 Use a fixed owner and static placement by default. Resolve a selector to candidates, authenticate the chosen peer, then verify its authority identity and epoch. PA1 carries authority operations. PG2 carries selected guest operations. Each hop has its own identity and authorization. An address, route hint or successful connection alone cannot authorize work.

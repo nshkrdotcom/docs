@@ -6,9 +6,11 @@ Select `snakebridge_direct` or `snakepit_direct` for a pinned client. Full uses 
 
 ## What runs
 
-A Direct client owns one pinned Worker endpoint, one local process-provider session and one external guest under native supervision. The endpoint holds the mutable execution lane. The guest binding consists of parser state and functions inside that endpoint. It advances on bounded I/O completions, control events and deadlines. No process per function, dispatch task, intermediate proxy, listener, pool, owner heartbeat or database is required.
+A linked Direct client owns one pinned Worker.Stdio endpoint, one local process-provider session and one external guest under native supervision. The endpoint holds the mutable execution lane. The guest binding consists of parser state and functions inside that endpoint. It advances on bounded I/O completions, control events and deadlines. No process per function, dispatch task, intermediate proxy, listener, pool, owner heartbeat or database is required.
 
 Create N explicit clients for N independent serial lanes. Select the desired context at the caller. Each client has one ordinary slot and reserved capacity for progress and stop. Reject excess calls with `busy`. Never accumulate a hidden queue. Full configured with `pool: false` and the same pinned profile has the same runtime inventory. Idle linked clients perform no guest polling or lease renewal.
+
+Independent stdio uses the same endpoint with a SubInd binding. Managed reserves one private record before prepare. The endpoint renews custody with the native guardian, then renews the guest session through PG2. The earlier send time bounds local admission. No endpoint or session can authorize replay. See [custody](custody.md).
 
 ## Executor contract
 

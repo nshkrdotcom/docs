@@ -1,5 +1,7 @@
 # Snakepit and SnakeBridge
 
+**Development architecture.** Start with the [runnable Markdown examples](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/examples) and [current deployment choices](initial-build.md#choose-custody). The broader design includes planned features. Product distribution and release qualification remain separate work.
+
 SnakeBridge generates Elixir calls for reviewed Python and Rust exports. Snakepit admits and executes those calls under one authority. The application chooses the deployment. The generated API stays the same.
 
 ## Start here

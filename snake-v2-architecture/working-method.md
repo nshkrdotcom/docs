@@ -9,6 +9,8 @@ Before work, on resumption and before each substantial change, refresh the [user
 3. Follow one request and terminal through the neutral SDKs to the typed Bridge handler. Preserve identity, scope, raw bytes and result validity. Check where each conversion happens.
 4. Trace stop and loss to the custody provider. Delivery, execution, publication and physical cleanup need distinct evidence. Account for unresolved work before allowing reuse. Compare every affected configuration, including Full with pooling disabled.
 
+For the generated client, refresh [the deployment map](initial-build.md#choose-custody). Check Worker.Stdio, the selected Sub binding and both guest SDKs together. Validate the exact target containment and follow independent recovery through the original native record. Keep the evidence for linked, local Independent and agent execution distinct.
+
 ## Change the responsible layer
 
 Identify the user outcome, invariant, owner and smallest direct solution. Check the consequences for other configurations, including failure, recovery, deployment cost and retained resources. Simplify while preserving functionality and guarantees. Fix custody defects at the custody provider by replacing or removing faulty behavior. Never add compensating logic to another layer. Remove dead paths, obsolete examples, redundant tests and superseded guidance in the same change. Resolve material design conflicts before revising the contract.

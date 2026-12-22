@@ -45,9 +45,9 @@ The host can compose different execution profiles in one application without a c
 
 One operation can be lowered to multiple backends only if each meets its required semantics. Select a route before attempting work. No downgrade from process isolation to a NIF, no reconnect-and-replay, no hidden network fallback. A socket type says nothing about method support. Preserve Core.Request, Outcome, Trace and Requirements across invocation paths. An observed guest failure is completed with an error. Reject before dispatch. Report unknown after possible dispatch without a matching settlement.
 
-## Direct session lifecycle
+## Linked Direct session lifecycle
 
-Sub Direct is VM-bound. Windows owns a Job, Linux owns the root only. The existing Lifecycle.Provider requires persistent intent, inventory, reconciliation and proof of absence after failure. Keep those obligations intact. A direct owner uses a separate volatile session. No durable receipt, no survival promise and no Linux tree guarantee.
+Sub Direct is VM-bound. Windows uses a Job. The generated Linux stdio profile requests a process group and verifies the actual scope. The existing Lifecycle.Provider requires persistent intent, inventory, reconciliation and proof of absence after failure. Keep those obligations intact. A direct owner uses a separate volatile session. No durable receipt, no survival promise and no Linux tree guarantee.
 
 1. The endpoint prepares the binding and acquires the selected workload asynchronously under one finite startup deadline. Retain acquisition evidence and drain diagnostics while waiting.
 2. Bind the inherited streams to verified local ownership and negotiate linked PG2 with null TTL. A network profile separately authenticates both directions and negotiates a guest lease.

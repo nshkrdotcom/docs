@@ -53,7 +53,7 @@ A Python and Rust text echo may share a pair after review of encoding, conversio
 
 An endpoint needs an owner or attached binding. A one-shot call needs an owner or executor. A local call may use an external or embedded engine. A Python gRPC endpoint may declare scopes and cursors. A copy-only profile rejects those needs regardless of carrier. A Rust NIF cannot satisfy external isolation. A scope-capable declaration still needs live resource authority. Unsupported drivers stay deferred.
 
-Sub Direct owns VM-bound processes. Socket and gRPC traffic can bypass console mediation. A selected stdio profile explicitly requires bounded console service. A future Sub provider can supply new capabilities at the same composition point. Independent recovery still needs a durable owner, reconciliation and fencing. Installing a provider alone cannot enable it in Direct.
+Sub Direct owns VM-bound processes. Socket and gRPC traffic can bypass console mediation. A selected stdio profile explicitly requires bounded console service. Independent stdio adds a Managed intent record and explicit SubInd client. The host owns fencing and recovery policy. See [custody](20261219/custody.md).
 
 ## D-38 · Approve the Elixir surface separately
 
