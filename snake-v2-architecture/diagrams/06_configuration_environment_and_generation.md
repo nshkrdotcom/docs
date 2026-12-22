@@ -33,21 +33,7 @@ Both products follow the [configuration standard](../configuration.md): one owni
 
 Provider names: `:existing`, `:venv`, `:uv`. `resolve` selects an explicitly given interpreter; `preparation_plan` describes explicit effects without running an installer. Existing interpreter path may be selected by absolute path or explicit PATH name. Rich provisioning, lock/hardware selection and diagnostics are implementation features behind this boundary.
 
-Illustrative host configuration (source APIs):
-
-```elixir
-alias SnakeBridge.Env
-{:ok, resolution} = Env.resolve(%Env.Spec{
-  provider: :existing, python: "/opt/python/bin/python"
-})
-{:ok, profile} = SnakeBridge.Guest.profile(
-  resolution: resolution, distribution: :installed,
-  worker_id: "analysis-a", listen: "127.0.0.1:7443",
-  token_file: "/run/secrets/worker.token", insecure_loopback: true
-)
-```
-
-The named insecure loopback option is a local test exception; use TLS for remote workers. `profile` constructs command/args/env, not a process or installation. Installed guest uses isolated Python module launch. Bundled guest uses controlled child `PYTHONPATH` for the semantic and channel assets; Observer separately resolves its own assets. Runtime does not discover or prepare interpreters.
+For the [Linux consumer](../initial-build.md), resolve an explicit interpreter and prepare the environment before launch. The approved profile contains language, absolute executable and exports paths, export digest and executable hash. Direct starts Python in isolated mode. The Observer runs only during explicit preparation. The linked path needs no listener or bearer credentials.
 
 ## 3. Portable generation, explicit deployment approval
 
@@ -97,18 +83,14 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    SG[Canonical snakebridge_guest sources] --> Assembly[python/assemble.py]
-    CH[Neutral Pit guest SDK] --> Assembly
-    Proto[Pit canonical schema identity] --> Assembly
-    Recipe[pyproject.toml] --> Assembly
-    Assembly --> Tree[Self-contained staging tree]
-    Tree --> Sdist[sdist]
-    Tree --> Wheel[wheel]
-    Sdist -. build .-> Wheel
-    Wheel --> Deploy[Explicitly prepared Python environment]
+    SG[Bridge Python handler] --> Deploy[Prepared environment]
+    CH[Neutral Pit guest SDK] --> Deploy
+    Workload[Approved library] --> Deploy
+    Deploy --> Guest[Isolated interpreter]
+    Exports[Reviewed export table] --> Guest
 ```
 
-Assembly copies canonical source into a generated stage, not a second maintained implementation. It includes schema identity, dependency declaration and entry point. Actual wheel/sdist build remains a separate qualification step. Observer, Compiler and BEAM tooling are not included in this Python artifact. Runtime guest paths remain independently resolved in source and installed packages. See [source graph](02_source_graph.md) for asset owners and [validation](../qualification.md) for execution evidence.
+Install the two SDKs and workload explicitly. Observer and Compiler stay outside the guest. Check [source ownership](02_source_graph.md) and [qualification](../qualification.md) separately for deployed packages.
 
 ## 6. Integration reuse feedback
 

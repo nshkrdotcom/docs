@@ -1,20 +1,34 @@
 # First build · SnakeBridge Direct and Snakepit Direct
 
-[Architecture](README.md) · [Runtime contract](20261219/lite.md) · [Acceptance](20261219/acceptance.md)
+[Architecture](README.md) · [Runtime contract](20261219/direct.md) · [Acceptance](20261219/acceptance.md)
 
 The smallest complete path runs real generated Rust and Python calls on local external guests. Use the same framed standard streams for both. A supported platform needs evidence from both languages on that platform. Qualify native Linux and Windows separately. Test alternative carriers only when claiming their capabilities.
+
+## Run the Linux source consumer
+
+Check out snakebridge, snakepit and sub as siblings. Follow the [toolchain and consumer guide](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/contract_development.md). From snakebridge run
+
+```sh
+scripts/prepare-linked.sh
+scripts/check_python.sh
+scripts/check_runtime.sh
+cd integration/contracts
+./run-prod.sh measure.exs >_build/results.jsonl
+```
+
+The reviewed Python calls use math, zlib, builtins and a local fixture. The Rust executable links the numbers fixture and a hex facade. See [profiles and results](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/direct.md) for the supported unary types and scoped buffer limits. Each concurrent client has its own endpoint, Sub session, guardian and guest. The commands exercise linked stdio on Linux. Native Windows and independent custody require separate evidence.
 
 ## Start with one client
 
 ```elixir
-{:ok, client} = SnakeBridge.Direct.start_link(profile: Client.Math.profile())
+{:ok, client} = SnakeBridge.Direct.start_link(profile: Live.profile("python"))
 :ok = SnakeBridge.Direct.await_ready(client, 5_000)
 {:ok, context} = SnakeBridge.Direct.context(client)
-outcome = Client.Math.sqrt(context, [9], %{})
+outcome = PyExample.sqrt(context, [9], %{})
 SnakeBridge.Direct.stop(client)
 ```
 
-Here `Client.Math` is generated. The host has already approved the release and prepared its environment. Reuse the context until shutdown. Check `outcome.status` before inspecting the value. A lost reply after dispatch can leave the answer unknown even if the guest ran the function.
+Load integration/contracts/fixtures/live.exs in the consumer first. PyExample is generated. The host has already approved the release and prepared its environment. Reuse the context until shutdown. Check `outcome.status` before inspecting the value. A lost reply after dispatch can leave the answer unknown even if the guest ran the function.
 
 ## Build the generated client
 
@@ -24,30 +38,30 @@ Here `Client.Math` is generated. The host has already approved the release and p
 2. Generate the Elixir API, operation references and typed schemas, semantic manifest, deployment intent, export table or typed Rust module, and vectors. The build process writes these outputs. Compiling a generated client never installs an interpreter, imports foreign code or builds a guest.
 3. Approve a release by exact implementation, handler and ABI digests. Resolve the Python interpreter and environment or Rust executable before startup. Verify the selected artifact and target. The host supplies credentials and placement independently of the generated client.
 4. Bridge prepares a neutral launch description. Worker checks binding, ownership, limits and required capabilities before acquisition and again against actual evidence at handshake. Reject a remote linked process, an unavailable recovery store or a pool option on Direct.
-5. A generated wrapper calls `Runtime.invoke(context, semantic_ref, input)`. Context carries the trusted executor reference, target and semantic options such as budget, result policy, requirements, scope and trace. The selected authority resolves the definition and lowers the call. No path, network address or executable selector arrives in user arguments.
+5. A generated unary wrapper calls `SnakeBridge.Runtime.unary/5` with the context, semantic reference, arguments, keywords and result mode. Context carries the trusted executor reference, target and semantic options such as budget, result policy, requirements, scope and trace. The selected authority resolves the definition and lowers the call. No path, network address or executable selector arrives in user arguments.
 
 ## Language boundary
 
 The guest protocol carries selected operations, typed values and explicit resource identities. Snakepit owns framing, correlation, session control and transport progress. Bridge owns language-specific observation, exports, conversions and invocation. A Python handler can load only approved modules and dispatch through its export table. A Rust guest links the selected crate through generated typed exports and checks ranges before effects. Arbitrary Rust memory layouts are outside this ABI.
 
-External guests support strict copied values by default. Scoped objects require negotiated support. An embedded Python engine is an explicit trusted option with a serial lane, its own failure model and no external process termination guarantee. It cannot run Rust. A host can also supply its own executor through the Runtime context without starting an external guest.
+External guests support strict copied values by default. Scoped objects require negotiated support. A future embedded Python engine requires explicit trust with a serial lane, its own failure model and no external process termination guarantee. It cannot run Rust. A host can also supply its own executor through the Runtime context without starting an external guest.
 
-Interoperability requires an actual generated call for each language. Check scalars, a binary spanning multiple reads, a foreign exception, scoped creation and release, and a distinct export from a second library. The generated call shape stays the same across [execution profiles](20261219/lite.md).
+Interoperability requires an actual generated call for each language. Check scalars, a binary spanning multiple reads, a foreign exception, scoped creation and release, and a distinct export from a second library. The generated call shape stays the same across [execution profiles](20261219/direct.md).
 
 The consumer needs `snakebridge_direct`. Build tools run explicitly outside application startup. For a borrowed executor select `snakebridge_runtime` and provide the trusted Core executor. See [package ownership](diagrams/02_source_graph.md).
 
-## What counts as complete for each language?
+## Broader language and release targets
 
-Both deliver the entire lifecycle from locked inputs through observation, review, generated client, guest dispatch, deployment, failure handling and upgrade review. Coverage is measured against the declared public surface. Every omitted candidate needs a reason. An explicitly requested unsupported export blocks emission.
+Beyond the linked unary subset, each language must deliver the entire lifecycle from locked inputs through observation, review, generated client, guest dispatch, deployment, failure handling and upgrade review. Coverage is measured against the declared public surface. Every omitted candidate needs a reason. An explicitly requested unsupported export blocks emission.
 
 | Boundary | Rust | Python |
 |---|---|---|
 | Reproducible inputs | Record Cargo package ID, lock, source, features, target and toolchain. Compile typed dispatch against the actual dependency. | Resolve an isolated interpreter, locked distributions and target-compatible wheels. Run approved observation on both operating systems without ambient imports. |
-| Required calls | Expand the current scalar subset to owned bytes, lists, records, optional fields and typed result errors. Include a reviewed concrete `hex` facade and a structured result. | Generate approved module functions with positional and keyword arguments, omission versus `None`, defaults, bytes, nested values and native exceptions. Include a real installed dependency beyond `math`. |
+| Required calls | Extend scalar, owned bytes and list support to records, optional fields and richer typed errors. Include a reviewed concrete `hex` facade and a structured result. | Generate approved module functions with positional and keyword arguments, omission versus `None`, defaults, bytes, nested values and native exceptions. Include a real installed dependency beyond `math`. |
 | Ownership | Copy bounded owned data. Use reviewed concrete facades for generics and borrowed APIs. Keep native buffers and addresses inside the guest. | For a negotiated resource profile exercise the explicit owner grant for create, use, bounded materialization, cursor close and scope release. Reject foreign or stale handles. Generated receiver methods remain gated on typed receiver authority. |
 | Delivery | Stage the executable and manifest outside Cargo's target tree. Rebuild while an older instance is running. | Stage the guest, import roots and locked environment recipe. Recreate the environment in a clean location and verify the resolved interpreter. |
 
-Both emit typespecs, signatures, examples, return and error semantics, provenance, coverage and permitted upstream documentation. Review the same plan used for emission. A prose change or sibling export preserves the existing operation/interface pair. A changed callable contract requires fresh review. A matching pair alone never approves a binary.
+For this broader target, both generators must emit typespecs, signatures, examples, return and error semantics, provenance, coverage and permitted upstream documentation. Review the same plan used for emission. A prose change or sibling export preserves the existing operation/interface pair. A changed callable contract requires fresh review. A matching pair alone never approves a binary.
 
 ## When to call the build complete
 

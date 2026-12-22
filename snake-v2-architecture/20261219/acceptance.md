@@ -10,7 +10,7 @@ Reuse generation and contract evidence. Exercise P1–P3 and B2–B5 on each sup
 
 - For optional network bindings, authenticate the peer and release before readiness. Exercise owner and guest leases independently. Apply scope and cursor checks to each profile claiming those capabilities.
 - For stdio, split and combine frames, exceed the byte limit, fill stderr while stdout stalls, lose a retained segment and revoke during a blocked write. Require bounded cleanup and an unknown outcome after possible dispatch. Reject unsupported resource operations before effects.
-- For each staged language package, include the [required language coverage](../initial-build.md#what-counts-as-complete-for-each-language) and an upstream change reviewed against the generated surface. Record each OS, target, release, transport and outcome separately.
+- For each staged language package, include the [required language coverage](../initial-build.md#broader-language-and-release-targets) and an upstream change reviewed against the generated surface. Record each OS, target, release, transport and outcome separately.
 
 Additional transports, pools, independent recovery, remote authorities and NIFs earn separate claims.
 
@@ -58,23 +58,9 @@ Prefer one controlled scenario that demonstrates several guarantees. Reuse exist
 | Where | Entry | Coverage |
 |---|---|---|
 | [Pit consumer](https://github.com/nshkrdotcom/snakepit/tree/rfc/002-v2-architecture/integration/contracts) | [Pit onboarding](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/guides/contract_development.md), then mix test in integration/contracts | P0–P4 |
-| [Bridge consumer](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/integration/contracts) | [Bridge onboarding](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/guides/contract_development.md), Python guest consumer, fixtures/acquire.py and mix test with full generation | B0–B4 and live P1–P3, including managed routes and actual guest dispatch |
-| Bridge external witnesses | fixtures/lifetime.py, then fixtures/staged.exs in an isolated installed consumer | B4 physical exit and B5 package execution |
+| [Bridge consumer](https://github.com/nshkrdotcom/snakebridge/tree/rfc/002-v2-architecture/integration/contracts) | [Linux source procedure](../initial-build.md), generate.exs, test/linked_test.exs, live.exs and measure.exs | Generated Python and Rust through persistent linked guests, faults and resource evidence |
 
-### Which test guides the next implementation?
-
-| Work | Start with | Stop when |
-|---|---|---|
-| Session concurrency | [P4 session contracts](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/integration/contracts/test/session_test.exs) | Exhausted credit cannot block a sibling or reserved control. Cancellation cannot free an executing slot. |
-| Execution semantics | [Pit direct contracts](https://github.com/nshkrdotcom/snakepit/blob/rfc/002-v2-architecture/integration/contracts/test/direct_test.exs) | Generated histories match admitted effects and independent clients make progress under contention. |
-| Binding generation | [Bridge generation](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/integration/contracts/test/generation_test.exs) and [live acquisition](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/integration/contracts/fixtures/acquire.py) | A reviewed live Python and frozen Cargo input pair generates the requested calls. Signature drift requires a new review. |
-| Managed execution | [Bridge managed contracts](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/integration/contracts/test/managed_test.exs) | Check independent per-worker histories on each selected route for rejection, failure, deadline and stale client behavior. |
-| Wire faults | [Wire scenarios](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/integration/contracts/test/wire_test.exs) and [test peer requirements](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/integration/contracts/fixtures/wire.md) | Prove peer rejection on each route. Exercise destructive framing and retention faults once per shared stdio adapter per OS. Repeat for any independently implemented adapter. |
-| Physical lifecycle and release | [Lifetime driver](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/integration/contracts/fixtures/lifetime.py) and [detached consumer](https://github.com/nshkrdotcom/snakebridge/blob/rfc/002-v2-architecture/integration/contracts/fixtures/staged.exs) | Observe each route after normal stop, owner death and VM halt. Use the same generated calls from a clean installation with the default routes and explicit stdio. |
-
-The scenarios are skeletons. Live execution still requires the managed bootstrap, readers, generated record and error mappings, staged guests and wire fixtures. Attached gRPC alone cannot establish managed startup. Avoid duplicating the neutral fault model in each language. Add a new case when a distinct guarantee or a reproducible regression needs an observable witness.
-
-Doctor tools mode checks the base installation. Ready mode also requires resolved source dependencies. Bridge live mode additionally checks the generated files and staged executable. None is a qualification result. The first dependency resolution, OS runs and detached distribution remain open. Preserve a blocked result until each missing prerequisite or feature is supplied. Never count a filtered offline pass as the entire gate.
+Use the neutral Pit tests for state transitions and frame vectors. Repeat physical lifecycle checks on each operating system. Managed recovery, attached execution, independent custody and clean installed-package execution require distinct witnesses. A doctor check only establishes prerequisites.
 
 ## Architecture checks within existing gates
 
@@ -82,6 +68,6 @@ Use [D-27 through D-34](../boundaries.md) to interpret the same observations. P3
 
 ## Expansion beyond the first release
 
-The [ecosystem vision](../vision.md) and [X qualification gates](../qualification.md#x--ecosystem-scale-and-integration-economics) define later breadth and marginal integration-cost evidence. Keep the minimum P/B release contract above intact. Use later cohorts to discover repeatable type mappings, domain facade patterns and reusable execution improvements; do not count emitted but uncompiled or unqualified bindings as ecosystem support. The separate mixed Direct/Full packaging gate remains mandatory before distribution under the [release boundary](lite.md).
+The [ecosystem vision](../vision.md) and [X qualification gates](../qualification.md#x--ecosystem-scale-and-integration-economics) define later breadth and marginal integration-cost evidence. Keep the minimum P/B release contract above intact. Use later cohorts to discover repeatable type mappings, domain facade patterns and reusable execution improvements; do not count emitted but uncompiled or unqualified bindings as ecosystem support. The separate mixed Direct/Full packaging gate remains mandatory before distribution under the [release boundary](direct.md).
 
 The [foundation scenarios](../qualification.md#foundation-architecture-conformance-not-run) refine the existing minimum claims. No new language, bulk-data, NIF, streaming or durable profile is required merely to satisfy an architecture sketch. No qualification has been run.

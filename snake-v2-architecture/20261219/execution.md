@@ -51,7 +51,7 @@ Sub Direct is VM-bound. Windows owns a Job, Linux owns the root only. The existi
 
 1. The endpoint prepares the binding and acquires the selected workload asynchronously under one finite startup deadline. Retain acquisition evidence and drain diagnostics while waiting.
 2. Bind the inherited streams to verified local ownership and negotiate linked PG2 with null TTL. A network profile separately authenticates both directions and negotiates a guest lease.
-3. The endpoint owns binding state and advances it on bounded process-provider events. Pin the approved worker, incarnation, catalog, domain and principal. See [Direct](lite.md).
+3. The endpoint owns binding state and advances it on bounded process-provider events. Pin the approved worker, incarnation, catalog, domain and principal. See [Direct](direct.md).
 4. Revoke admission immediately on owner loss, lock or pause. Fence late events before draining. Bound disconnect and cancellation, then terminate via Sub and observe actual status and drain. A cancel acknowledgement, TCP close or missing monitor does not prove cessation. Quarantine uncertain capacity until resolved. Never silently replace a lost owner with a new generation.
 5. No persistent recovery claim on VM death. Require an independently enforced peer lease or EOF shutdown for loss of the authorizing owner while the VM lives. Qualify host crash, stuck native calls, partial bootstrap, output saturation and cleanup on each OS.
 

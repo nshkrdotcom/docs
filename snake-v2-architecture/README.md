@@ -4,7 +4,9 @@ SnakeBridge generates Elixir calls for reviewed Python and Rust exports. Snakepi
 
 ## Start here
 
-1. [First build](initial-build.md) follows a call from a reviewed library to a persistent guest. [Direct and Full](20261219/lite.md) explains what to install and what actually starts.
+Before changing the stack, read the [working method](working-method.md) and trace the affected consumer path across its owners.
+
+1. [First build](initial-build.md) follows a call from a reviewed library to a persistent guest. [Direct and Full](20261219/direct.md) explains what to install and what actually starts.
 2. [Execution authority](execution-authority.md), [contract ownership](contract-ownership.md) and the [foundation decisions](foundation-freeze.md) define admission, settlement and resource ownership. See [boundaries](boundaries.md) for the native and compiler boundaries.
 3. [Full system](full-system.md) describes placement, remote authorities, recovery and scheduling. [Durable jobs](local-jobs.md) is an optional extension.
 4. [Wire contracts](diagrams/10_wire_and_compatibility.md) specify guest and authority exchanges. [Release gates](20261219/acceptance.md) distinguish design targets from demonstrated support.
@@ -46,11 +48,11 @@ Functional arrows describe invocation, deployment and build flows, not source de
 
 ## 1. Component model
 
-The [package graph](diagrams/02_source_graph.md) records all required edges and separate optional extensions. [Binding generation](20261219/generation.md) and the [Rust SDK](native-rust.md) describe build outputs. The [Direct call lifecycle](20261219/lite.md) describes the runtime.
+The [package graph](diagrams/02_source_graph.md) records all required edges and separate optional extensions. [Binding generation](20261219/generation.md) and the [Rust SDK](native-rust.md) describe build outputs. The [Direct call lifecycle](20261219/direct.md) describes the runtime.
 
-## 2. Skeleton design
+## 2. System design
 
-The skeleton defines the complete structural and behavioral foundation of both products: component dependencies, public boundaries, process topology, request and resource authority, transport and lifecycle, Python ABI, environment resolution, and generation. These contracts specify the design, not a certification of runtime behavior. The following documents define the skeleton; future functional expansion is specified separately in section 5.
+The [first build](initial-build.md) exercises persistent local Python and typed Rust guests. These documents also describe the contracts for other profiles. Each profile requires its own runtime evidence.
 
 | Document | Scope |
 | --- | --- |
@@ -93,7 +95,7 @@ The skeleton defines the complete structural and behavioral foundation of both p
 
 ## 5. Future functional expansion
 
-The skeleton execution profile is one local BEAM routing authority with local or networked guests, serial managed execution, bounded values, scoped references and pull cursors. Future capabilities extend its functional surface. Each uses the existing component boundaries, and profiles with different execution guarantees declare those guarantees separately.
+The linked baseline has a pinned local endpoint per client, bounded values and scoped buffers. Networked guests, managed recovery and scheduling add distinct obligations. Preserve the generated API and prove the additional capabilities separately.
 
 | Future capability | Specification |
 | --- | --- |

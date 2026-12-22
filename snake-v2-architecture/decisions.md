@@ -40,9 +40,9 @@ Pit Core defines PG2 guest and PA1 authority metadata. The [wire contract](diagr
 
 Pit owns neutral modules and the serial and concurrent protobuf definitions. Bridge owns language guests and language bindings. Runtime depends on `snakepit_core` in both source and packaged forms. Shared sources and assets always stay with their canonical application.
 
-See the [source graph](diagrams/02_source_graph.md) and [release boundary](20261219/lite.md). Independently deployed guests are assembled from canonical guest and channel trees with schema identity.
+See the [source graph](diagrams/02_source_graph.md) and [release boundary](20261219/direct.md). Independently deployed guests are prepared from the Pit wire SDK, Bridge handler and reviewed workload.
 
-**Anchors** · Bridge `python/assemble.py`, `integration/consumer` and `integration/runtime`.
+**Anchors** · Bridge `scripts/prepare-linked.sh`, `integration/consumer` and `integration/runtime`.
 
 ## D-05. Runtime identity and supervision follow authority
 
@@ -172,7 +172,7 @@ Integrations are bounded, reviewed semantic surfaces, not promises to wrap an en
 
 Use measured marginal effort and representative native differential tests to justify expansion. No requirement for a central registry, runtime compiler, universal object model or new dependency on every backend. The existing narrow release gates are unchanged; broader ecosystem claims need their own evidence.
 
-**Anchors:** [Generation](20261219/generation.md), [Execution](20261219/execution.md), [Direct release boundary](20261219/lite.md), [Ecosystem qualification](qualification.md#x--ecosystem-scale-and-integration-economics).
+**Anchors:** [Generation](20261219/generation.md), [Execution](20261219/execution.md), [Direct release boundary](20261219/direct.md), [Ecosystem qualification](qualification.md#x--ecosystem-scale-and-integration-economics).
 
 ## D-17. One canonical semantic operation IR and reviewed plan
 

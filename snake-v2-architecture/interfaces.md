@@ -13,7 +13,7 @@ The [multilingual planner](20261219/generation.md) owns selection, operation con
 
 ## 1. Component interfaces and ownership
 
-The [source compositions](20261219/lite.md) share a single set of contract modules. Component interfaces preserve source-level responsibilities after product projection. The independent Python guest distribution contains the semantic runtime and channel, without host tooling.
+The [source compositions](20261219/direct.md) share a single set of contract modules. Component interfaces preserve source-level responsibilities after product projection. The independent Python guest distribution contains the semantic runtime and channel, without host tooling.
 
 | Component | Interface and responsibility |
 | --- | --- |
@@ -212,7 +212,7 @@ Resource revocation precedes managed finalization. Finalizer failure leaves a kn
 | `SnakeBridge.Env.existing/2` | Explicit interpreter and environment policy to Resolution with operator-attested evidence. |
 | `Env.valid_resolution?/1` | Structural validation of a supplied Resolution, without interpreter discovery. |
 | `Env.Compatibility.approve/5` | Explicit host approval of deployment, authority and operation-contract compatibility under the active policy. |
-| `SnakeBridge.Guest.profile/1` | Exactly one interpreter or Resolution, distribution and channel policy to resolved launch profile; no implicit launch. |
+| `SnakeBridge.Direct.start_link/1` | Approved profile with language, executable, exports, digest and artifact, plus optional client id. Wait for readiness before retrieving the pinned context. |
 | `SnakeBridge.Observer` | Bounded observation acquisition under an explicit resolved environment. |
 | `SnakeBridge.Compiler.plan/3` | Recorded observations, selection and canonical options to deterministic Plan. Pure and free of host discovery. |
 | `SnakeBridge.Build.generate/4` | Explicit inputs and namespace inventory to a new immutable generation directory. |

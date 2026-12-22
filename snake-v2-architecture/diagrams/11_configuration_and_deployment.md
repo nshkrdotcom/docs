@@ -88,4 +88,4 @@ flowchart TD
     Live --> Matrix[Qualified profile / artifact compatibility matrix]
 ```
 
-The application packages and the guest distribution are independently built and identified. Release publication must satisfy the [canonical Direct/Full ownership boundary](../20261219/lite.md). Build, integrity, origin, reproducibility, native export compatibility, actual import evidence and live runtime qualification are separate checks. A source projection or self-consistent manifest cannot stand in for them. See [conformance](../qualification.md).
+The application packages and the guest distribution are independently built and identified. Release publication must satisfy the [canonical Direct/Full ownership boundary](../20261219/direct.md). Build, integrity, origin, reproducibility, native export compatibility, actual import evidence and live runtime qualification are separate checks. A source projection or self-consistent manifest cannot stand in for them. See [conformance](../qualification.md).
