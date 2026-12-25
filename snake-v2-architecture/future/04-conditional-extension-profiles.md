@@ -1,5 +1,8 @@
 # Additional execution profiles
 
+> **Design status:** future or separately qualified capabilities. The [current source baseline](../current-state.md) distinguishes actual implementation from these proposals. Do not treat examples or API shapes below as currently shipped interfaces.
+
+
 [Architecture](../README.md) · [Future capabilities](README.md) · [Requirements](../requirements.md)
 
 This chapter specifies future functionality. Existing execution and ownership contracts are constraints on these capabilities, not claims that the functionality is already available.

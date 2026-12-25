@@ -1,5 +1,8 @@
 # System requirements
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
 **[D-35 through D-39 · Settlement, bindings, composition, public API and admission](contract-ownership.md)**
 
 D-identifiers refer to [architecture contracts](decisions.md); C-identifiers specify cross-cutting safety obligations. E/W/N/P/G/O/F identify future capability families. The system scope and structural/safety invariants define the initial design; the future capability requirements identify the extensions and their established owners.
@@ -40,7 +43,7 @@ These structural requirements support the [ecosystem vision](vision.md); the bre
 | ID | Requirement | Contract / owner |
 | --- | --- | --- |
 | E01 | Shared Python environment contract | Env Spec/Evidence/Resolution, independent providers and explicit plans; D-03, D-10 |
-| E02 | Usable local deployment | Explicit Systemd verified custody or external attachment; no weaker owned fallback; D-09 |
+| E02 | Usable local deployment | Explicit selected Sub Linked/Independent custody or external attachment; alternative verified providers such as Systemd separately qualified; no weaker owned fallback; D-09 |
 | E03 | Setup/status/doctor | Env/host tools, explicit effects; capability contract |
 | E04 | Independent guest deployment | Canonical Python source assembly, installed/bundled launch; D-04 |
 | E05 | Observation/runtime compatibility | Host-approved deployment, current authority and exact request grant; D-10 |

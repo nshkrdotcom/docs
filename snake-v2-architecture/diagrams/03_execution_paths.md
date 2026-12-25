@@ -2,6 +2,58 @@
 
 [Architecture](../README.md) · [Diagram atlas](README.md) · [Interfaces](../interfaces.md) · [Architecture contracts](../decisions.md)
 
+## Current source — actual generated Direct call
+
+```mermaid
+sequenceDiagram
+    participant C as Original caller / Task
+    participant B as Bridge Runtime (caller)
+    participant E as Worker.Guest
+    participant S as Selected custody adapter / Sub
+    participant F as Foreign guest
+    C->>B: Generated wrapper with Context and input
+    B->>B: Semantic validation, fresh request/attempt/trace
+    B->>B: Try explicit executor one-cell Inbox admission
+    alt Slot unavailable or caller-side validation fails
+        B-->>C: Rejected before posting work
+    else Admitted
+        B->>E: Post admitted request
+        E->>E: Resolve installed catalog, validate and lower
+        E->>S: Bounded async writes and reads (PG2)
+        S->>F: Complete framed invocation
+        F-->>S: Correlated terminal bytes
+        S-->>E: Read/receipt evidence
+        E->>E: Assess and settle in reducer
+        alt Live resource publication
+            E-->>C: Owner-bound Publication
+            C->>E: Confirm original token
+        end
+        E-->>C: Correlated receipt / return signal
+        B-->>C: Project value/error or full outcome
+    end
+```
+
+`Worker.Guest` is the actual executor returned by `Snakepit.Direct.context/1`; no Service resolution hop or attached `Worker.Endpoint` is required. Its shell interprets bounded reducer effects and calls the selected adapter within the Guest process. Stdio uses asynchronous Sub I/O, independent stderr, write receipts and contiguous ACKs. The optional local helper transports the same complete guest frames. Caller loss, deadline or uncertain terminal can retire the endpoint; physical cleanup is separately observed. A copied terminal already validated remains completed even if subsequent transport/cleanup fails. Independent acquisition and leases are additional effects, not a different generated call contract.
+
+```mermaid
+flowchart LR
+    H["Host starts ready endpoints"] --> A["Guest A / gate"]
+    H --> B["Guest B / gate"]
+    H --> P["Pool coordinator with fixed member descriptors"]
+    C["Caller with pooled context"] -->|checkout| P
+    P -->|one-shot reservation| A
+    P -->|or reservation| B
+    P -->|grant to original caller| C
+    C -->|submit directly to granted member| A
+    C -. or selected member .-> B
+```
+
+This is the explicit source consumer, not automatic `pool: true` provisioning. Pool does not own the endpoints, resource handles or native lifetimes. Each member arbitrates pinned and pooled admission at the same gate. Stopping the pool does not stop the members. See Bridge `integration/contracts/full.exs`.
+
+---
+
+**Extended execution design.** Sections 1–7 retain the generalized Service/Endpoint, requirements, selection, warmup, managed drain and future profile contracts. They describe the intended abstraction and the separate attached/generic Endpoint path, not additional hops in the current Guest call.
+
 ## 1. Invocation and target resolution
 
 Snakepit provides a single neutral execution contract for direct, pooled and custom services. SnakeBridge submits bounded semantic data for generated calls. Explicit dynamic profiles carry direct operations. Service selection is independent of Python semantics, guest network placement and operating-system custody.

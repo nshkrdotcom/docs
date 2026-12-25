@@ -1,5 +1,8 @@
 # Where a generated call becomes executable
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
 **[D-43–49 · Foundation freeze](foundation-freeze.md)** · Dedicated local Sub Direct copied calls rely on installed catalog approval. The per-request Evidence and Grant flow below applies to dynamic authorization. Concurrent sessions use independent exchange and lane limits.
 
 
@@ -9,20 +12,20 @@ A client asks for an operation. The selected authority knows which approved code
 
 ```mermaid
 flowchart TD
-  G[Generated Elixir call] --> I[Bounded Invocation with ref and input]
-  I --> L[Direct pinned executor]
-  I --> P[Full optional pool or placement]
-  P --> A[Executing authority]
+  G["Generated Elixir call"] --> I["Bounded Invocation with ref and input"]
+  I --> L["Direct pinned executor"]
+  I --> P["Full optional pool or placement"]
+  P --> A["Executing authority"]
   L --> A
-  C[Installed immutable definitions] --> A
-  A --> D[Select binding and construct dispatch]
-  S[Attested principal and live owner] --> H[Local approval or host policy]
+  C["Installed immutable definitions"] --> A
+  A --> D["Select binding and construct dispatch"]
+  S["Attested principal and live owner"] --> H["Local approval or host policy"]
   D --> H
-  H --> V[Verify installed approval or exact grant and current evidence]
-  V --> B[Concrete Operation to binding]
-  B --> X[Guest verifies native export]
-  X --> R[Correlate receipt and assess with selected definition]
-  R --> O[Owner decides publication, cleanup and reuse]
+  H --> V["Verify installed approval or exact grant and current evidence"]
+  V --> B["Concrete Operation to binding"]
+  B --> X["Guest verifies native export"]
+  X --> R["Correlate receipt and assess with selected definition"]
+  R --> O["Owner decides publication, cleanup and reuse"]
 ```
 
 ## D-40 · Select before native lowering

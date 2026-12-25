@@ -1,5 +1,12 @@
 # Single-host durable jobs
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
+## Current source boundary
+
+The optional `snakepit_jobs` extension implements a private single-host copied-value SQLite queue (`jobs_v2`), with `open`, `submit`, `lookup`, `status`, `result`, `cancel` and `prune` entry points. `submit_intent/2` for principal-bound `DurableIntent` explicitly defers. The schema-5 intent, runner/claim, policy and outbox protocol below is the intended richer design, not a claim that the current generated stack supplies it or that an installed durable job service exists. See [current source](current-state.md).
+
 ## Acceptance and recovery
 
 Jobs provides durable acceptance separately from synchronous invocation. The store commits the intent, unique submission key, capacity charge and receipt revision together before acknowledging. A trusted runner claims with an exact fence and attempt, then executes outside the transaction. Settlement compares job, runner, claim fence and attempt. A lost settlement reply requires lookup of the same job. Runner expiry alone cannot justify another attempt.
@@ -39,7 +46,7 @@ Suppose creating invoice 73 also requires a Python pricing job. In the same host
 
 After commit, a host dispatcher reads the entry and submits the saved request to its original store. On acceptance it records the job ID and marks the entry delivered in one host transaction. Delivered means Snakepit accepted the job. The application can track execution separately through status and result.
 
-If the dispatcher restarts with an entry still pending, it can submit the identical request again while the store guarantees key retention. Concurrent dispatchers converge on the same job ID. A submission conflict requires investigation. Bound automatic resubmission by the guaranteed retention window, measured conservatively from the earliest possible submission. After that window, use read-only lookup: a hit recovers the ID, while a miss leaves prior acceptance uncertain and requires application reconciliation before another submission. The host owns the outbox and its dispatcher. This pattern works with the existing job API.
+If the dispatcher restarts with an entry still pending, it can submit the identical request again while the store guarantees key retention. Concurrent dispatchers converge on the same job ID. A submission conflict requires investigation. Bound automatic resubmission by the guaranteed retention window, measured conservatively from the earliest possible submission. After that window, use read-only lookup: a hit recovers the ID, while a miss leaves prior acceptance uncertain and requires application reconciliation before another submission. The host owns the outbox and its dispatcher. This pattern is the target durable job integration; qualify it against an actual supported submission/retention contract before relying on it.
 
 ### Research candidate for hosts using Oban
 

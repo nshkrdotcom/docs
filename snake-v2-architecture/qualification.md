@@ -1,5 +1,8 @@
 # Conformance and qualification
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
 Start with the [minimum direct gate](20261219/acceptance.md). The catalogue below also covers optional profiles.
 [Architecture](README.md) · [Requirements](requirements.md) · [Interfaces](interfaces.md)
 
@@ -78,7 +81,9 @@ The acceptance cases below define observable required behavior. A supporting pro
 | H09 | Drain/exclude, Pool/Endpoint restart, desired persistent withdrawal | Volatile actions reset only as documented; desired withdrawal reapplied before admission; cleanup path intact |
 | H10 | Planned retirement vs abrupt provider loss during active work | Withdraw first when planned; involuntary uncertainty explicit; no independent lifecycle bypass |
 
-## C — Custody and record compatibility (real isolated Systemd / filesystem)
+## C — Custody and record compatibility (generic obligations; alternative Systemd / filesystem design)
+
+These cases retain the alternative Systemd provider gate. For the actual Sub adapters, qualify the original VM witness or private SubInd record, native group/Job containment, authenticated agent, exact launch identity, controller loss and positive reclamation using the current consumer below. Do not run a Systemd scenario as evidence for Sub.
 
 | ID | Stimulus | Required result |
 |---|---|---|
@@ -132,14 +137,34 @@ The acceptance cases below define observable required behavior. A supporting pro
 
 ## Qualification execution surfaces
 
-Execute component-native `mix test`, both `scripts/check.sh` and boundary checks. B scripts: `scripts/check_python.sh` (also native prerequisite), `scripts/check_schema.sh ../snakepit`, `scripts/check_runtime.sh`, `scripts/check_runtime.sh --offline`, `scripts/check_runtime.sh --remote --config /absolute/path/remote.exs`, `scripts/check_runtime.sh --owned --config /absolute/path/owned.exs`. Use the Bridge consumer scripts and their documented source and registry arguments for G08.
+The current commands are taken from the source guides, not executed for this reconciliation. Use sibling checkouts, pinned OTP/Elixir, uv and Cargo; follow Bridge `guides/contract_development.md` and `examples/README.md` for the signed Windows setup and Independent route histories.
+
+```sh
+# From snakepit
+cd integration/contracts
+mix deps.get --check-locked
+mix test --warnings-as-errors --seed 41
+# From snakebridge
+./examples/run_all.sh
+elixir scripts/check_boundaries.exs
+scripts/prepare-linked.sh
+scripts/check_python.sh
+scripts/check_runtime.sh
+cd integration/contracts
+./run-prod.sh full.exs
+./run-prod.sh measure.exs >_build/results.jsonl
+```
+
+Both workspace `scripts/check.sh` commands and `scripts/check_runtime.sh --offline` are source checks. Pit `scripts/check_frames.exs` and the shared frame corpus exercise current codecs. Use the separate local IPC helper build and `mix test --include slow --include local --warnings-as-errors` only after preparation. The Independent consumer uses explicit `live`, `crash`, `recover` and cut histories in separate VMs under its selected configuration; test each agent direction, denials, original identity and cleanup on the target. A test file or documented command is not proof that the run passed.
+
+The existing B–X/FND cases remain the broader acceptance matrix; attached gRPC, Systemd alternative, rich language features, semantic durable jobs, distributed authority and release publication each need separate evidence. No absent or obsolete script should be treated as a gate command.
 
 
 
 
 ## Differential Python interoperability
 
-- Establish a native Python oracle and invoke the same case through direct guest, actual BEAM/gRPC dynamic API and generated wrappers where applicable. Use pinned environment manifests and record exact library/Python/ABI/host/device versions, seed, execution profile, inputs, outcome and error facts. Native comparison is in the same environment/seed; compare normalized semantic observations, not repr strings or object addresses. Keep guest/transport faults separate from library unsupported features.
+- Establish a native Python oracle and invoke the same case through direct guest, actual BEAM serial generated path and, when selected and separately qualified, attached gRPC dynamic API. Use pinned environment manifests and record exact library/Python/ABI/host/device versions, seed, execution profile, inputs, outcome and error facts. Native comparison is in the same environment/seed; compare normalized semantic observations, not repr strings or object addresses. Keep guest/transport faults separate from library unsupported features.
 - Case records declare operation, inputs, expected type/value/identity properties, result policy, scope/cleanup, supported/unsupported classification, comparator and environment. Run property-based/fuzz vectors for bounded nested values, insertion order and edge types; use minimized failing fixtures. For arbitrary references test semantic identity through `is`, mutations and materialized observations, not copied object identity. Test errors/omission/defaults and receiver binding, not just return values.
 - Exact comparator for ordering, names, types, booleans, integers, bytes/text, discrete shapes and error class/semantic state. For numerical operations: dtype/device/library-specific `rtol`/`atol`, NaN and infinity masks, signed zero where meaningful, shape/dtype/stride/alias assertions; compare exact transport bits when pure codec roundtrip demands it. Justify tolerances per case against native algorithm variability; no global tolerance hiding lossy conversion. For stochastic ML use explicit seeds and meaningful invariants or measured distributions with documented methodology. CPU baseline; GPU qualification only on available approved hardware, explicit skip reason otherwise.
 

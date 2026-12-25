@@ -1,16 +1,19 @@
 # Direct and Full execution
 
+> **Status:** original December 19 design amendment with current-source corrections. See the [current source baseline](../current-state.md) for the actual December 24 implementation and qualification boundaries; retain the design targets beyond that subset.
+
+
 [First build](../initial-build.md) · [Package graph](../diagrams/02_source_graph.md) · [Deployment](../full-system.md)
 
-Select `snakebridge_direct` or `snakepit_direct` for a pinned client. Full uses the same execution contract and adds managed composition. The host selects the topology at construction. Calling a generated function cannot change it.
+Select `snakebridge` and the chosen custody adapter, or `snakepit` and the adapter directly. Direct is an API, not a separate Mix app. Full with explicit `pool: false` delegates to Direct; named managed composition is a separate `snakepit_runtime` choice. The host selects the topology at construction. Calling a generated function cannot change it.
 
 ## What runs
 
-A linked Direct client owns one pinned Worker.Stdio endpoint, one local process-provider session and one external guest under native supervision. The endpoint holds the mutable execution lane. The guest binding consists of parser state and functions inside that endpoint. It advances on bounded I/O completions, control events and deadlines. No process per function, dispatch task, intermediate proxy, listener, pool, owner heartbeat or database is required.
+A linked Direct client owns one pinned Worker.Guest endpoint, one local Sub session with one Port, one native guardian and one external guest. The endpoint holds the mutable execution lane. The guest binding consists of parser state and functions inside that endpoint. It advances on bounded I/O completions, control events and deadlines. No additional per-call process, dispatch task, intermediate proxy, listener, pool, guest lease heartbeat or database is required for Linked stdio. The source consumer asserts exactly two additional persistent BEAM processes and one Port per client over the started-app baseline.
 
 Create N explicit clients for N independent serial lanes. Select the desired context at the caller. Each client has one ordinary slot and reserved capacity for progress and stop. Reject excess calls with `busy`. Never accumulate a hidden queue. Full configured with `pool: false` and the same pinned profile has the same runtime inventory. Idle linked clients perform no guest polling or lease renewal.
 
-Independent stdio uses the same endpoint with a SubInd binding. Managed reserves one private record before prepare. The endpoint renews custody with the native guardian, then renews the guest session through PG2. The earlier send time bounds local admission. No endpoint or session can authorize replay. See [custody](custody.md).
+Independent stdio uses the same endpoint with a SubInd binding. The Independent adapter (`Snakepit.Managed.Intent`) reserves one private record before prepare. The endpoint renews custody with the native guardian, then renews the guest session through PG2. The earlier send time bounds local admission. No endpoint or session can authorize replay. See [custody](custody.md).
 
 ## Executor contract
 
@@ -37,7 +40,7 @@ Only `invoke/3` is required. Offer the three resource callbacks together and the
 ## Startup and invocation
 
 1. Prepare an immutable catalog, release, engine, binding and capability intersection once. Acquire asynchronously and check the actual workload identity and containment. Complete PG2 Hello with the expected release, deployment, worker, guest incarnation, session and domain. Expose readiness only after all checks succeed. A call during startup is rejected.
-2. At entry, create a request ID, a distinct attempt ID and trace. Set one monotonic deadline. Pit defaults to 5 seconds and Bridge to 30 seconds. The maximum is 24 hours. Each queue, connect, write and wait consumes the same budget.
+2. At entry, create a request ID, a distinct attempt ID and trace. Set one monotonic deadline. Pit and Bridge default to 5 seconds. The maximum is 24 hours. Each queue, connect, write and wait consumes the same budget.
 3. Resolve the semantic `Invocation` against the selected approved Definition. Check authorization, live ownership, exact argument structure, capabilities, limits and capacity. Lower to the selected `Operation` only at the authority. Cache immutable validation work and keep dynamic checks per attempt. A dynamic export requires an explicit trusted policy.
 4. Reserve the slot and transition to possibly dispatched **before** a handoff can have effects. Encode once. Submit bounded chunks and drain output on credit. Track exact completions, retain partial frame state and release acknowledged bytes once. Keep diagnostics separate from the protocol stream. Never block the endpoint while waiting for guest bytes.
 5. Correlate the reply to the binding, request, attempt, original trace, release and operation. Verify the entire result and preflight encoding before publishing references. The authority assesses validity and safety. Freeze the caller outcome once. Keep the slot charged until exact settlement or justified retirement.

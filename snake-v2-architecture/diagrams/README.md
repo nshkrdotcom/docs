@@ -1,6 +1,9 @@
 # Architecture diagram atlas
 
-Use the [current stdio path](../initial-build.md#choose-custody) to interpret these development diagrams. The linked baseline has one endpoint and one Sub session per client. Only Independent custody needs persistent intent and takeover.
+**Reading convention:** the Current source panels and [source baseline](../current-state.md) describe the inspected December 24 source snapshots. Extended design sections preserve the broader architecture, including attached/gRPC, Systemd as an alternative provider, managed scheduling, jobs and distributed authority. They are not claims of implemented or qualified behavior. The [package graph](02_source_graph.md) is the current Mix dependency authority.
+
+
+Use the [current stdio path](../initial-build.md#choose-custody) to interpret these development diagrams. The linked stdio baseline has one `Worker.Guest` and one Sub session per client, plus one Port above the started-app baseline. Only Independent custody needs persistent intent and takeover.
 
 [System architecture](../README.md) · [Architecture contracts](../decisions.md) · [Interfaces](../interfaces.md) · [Configuration](../configuration.md)
 
@@ -20,30 +23,30 @@ The [ecosystem vision](../vision.md) adds the ecosystem-level view in [01](01_sy
 | [06 — Configuration, environments and generation](06_configuration_environment_and_generation.md) | Explicit policy resolution, environment evidence, deployment approval, compiler Plan and independent guest distribution. |
 | [07 — Guest semantics and trust](07_guest_semantics_and_trust.md) | Guest operation transaction, trust profiles, result policies, Python values, managed activity, cursors and cleanup. |
 | [08 — Resource publication and incarnation recovery](08_publication_and_recovery.md) | Physical settlement versus delivery, original-owner publication, session fencing, recovery and cleanup obligations. |
-| [09 — Owned containment and durable custody](09_owned_custody.md) | Owned and attached authority, Systemd containment, durable launch intent, peer authentication, recovery and reclamation. |
-| [10 — Wire protocol and compatibility](10_wire_and_compatibility.md) | Protobuf envelope, negotiated body and capabilities, tagged values, request fencing and compatibility identities. |
+| [09 — Owned containment and durable custody](09_owned_custody.md) | Current Sub Linked and Independent custody; retained alternative Systemd provider design and generic owned/attached contracts. |
+| [10 — Wire protocol and compatibility](10_wire_and_compatibility.md) | Current serial PG2 framing, distinct attached gRPC protocol, retained PA1 authority design and compatibility identities. |
 | [11 — Configuration and deployment lifecycle](11_configuration_and_deployment.md) | Resolve-before-effects, policy and approval lifetime, planned member replacement and distribution qualification. |
-| [12 — Snakepit functional core and effect boundaries](12_functional_core.md) | Pure data and settlement, Executor/Service/Binding ports, local routing and future distributed placement. |
+| [12 — Snakepit functional core and effect boundaries](12_functional_core.md) | Actual Guest shell/reducer and bounded Inbox; generic ports and future distributed placement. |
 
 ## How the views fit together
 
 ```mermaid
 flowchart TD
-    A[01 System overview] --> S[02 Source and artifact graph]
-    A --> C[12 Functional core and ports]
-    C --> E[03 Execution paths]
-    E --> O[04 Runtime ownership]
-    E --> W[10 Wire protocol]
-    O --> F[05 Failure and placement boundaries]
-    W --> G[07 Guest semantics and trust]
-    F --> R[08 Publication and recovery]
+    A["01 System overview"] --> S["02 Source and artifact graph"]
+    A --> C["12 Functional core and ports"]
+    C --> E["03 Execution paths"]
+    E --> O["04 Runtime ownership"]
+    E --> W["10 Wire protocol"]
+    O --> F["05 Failure and placement boundaries"]
+    W --> G["07 Guest semantics and trust"]
+    F --> R["08 Publication and recovery"]
     G --> R
-    O --> K[09 Owned custody]
+    O --> K["09 Owned custody"]
     R --> K
-    S --> B[06 Environments and generation]
-    B --> D[11 Deployment lifecycle]
+    S --> B["06 Environments and generation"]
+    B --> D["11 Deployment lifecycle"]
     K --> D
-    C -. future placement .-> X[Distributed execution profile]
+    C -. future placement .-> X["Distributed execution profile"]
     F -. future authority .-> X
 ```
 

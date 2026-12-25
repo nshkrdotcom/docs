@@ -1,44 +1,72 @@
 # 10 — Wire protocol and compatibility
 
-[Architecture index](../README.md) · [Interface identities](../interfaces.md#2-independent-contract-identities) · [Configuration](../configuration.md)
+[Architecture index](../README.md) · [Interface identities](../interfaces.md#2-independent-contract-identities) · [Current source](../current-state.md)
 
-## Frame layout
+## Current source — serial guest PG2 frame
 
 ```text
 u32be body_len | u32be meta_len | meta_len bytes of UTF-8 JSON | raw tail
 ```
 
-The first length excludes its own four bytes. Require `2 <= meta_len <= body_len - 4`. The entire frame including both lengths is bounded by the smaller of 8 MiB and the negotiated cap. Metadata is bounded by the smaller of 1 MiB and that cap minus eight bytes. Check arithmetic before allocating. Parse partial reads incrementally. A gRPC Frame contains the same complete byte sequence with carrier overhead accounted separately. Disable automatic retry and compression on invocation.
+```mermaid
+flowchart LR
+    A["4 bytes body length"] --> B["4 bytes metadata length"]
+    B --> C["Strict JSON envelope and tagged values"]
+    C --> D["Contiguous raw byte slices"]
+```
 
-A byte value such as `{"type":"bytes","value":{"offset":0,"length":3}}` selects the first three bytes of the tail. Traverse object keys in RFC 8785 order and arrays in order. Tagged string-map entries are already unique and sorted by UTF-8 bytes. Each offset equals the total length consumed so far. Empty slices share the current offset. Require exact consumption without overlap, gaps or surplus bytes. Pass actual binaries to handlers.
+`body_len` excludes its own four bytes and includes the metadata length word, JSON and raw tail. In the inspected serial codec `5 <= body_len <= 8,388,608` and `1 <= meta_len <= 1,048,576`, with metadata fitting in the body. The complete frame may be 8,388,612 bytes. Do not conflate that cap with the five-byte gRPC overhead. Incremental reads check the length before parsing and reject partial frames at EOF; an OTP packet-4 wrapper that already applied framing must not double-frame its own payload. The local IPC helper carries the complete PG2 frame, including the initial length word.
 
-Reject duplicate keys, unknown fields, byte order marks, invalid Unicode, trailing non-whitespace, implicit defaults and noncanonical integers. Distinguish absent optional fields from required nulls. Limit lexical depth to 128 before parsing. Core values allow depth 32, 10,000 nodes, 1 MiB per scalar, 4,096 ASCII bytes per signed decimal integer including any minus sign, and finite doubles. Reject negative integer zero and unsigned values above 18446744073709551615. Trace and pool annotations are limited to depth 4, 64 nodes and 4 KiB. Check actual encoded bytes in addition to schema character counts.
+A byte value such as `{"type":"bytes","value":{"offset":0,"length":3}}` selects the first three tail bytes. JSON object fields are visited in the codec's deterministic key order, arrays in order; every offset equals the bytes consumed so far. Empty slices share the cursor. No overlaps, gaps, or surplus bytes. Reject duplicate keys, unknown fields in closed shapes, invalid Unicode, malformed or noncanonical integers, out-of-range lengths, nonfinite floats and invalid identities. Neutral value constraints and actual frame byte/depth budgets are distinct; consult the codec and current schemas rather than extrapolating from a schema character count. Canonical semantic identities have their own encoding contract, not a claim of RFC 8785 canonical PG2 JSON.
 
-## Identity and binding
+```mermaid
+sequenceDiagram
+    participant E as BEAM Worker.Guest
+    participant T as Selected carrier / custody
+    participant G as Python or Rust guest
+    E->>T: Bounded framed hello
+    T->>G: Hello for approved release and deployment
+    G-->>E: Worker / incarnation / session and capabilities
+    E->>G: Exact session-fenced invoke
+    G-->>E: Matching terminal response
+    opt Independent lease profile
+        E->>T: Renew native custody
+        E->>G: Renew guest session
+        G-->>E: Correlated renewal evidence
+    end
+    E->>G: Close when applicable
+    E->>T: Stop and observe physical cleanup separately
+```
 
-Generate nonzero random 128-bit IDs in lowercase hexadecimal at effect boundaries and 64-bit nonzero spans. Propagate W3C trace context without requiring a telemetry exporter. Compare logical identifiers exactly. A digest identifies bytes. The authenticated peer and host policy establish the principal. Keep request, attempt, transport call, session, owner and domain identities distinct.
+`protocol=2` carries the serial PG2 exchange; Hello binds actual worker, deployment, release, incarnation, session, capabilities and lifetime. Linked uses null TTL and no renewals. Independent uses separate native and guest renewal; preserve the original deadline and sequence rules. Methods and exact shapes (including `cancel` and `settlement` schema entries) are defined by the checked-in codec and schema; schema presence is not evidence that every guest supports every method. Rejected and unknown outcomes carry bounded typed error evidence, not a speculative value. A general error without a correlated valid terminal cannot establish completion. Request, attempt, session, scope, owner, domain and trace identities have different meanings. Nonzero random 128-bit IDs and 64-bit spans are allocated at effect boundaries; trace is not authentication or deduplication.
 
-* PG2 uses `protocol=2`. Hello negotiates worker, release, deployment, guest incarnation, session, capabilities, frame limit and lifetime. Linked sessions have null TTL and no renewals. Lease sessions must retain independent control progress. Send selected operations only. Validate the complete session and authority binding and the exact attempt and trace on replies.
-* PA1 uses `v=1`. Only the initial Hello request permits a null authority epoch. Its success binds the actual epoch in both envelope and body. All subsequent requests and successes match it. An unbound failure proves nothing about prior admission. A successful transport exchange can carry an unknown execution outcome.
-* Negotiated leases range from 300 to 300,000 milliseconds. PG2 `renew` and PA1 `renew_owner` independently carry and echo a positive decimal `renewal_seq` starting at 1. Cache the latest receipt. Repeating that sequence cannot extend the lease. Reject stale, skipped, exhausted and expired renewals.
-* For rejected and unknown calls, return a tagged null value, typed error, unchecked validity and evidence-based resource safety. A general guest error without correlated settlement cannot establish completion.
+## Separate attached gRPC channel (source extension)
+
+The current `snakepit_grpc` extension owns `priv/proto/snakepit_channel.proto` and a client implementation for an independently supplied compatible server. Its attached unary `Hello`, `Invoke`, `Close`, `Renew` RPCs use protobuf `Frame { protocol, body }`, **protocol 1** JSON with `snakepit.body/3`; this is not the current serial PG2 raw-tail carrier. The attached codec uses tagged base64 bytes. Its 8 MiB bound includes protobuf message overhead and the five-byte gRPC prefix; host-wide receive configuration is explicit. TLS and token authentication are distinct from lifecycle authority. The repository also contains a separate session proto/contract seam. Current generated Python/Rust guests do not ship a gRPC server. A future unified PG2-over-gRPC carrier must be qualified separately; do not silently substitute it for the attached protocol. See Pit `guides/grpc_protocol.md` for the exact attached envelope and limits.
 
 ## Protocol definitions
 
-Use JSON Schema Draft 2020-12. Resolve relative references locally. The schemas describe metadata. Real codecs also check byte limits and binding state.
+JSON Schema Draft 2020-12. Current serial copies below match the inspected Snakepit repository byte-for-byte. Codec and binding state checks supplement schema validation.
 
-- [Core values and invocations](../contracts/pit-core.schema.json)
-- [PG2 guest exchange](../contracts/pit-guest.schema.json)
-- [PA1 authority exchange](../contracts/pit-authority.schema.json)
-- [Optional Jobs methods](../contracts/pit-jobs.schema.json)
-- [Exact frame examples and malformed inputs](../contracts/frame-vectors.json)
+- [Core values and invocations](../contracts/pit-core.schema.json) — current source.
+- [PG2 serial guest exchange](../contracts/pit-guest.schema.json) — current source.
+- [Exact serial frame vectors](../contracts/frame-vectors.json) — current source (92 vectors).
+- [PA1 authority exchange](../contracts/pit-authority.schema.json) — retained design, not an implemented remote BEAM transport.
+- [Jobs methods](../contracts/pit-jobs.schema.json) — retained schema-5 design, not the source SQLite schema.
 
-The combined authority schema includes optional Jobs methods for validation. A Core-only runtime needs no Jobs service. A serial binding carries one outstanding invocation and allows bounded control progress. Concurrent lanes require explicit negotiation.
+[Contract inventory](../contracts/README.md) distinguishes current copies from the earlier design baseline. Proposed PA1 and Jobs schemas reference the preserved design Core schema to avoid silently changing their meaning when refreshing the live serial copies.
+
+## Future authority and compatibility design
+
+The retained target wire contract additionally specifies a whole-frame negotiated cap (including both lengths), minimum metadata length 2, RFC 8785 object-key traversal, unique tagged map entries in UTF-8 order, lexical JSON depth 128, Core value depth 32 and 10,000 nodes, 1 MiB scalar limit, signed decimal integer limit 4,096 ASCII bytes including sign, uint64 upper bound 18446744073709551615, finite doubles, no negative integer zero, and trace/pool annotations of depth 4, 64 nodes and 4 KiB. It rejects BOMs, trailing non-whitespace and implicit defaults, distinguishes absence from required nulls, propagates W3C trace context, and requires carrier overhead accounting with no automatic invoke retry or compression. The target rejected/unknown receipt has tagged null value, typed error, unchecked validity and evidence-based resource safety. These are retained design requirements, not an assertion that each is enforced identically by the current serial codec.
+
+
+PA1 uses `v=1`. Only initial Hello permits a null authority epoch; success binds the actual epoch in envelope and body. Subsequent requests and successes match it. An unbound failure proves nothing about prior admission. A successful exchange can carry an unknown execution outcome. Design negotiated leases range from 300 to 300,000 ms; renewal uses positive decimal `renewal_seq` from 1, cached latest receipt and no extension on repetition; reject stale, skipped, exhausted and expired renewals. Keep PA1 owner-session and PG2 guest lifetimes independent. The combined authority schema includes optional Jobs methods; a Core-only runtime needs no Jobs service. Concurrent lanes, reverse initiation and streaming attachments require explicit negotiation and their own flow-control, cancellation, ownership and cessation evidence.
 
 ## 5. Compatibility matrix structure
 
-Each supported combination declares exact envelope/body/capability/semantic identities, generated ABI, guest artifact and host release, interpreter/OTP constraints and known custody readers. Compatible product releases can share these identities. A matching protobuf descriptor alone cannot establish Python compatibility. Independently distributed guest assembly verifies actual canonical descriptor and RPC method mapping, not unrelated hashes. Admission requires supported negotiation before readiness; generation approval remains a separate host policy. Incompatible formats or profiles are rejected, not downgraded. The [qualification matrix](../qualification.md) exercises live compatible and incompatible combinations.
+Each supported combination declares exact envelope/body/capability/semantic identities, generated ABI, guest artifact and host release, interpreter/OTP constraints and known custody readers. Compatible product releases can share those identities. A matching protobuf descriptor alone cannot establish Python compatibility. Independent guest assembly verifies actual canonical descriptors and RPC mapping where protobuf is selected. Admission requires supported negotiation and explicit artifact/deployment approval. Reject incompatible combinations, do not downgrade. The [qualification matrix](../qualification.md) describes the required live compatible and incompatible cases; not all are exercised by the serial source path.
 
 ## Foundation refinement
 
-Body 3 carries explicit operation ref and resource-domain fields on scopes and handles; real worker/incarnation/session transport fences are unchanged. See [foundations](../20261219/foundations.md).
+Body 3 and semantic OperationRef/resource-domain fences are retained in the contracts. Worker/incarnation/session transport fences remain separate. See [foundations](../20261219/foundations.md) and [distributed execution](../future/05-distributed-execution.md).

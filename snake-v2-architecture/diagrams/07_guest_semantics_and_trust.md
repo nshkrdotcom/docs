@@ -2,22 +2,40 @@
 
 [Architecture index](../README.md) · [Architecture contracts](../decisions.md)
 
+## Current source — selected unary semantic paths
+
+```mermaid
+flowchart LR
+    E["Worker.Guest resolves exact operation and interface"] --> F["PG2 invoke"]
+    F --> D{Approved guest dispatch}
+    D --> PY["Python handler / selected callable"]
+    D --> RS["Rust typed dispatch / linked crate"]
+    PY --> V["Bounded copied result or supported scoped buffer"]
+    RS --> V
+    V --> T["Matching terminal response"]
+    T --> A["BEAM authority validates and publishes"]
+```
+
+Generated calls are contract-bound and use reviewed export tables. The Python guest loads selected modules; Rust compiles typed dispatch against the selected dependency. The exercised subset includes scalars, text, bytes, supported collections and scoped buffers, not general Python object/iterator/async coverage or arbitrary Rust layouts. The foreign guest owns native objects; the BEAM owner fences scope and publication. Arbitrary trusted reflection, named services, rich receiver methods, cursors, managed async and bulk/stream profiles have distinct contracts and qualification requirements.
+
+**Extended semantic design.** Sections 1–6 retain the broader Python semantic and trust requirements. Do not infer that these activities or all result-policy modes are exposed by the current generated Guest.
+
 ## 1. One semantic transaction and one resource authority
 
 ```mermaid
 flowchart TD
-    Wire[Authenticated channel and lease admission] --> Req[Validated request / fences / budget]
-    Req --> Auth[Guest namespace and resource authorization]
-    Auth --> Prep[Prepare operation and validate handles]
-    Prep --> Exec[Serial semantic effects]
-    Exec --> Stage[Encode result; stage pending exports]
-    Stage --> Frame[Validate bounded value and whole response frame]
-    Frame -->|success| Commit[Commit guest resource exports]
-    Commit --> Send[Send matching terminal outcome]
-    Frame -->|failure| Abort[Discard pending exports; handle irreversible effects]
-    Abort --> Error[Bounded completed error when deliverable]
-    Send -. delivery failure .-> Unknown[Caller delivery unknown; no replay]
-    Unknown --> Retire[Retire affected session for unresolved resource publication]
+    Wire["Authenticated channel and lease admission"] --> Req["Validated request / fences / budget"]
+    Req --> Auth["Guest namespace and resource authorization"]
+    Auth --> Prep["Prepare operation and validate handles"]
+    Prep --> Exec["Serial semantic effects"]
+    Exec --> Stage["Encode result; stage pending exports"]
+    Stage --> Frame["Validate bounded value and whole response frame"]
+    Frame -->|success| Commit["Commit guest resource exports"]
+    Commit --> Send["Send matching terminal outcome"]
+    Frame -->|failure| Abort["Discard pending exports; handle irreversible effects"]
+    Abort --> Error["Bounded completed error when deliverable"]
+    Send -. delivery failure .-> Unknown["Caller delivery unknown; no replay"]
+    Unknown --> Retire["Retire affected session for unresolved resource publication"]
 ```
 
 The Pit binding enforces linked or leased session access. The guest owns the serial semantic lock, scopes, objects and settlement. Guest adapter preparation is performed before application effects; adapter invocation does not independently construct a wire outcome or maintain another resource table. A successful foreign operation followed by an encoding failure is not a pre-dispatch rejection. Actual response send occurs after final frame validation and guest-side commit. Commit, API-boundary publication and caller delivery are distinct. Preallocated owner-correlated operation identity allows the Endpoint to abandon unresolved publication; retire session by default. No Pool resource mirror.
@@ -26,15 +44,15 @@ The Pit binding enforces linked or leased session access. The guest owns the ser
 
 ```mermaid
 flowchart LR
-    Auth[Authenticated session] --> Router[Exact versioned namespace authorization]
+    Auth["Authenticated session"] --> Router["Exact versioned namespace authorization"]
     Router -->|contract_bound| Table{Approved pair and actual route?}
-    Table -->|yes| Reflection[snakebridge.python/2]
+    Table -->|yes| Reflection["snakebridge.python/2"]
     Table -->|no| Deny
     Router -->|trusted_dynamic| Reflection
-    Router -->|separate scoped authority| Resources[snakepit.resource]
-    Router -->|constrained_service| Adapter[app.name/version]
-    Router -->|unsupported / constrained reflection| Deny[Reject before import / lookup]
-    Reflection --> Guest[Guest-owned semantic execution]
+    Router -->|separate scoped authority| Resources["snakepit.resource"]
+    Router -->|constrained_service| Adapter["app.name/version"]
+    Router -->|unsupported / constrained reflection| Deny["Reject before import / lookup"]
+    Reflection --> Guest["Guest-owned semantic execution"]
     Resources --> Guest
     Adapter --> Guest
 ```
@@ -56,12 +74,12 @@ Runtime invocation controls live in Context and are lowered into a separate oper
 
 ```mermaid
 flowchart TD
-    Call[Python invocation] --> Is{Unsupported activity object?}
-    Is -->|no| Encode[Apply result policy]
+    Call["Python invocation"] --> Is{Unsupported activity object?}
+    Is -->|no| Encode["Apply result policy"]
     Is -->|yes| Owned{New coroutine safe to close?}
-    Owned -->|yes| Close[Close coroutine]
-    Owned -->|no| NoCancel[Do not assume ownership / cancel]
-    Close --> Fail[Completed unsupported activity error]
+    Owned -->|yes| Close["Close coroutine"]
+    Owned -->|no| NoCancel["Do not assume ownership / cancel"]
+    Close --> Fail["Completed unsupported activity error"]
     NoCancel --> Fail
 ```
 

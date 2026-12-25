@@ -6,13 +6,17 @@ SnakeBridge generates Elixir calls for reviewed Python and Rust exports. Snakepi
 
 ## Current scope
 
-| Exercised in the source build | What it establishes |
-|---|---|
-| Linked Direct and Full with pooling disabled | One persistent guest per client, serial admission and independent progress across clients. |
-| Local Independent on both platforms | Controller restart, lease expiry and verified cleanup of the original process. |
-| Remote Independent between Windows and WSL in both directions | An authenticated native agent hosts the approved guest. The controller retains execution authority. |
+See [current source baseline and status](current-state.md) for exact source identities, implemented/partial/future distinctions and source landmarks. This is a development architecture, not a released compatibility claim.
 
-See [the deployment choices and limits](initial-build.md#choose-custody). Moving execution authority to another node, qualifying pooled workloads, expanding the language surface and publishing reproducible packages are further work. The diagrams cover the intended system as well as the working subset.
+| Profile | Current position |
+| --- | --- |
+| Linked Direct and Full with `pool: false` | Main generated Python and typed Rust path; one persistent guest per client and one serial lane. |
+| Local Independent | Separate opt-in adapter, private intent, renewable custody and reclaim for cleanup. |
+| Remote Independent | Authenticated agent on the execution host; BEAM execution authority remains on the controller. Qualify every direction separately; reverse cross-host evidence remains a gate. |
+| Explicit fixed-member Pool | Ready endpoints supplied by the host; concrete source consumer for both languages. Automatic provisioning and wider managed scheduling are not established. |
+| Local IPC | Optional local carrier with a separate helper and fault qualification. |
+
+Moving execution authority to another BEAM node, qualifying broader pooled/attached workloads, expanding language and execution profiles and publishing reproducible packages remain further work. The diagrams separate current source from retained design targets.
 
 ## Start here
 
@@ -23,7 +27,7 @@ Before changing the stack, read the [working method](working-method.md) and trac
 3. [Full system](full-system.md) describes placement, remote authorities, recovery and scheduling. [Durable jobs](local-jobs.md) is an optional extension.
 4. [Wire contracts](diagrams/10_wire_and_compatibility.md) specify guest and authority exchanges. [Release gates](20261219/acceptance.md) distinguish design targets from demonstrated support.
 
-The default is one pinned local endpoint per client with framed standard streams. More clients use independent endpoints. A borrowed executor can implement only `invoke/3`. Package boundaries do not require extra runtime services.
+The baseline is one pinned local `Worker.Guest` per client with framed stdio and an explicitly selected linked custody adapter. More clients use independent endpoints. `SnakeBridge.start_link/1` requires `pool: false` for this path; `pool: true` provisioning is unsupported. A borrowed executor can implement only `invoke/3`. Package boundaries do not require extra runtime services.
 
 ## Vision: the BEAM as an ecosystem of ecosystems
 
@@ -33,30 +37,32 @@ The [ecosystem vision and scaling strategy](vision.md) describes how to evaluate
 
 ## System architecture specification
 
-Bridge prepares the environment, typed exports and semantic call. Pit owns the language-neutral execution and guest protocol. The host selects its executor and supervises the chosen runtime. Network carriers and pools require explicit configuration.
+Current generated serial path. Build preparation is separate from runtime; Sub is the selected external custody provider, not a language or scheduling layer.
 
 ```mermaid
 flowchart TD
-    App[Host application] --> RT[SnakeBridge Runtime]
-    RT --> X[Core Executor]
-    X -->|borrowed| L[Local or remote operation backend]
-    X -->|per attempt| C[One-shot command]
-    X -->|persistent| EP[Worker Endpoint]
-    X -->|pooled| P[Pool]
-    P --> EP
-    EP --> B[Binding]
-    B <-->|gRPC or framed stdio| G[Python Guest]
-    B <-->|socket or framed stdio| R[Rust Guest]
-    Cust[Lifecycle or external operator] -. containment .-> G
-    Cust -. containment .-> R
-    Env[Environment resolution] --> Obs[Observer]
-    Obs --> Comp[Pure semantic IR and reviewed plan]
-    Comp --> Gen[Immutable generated bindings and native dispatch]
-    Gen --> App
-    Env -. host approval .-> RT
+    subgraph Build["Explicit offline preparation"]
+        Obs["Reviewed Python or Rust evidence"] --> Comp["Pure Bridge compiler"]
+        Comp --> Art["Generated Elixir API and approved exports / typed dispatch"]
+    end
+    Art -. compiled wrapper .-> App["Host application / Task"]
+    subgraph Host["One BEAM execution authority"]
+        App --> B["Bridge Runtime and Context"]
+        B --> G["Snakepit Worker.Guest - one serial gate"]
+        B -. optional explicit scheduling .-> P["Fixed-member Pool"]
+        P --> G
+        G --> A{Selected custody adapter}
+        A --> L["snakepit_sub"]
+        A --> I["snakepit_sub_ind"]
+    end
+    L --> S["Sub session and native guardian"]
+    I --> N["SubInd local or remote custody"]
+    S --> F["Persistent Python or Rust guest"]
+    N --> F
+    Art -. verified target artifacts .-> F
 ```
 
-Functional arrows describe invocation, deployment and build flows, not source dependencies. The source graph and publication graph are specified separately.
+The Pool is optional; it selects an already ready member and does not own its process. The caller may also use an invoke-only executor without these runtime boxes. [System overview](diagrams/01_system_overview.md) preserves the wider design, including attached services and future remote BEAM authority. Arrows describe flows, not source imports or extra processes.
 
 ## 1. Component model
 
@@ -96,11 +102,11 @@ The [first build](initial-build.md) exercises persistent local Python and typed 
 
 ## 4. Fundamental guarantees
 
-- **One physical admission owner.** The selected backend is authoritative; Endpoint is that owner for the worker profile. Pool reservations and structural suitability are not physical admission. Only positively rejected unscoped selection may be retried within its original budget.
+- **One physical admission owner.** The selected backend is authoritative; `Worker.Guest` is that owner for the serial generated profile; `Worker.Endpoint` owns the distinct attached/generic worker profile. Pool reservations and structural suitability are not physical admission. Only positively rejected unscoped selection may be retried within its original budget.
 - **Separate authority and placement.** Portable targets and resource fences do not contain local process references. The guest may run on another host; one BEAM authority owns initial routing.
 - **Independent execution, delivery and cleanup truth.** Unknown execution is never safe replay. Unknown resource publication retires the affected session by default. Loss of a lease or local process is not proof of remote cessation.
-- **One resource lifetime authority.** The selected profile owns resources and activities. In the worker profile Guest owns objects, and Endpoint owns caller and scope association. Revocation precedes finalization; arbitrary finalizers are not implicitly replayed.
-- **Verified custody.** Owned readiness binds authenticated executing peer to exact controlled launch. For recoverable workloads, durable intent and exclusive authority precede launch; positive reclamation precedes record retirement. Attachment never grants OS kill rights.
+- **One resource lifetime authority.** The selected profile owns resources and activities. In the worker profile the foreign guest owns objects; the BEAM Guest or Endpoint owns caller and scope association. Revocation precedes finalization; arbitrary finalizers are not implicitly replayed.
+- **Verified custody.** Owned readiness binds authenticated executing peer to exact controlled launch. Linked has no recoverable intent. For Independent workloads, persisted original intent and exclusive authority precede launch; positive reclamation precedes record retirement. Attachment never grants OS kill rights.
 - **Faithful and authorized Python semantics.** Ordered dictionary and keyword inputs, explicit omission, exact supported values and scoped references; unsupported domains are rejected. Trusted reflection and constrained named services are distinct.
 - **Explicit configuration.** Each setting has one owning definition and immutable resolved instance value. No ambient product-specific OS configuration, hidden interpreter discovery or implicit installation.
 - **Deterministic generation.** Observation and compilation are separate. One Plan determines immutable output; semantic ABI, artifact identity, observation provenance and deployment approval are independent.

@@ -1,75 +1,83 @@
 # 02 — Source graph and package ownership
 
-[Foundation D-45](../foundation-freeze.md) fixes package identities. Arrows show dependencies. The graph highlights common edges. Each reusable Mix library owns its same-named OTP application.
+**Current source.** [Snapshot and status](../current-state.md) · [Foundation D-45](../foundation-freeze.md). Arrows point from consumer to dependency. Names are actual Mix/OTP app identities, not modules or products. Third-party libraries and native toolchain edges are omitted.
 
 ```mermaid
 flowchart TD
-  snakepit_worker --> snakepit_core
-  snakepit_managed --> snakepit_core
-  snakepit_managed --> snakepit_worker
-  snakepit_pool --> snakepit_core
-  snakepit_grpc --> snakepit_core
-  snakepit_sub --> snakepit_core
-  snakepit_sub --> snakepit_worker
-  snakepit_sub --> sub
-  snakepit_direct --> snakepit_core
-  snakepit_direct --> snakepit_worker
-  snakepit_direct --> snakepit_sub
-  snakepit --> snakepit_core
-  snakepit --> snakepit_worker
-  snakepit --> snakepit_managed
-  snakepit --> snakepit_pool
-  snakepit --> snakepit_grpc
-  snakepit --> snakepit_sub
-  snakepit --> snakepit_direct
-  snakepit --> sub_ind
-  snakepit_jobs --> snakepit_core
-  snakebridge_runtime --> snakepit_core
-  snakebridge_observer --> snakebridge_env
-  snakebridge_observer --> snakebridge_compiler
-  snakebridge_direct --> snakebridge_runtime
-  snakebridge_direct --> snakebridge_env
-  snakebridge_direct --> snakepit_core
-  snakebridge_direct --> snakepit_direct
-  snakebridge --> snakebridge_direct
-  snakebridge --> snakebridge_runtime
-  snakebridge --> snakepit_core
-  snakebridge --> snakepit
+    subgraph Bridge["SnakeBridge"]
+        SB["snakebridge"] --> BRT["snakebridge_runtime"]
+        OBS["snakebridge_observer"] --> ENV["snakebridge_env"]
+        OBS --> CMP["snakebridge_compiler"]
+    end
+    subgraph Pit["Snakepit"]
+        W["snakepit"] --> CORE["snakepit_core"]
+        RT["snakepit_runtime"] --> W
+        RT --> CORE
+        RT -. optional .-> POOL["snakepit_pool"]
+        POOL --> CORE
+        GRPC["snakepit_grpc"] --> W
+        GRPC --> CORE
+        JOBS["snakepit_jobs"] --> CORE
+        LINK["snakepit_sub"] --> W
+        LINK --> CORE
+        IND["snakepit_sub_ind"] --> W
+        IND --> CORE
+    end
+    SB --> W
+    SB --> CORE
+    BRT --> CORE
+    subgraph Sub["External custody library"]
+        SUB["sub"] --> SC["sub_core"]
+        SI["sub_ind"] --> SC
+    end
+    LINK --> SUB
+    LINK --> SC
+    IND --> SI
+    IND --> SC
 ```
+
+The host selects `snakebridge` plus `snakepit_sub` (Linked) or `snakepit_sub_ind` (Independent), or both. Neither provider is implicitly imported by Worker or Bridge. Compiler and Observer stay out of the deployed client. Root Mix projects are development workspaces; consumer fixtures are private. `Snakepit.Direct`, `SnakeBridge.Direct`, `Snakepit.Worker.Guest`, `Snakepit.Worker.Endpoint` and `Snakepit.Managed.Intent` are modules, not additional packages.
 
 ## Choose a dependency
 
 | Consumer | Package | What it owns |
-|---|---|---|
-| Generated client with a borrowed executor | `snakebridge_runtime` | Context, semantic invocation, value conversion and outcomes. Its only product dependency is `snakepit_core`. |
-| Pinned external Python or Rust | `snakebridge_direct` | Launch preparation and a ready client over `snakepit_direct`. |
-| Managed application | `snakebridge` | Composition with the full `snakepit` runtime, using the same generated API. |
-| Reproducible build from evidence | `snakebridge_compiler` | Pure transformation to typed exports, manifests, modules and vectors. |
-| Environment preparation | `snakebridge_env` | Explicit resolution of deployment intent to approved local artifacts. |
-| Live inspection and generation | `snakebridge_observer` | Effectful acquisition, interpreter and Cargo queries, compiler invocation and atomic output. |
-
-The graph describes Mix edges. Only the chosen deployment starts runtime owners. Installing the full product does not enable every service. The graph treats third-party process packages as external dependencies and leaves their internal graph to their own manifests.
+| --- | --- | --- |
+| Generated client with borrowed executor | `snakebridge_runtime` | Context and semantic invocation; depends on `snakepit_core`. |
+| Pinned external Python or Rust | `snakebridge` + selected custody adapter | Manifest verification, launch and ready context over `Snakepit.Direct`. |
+| Explicit fixed-member scheduling | `snakepit_pool` + selected ready endpoints | Bounded coordinator; members keep execution and lifecycle authority. |
+| Named local service composition | `snakepit_runtime` + selected worker/provider/binding | Host-owned Runtime/Registry, resolution and managed lifecycle seams. Pool dependency is optional. |
+| Reproducible build from evidence | `snakebridge_compiler` | Pure transformation to reviewed plan and outputs. |
+| Environment preparation | `snakebridge_env` | Explicit interpreter resolution and evidence. |
+| Live inspection and generation | `snakebridge_observer` | Effectful acquisition, Cargo queries, compiler invocation and immutable publication. |
 
 ## Snakepit composition
 
 | Package | Responsibility |
-|---|---|
-| `snakepit_core` | Pure values, requests, authority contracts, admission and settlement rules, codecs and executor behavior. |
-| `snakepit_worker` | The execution endpoint, guest binding and process-provider interface. |
-| `snakepit_sub` | Adapts the external process provider to Worker. Independent operation requires the optional provider package. |
-| `snakepit_direct` | Constructs a pinned endpoint. Recoverable ownership adds the managed extension explicitly. |
-| `snakepit_managed` | Durable launch intent, cold-start reconciliation and provider recovery. |
-| `snakepit_pool` | Bounded selection over arbitrary Core executors. |
-| `snakepit_grpc` | Protobuf projections and gRPC carriers for authority and guest traffic. |
-| `snakepit` | Managed topology, registration, routing and authority service. |
-| `snakepit_jobs` | Optional durable job store and runner contract. |
+| --- | --- |
+| `snakepit_core` | Portable data, pure decisions, execution ports and explicitly effectful bounded Inbox utility. |
+| `snakepit` | Direct API, serial Guest, attached Endpoint, framing and custody/transport ports. |
+| `snakepit_sub` | VM-bound adapter using Sub; no durable intent store. |
+| `snakepit_sub_ind` | Independent adapter using SubInd; private intent and original-domain reclamation. |
+| `snakepit_pool` | Optional scheduling over Core targets or fixed ready member descriptors. |
+| `snakepit_runtime` | Optional registered resolution, supervision and lifecycle inventory. |
+| `snakepit_grpc` | Optional attached gRPC client and its protobuf projections, not a mandatory carrier for generated guests. |
+| `snakepit_jobs` | Optional local persistence implementation and deferred richer durable contracts. |
 
-Each extension has an explicit host configuration. A missing capability fails construction. A scheduler can consume Core without Worker. A custom executor can implement the same contract without importing a language SDK.
+## Native and build artifact ownership
 
-## Optional edges
+```mermaid
+flowchart LR
+    PS["Pit Python SDK"] --> PY["Approved Python environment and guest"]
+    BS["Bridge Python handlers"] --> PY
+    RS["Pit Rust SDK"] --> R["Consumer Rust executable"]
+    BG["Bridge Rust guest SDK"] --> R
+    CR["Selected Rust crate and typed generated dispatch"] --> R
+    OBS["Bridge observation and compiler tools"] -. emits reviewed outputs .-> CR
+    OBS -. emits wrapper and export table .-> B["Elixir consumer build"]
+    SUB["Selected Sub native guardian"] -. owns native workload .-> R
+    SUB -. owns native workload .-> PY
+```
 
-`snakepit_sub` can select `sub_ind`. `snakepit_direct` can use `snakepit_managed` for recovery. `snakebridge_direct` can opt into `pythonx`. The host supplies `snakepit_grpc` for a Direct gRPC deployment or `snakepit_jobs` for durable work with Full. Compiler and Observer stay outside both runtime products. Protobuf sources belong to the Pit gRPC extension. Pit owns the neutral guest SDKs and Bridge owns the language handlers.
-
-Resolve source paths during development and package versions for a detached candidate. Require a consumer selecting both root pairs to load one copy of each shared module and asset. Verify the minimal consumer separately so a Full dependency cannot mask an accidental import.
+The consumer pins a generation and target manifest; ordinary compilation does not observe or install foreign code. Build and deployment artifacts have independent provenance. A generated package should own its wrapper and depend on Runtime and Core; release publication and detached mixed-consumer qualification remain design gates, not an installed-package claim. No merging source trees, copied shared modules, or implicit dependency substitution.
 
 Next · [Diagram index](README.md)

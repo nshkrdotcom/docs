@@ -1,5 +1,8 @@
 # Configuration standard — Snakepit and SnakeBridge
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)**
 
 Both products use the configuration ownership, resolution and lifetime rules in this document.
@@ -44,7 +47,7 @@ A setting with a host and guest counterpart is not two independently chosen defa
 
 ## 4. Default and alternative policy
 
-The following policy defaults govern the initial profile. Alternative policies are exposed only by a supporting qualified profile.
+The following policy defaults govern the proposed broader profiles; use the current source table below for the generated path. Alternative policies are exposed only by a supporting qualified profile.
 
 | Concern | Default | Allowed alternative and guard |
 |---|---|---|
@@ -59,7 +62,7 @@ The following policy defaults govern the initial profile. Alternative policies a
 | Environment and security | Explicit interpreter/provider, TLS for remote, no implicit install | Explicit bundled/installed distribution; explicit development loopback exception; approved alternative environments. |
 | Build | Strict required selection and namespace validation | Explicit optional omission / unverified stub policy. |
 
-Do not conflate defaults at different APIs. Pit `Request` owns the shared invocation default of 5,000 ms and maximum of 86,400,000 ms. Bridge Context uses 30,000 ms; distinct product conveniences are legitimate when Bridge forwards the explicit remaining duration rather than resetting it. Numeric defaults are policy values, not performance claims. Every public setting has a documented owner, unit, type, range, precedence, lifetime, redaction rule and ceiling relationship. Require positive bounded integers where appropriate; no magic `0`/`nil`/infinity without explicit semantics.
+Do not conflate defaults at different APIs. Pit `Request` owns the shared invocation default of 5,000 ms and maximum of 86,400,000 ms. Bridge Context uses the same 5,000 ms default; distinct product conveniences are legitimate when Bridge forwards the explicit remaining duration rather than resetting it. Numeric defaults are policy values, not performance claims. Every public setting has a documented owner, unit, type, range, precedence, lifetime, redaction rule and ceiling relationship. Require positive bounded integers where appropriate; no magic `0`/`nil`/infinity without explicit semantics.
 
 ## 5. Lifetimes and secrets
 
@@ -74,23 +77,40 @@ The owner-specific resolver tests cover missing/unknown/duplicate keys, type/uni
 
 The owning definitions and conformance cases establish this contract without an abstract configuration platform.
 
+## Current generated profile — owning inputs
+
+| Owner | Actual default / selection |
+| --- | --- |
+| Bridge Context and Core Request | 5,000 ms duration; 1–86,400,000 ms; `result_policy: :copy`; explicit executor. |
+| Bridge Direct | Explicit profile and custody; `channel: :stdio` default, optional verified local helper; Full requires `pool: false`. |
+| Launch | Exact six-field profile and schema-1 manifest pin; local trusted installation binding or approved remote profile. |
+| Guest | One serial ordinary slot, 10 s startup deadline; linked null TTL, no renewals. |
+| Independent adapter | Private record and namespace, explicit target containment, lease default 30,000 ms; local or approved agent route. |
+| Fixed-member Pool | Explicit ready members; one coordinator and bounded queue/reservations. |
+| Observer | Explicit acquisition inputs; default timeout 10,000 ms and output cap 1 MiB. |
+
+These controls are not interchangeable with generic attached Endpoint options or attached gRPC defaults. See [source baseline](current-state.md) and repository owning definitions.
+
 ## 7. Initial parameter defaults and constraints
+
+This table retains the broader attached / managed design envelope. The source-specific serial Guest defaults above take precedence for Linked Direct; do not treat the remaining design defaults as accepted current Guest options.
 
 | Setting / owner | Default or required input | Bound and lifetime |
 | --- | --- | --- |
 | Core invocation duration | 5,000 ms | Positive; at most 86,400,000 ms. One consumed budget for the complete invocation. |
-| Bridge Context invocation duration | 30,000 ms | Explicitly forwarded into Core; does not restart at a lower layer. |
+| Bridge Context invocation duration | 5,000 ms | Explicitly forwarded into Core; does not restart at a lower layer. |
 | Endpoint scope count | 1,024 | Per endpoint; refuse additional creation when full; no live eviction. |
 | Endpoint warmup and drain | 30,000 ms each | Separate finite administrative budgets, not new call budgets. |
 | Pool active reservations | Member count | Local accounting only; endpoint remains physical admission authority. |
 | Pool queue | 128 | Bounded waiting; explicit queue policy may refuse work. |
 | gRPC readiness | 5,000 ms | 1–30,000 ms; separate from invocation and lease. |
 | Session lease | 30,000 ms | 300–300,000 ms; host and guest must agree on effective value. |
-| Frame bytes | 8,388,608 | 4,096–8,388,608 including five-byte gRPC prefix; hard ceiling. |
+| Serial PG2 frame | 8,388,608 body bytes | Total 8,388,612 including the first length word; 1 MiB metadata cap. |
+| Attached gRPC frame | 8,388,608 | 4,096–8,388,608 including five-byte gRPC prefix and protobuf overhead. |
 | Host gRPC driver | Explicit host-wide setting | Driver supports frame minus prefix; no greater than 67,108,864 bytes in the selected profile. |
 | Guest RPC concurrency | 32 | 2–128; ingress capacity, not concurrent semantic admission. |
-| Systemd recovery inventory | 1,024 records | Active unresolved intents bounded; only positively retired records removed. |
-| Systemd reconciliation | 60,000 ms | Separate bounded provider command/reconciliation policy. |
+| Alternative Systemd design: recovery inventory | 1,024 records | Active unresolved intents bounded; only positively retired records removed. |
+| Alternative Systemd design: reconciliation | 60,000 ms | Separate bounded provider command/reconciliation policy. |
 | Observer acquisition | 10,000 ms; 1,048,576 output bytes | Bounded child process and recorded output; distinct from execution budget. |
 | Guest distribution / trust | Bundled / trusted FFI | Installed and constrained service profiles explicitly selected; remote TLS mandatory. |
 | Environment | Explicit interpreter or Resolution | Child-only overrides; no ambient import-affecting fallback. |

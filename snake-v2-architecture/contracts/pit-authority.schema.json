@@ -21,7 +21,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -106,7 +106,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -202,7 +202,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -225,7 +225,7 @@
           "type": "object",
           "properties": {
             "target": {
-              "$ref": "pit-core.schema.json#/$defs/Target"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Target"
             },
             "owner_nonce": {
               "type": "string",
@@ -273,7 +273,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -296,7 +296,7 @@
           "type": "object",
           "properties": {
             "owner_session": {
-              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/OwnerSession"
             }
           },
           "required": [
@@ -339,7 +339,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -362,7 +362,7 @@
           "type": "object",
           "properties": {
             "owner_session": {
-              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/OwnerSession"
             },
             "renewal_seq": {
               "type": "string",
@@ -403,7 +403,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -426,7 +426,7 @@
           "type": "object",
           "properties": {
             "owner_session": {
-              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/OwnerSession"
             },
             "renewal_seq": {
               "type": "string",
@@ -475,7 +475,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -498,7 +498,7 @@
           "type": "object",
           "properties": {
             "owner_session": {
-              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/OwnerSession"
             }
           },
           "required": [
@@ -533,7 +533,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -599,7 +599,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -622,12 +622,12 @@
           "type": "object",
           "properties": {
             "target": {
-              "$ref": "pit-core.schema.json#/$defs/Target"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Target"
             },
             "owner_session": {
               "oneOf": [
                 {
-                  "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+                  "$ref": "design-baseline/pit-core.schema.json#/$defs/OwnerSession"
                 },
                 {
                   "type": "null"
@@ -635,7 +635,7 @@
               ]
             },
             "request": {
-              "$ref": "pit-core.schema.json#/$defs/Request"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Request"
             }
           },
           "required": [
@@ -672,7 +672,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -695,7 +695,7 @@
           "type": "object",
           "properties": {
             "outcome": {
-              "$ref": "pit-core.schema.json#/$defs/Outcome"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Outcome"
             }
           },
           "required": [
@@ -738,7 +738,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -761,13 +761,13 @@
           "type": "object",
           "properties": {
             "target": {
-              "$ref": "pit-core.schema.json#/$defs/Target"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Target"
             },
             "owner_session": {
-              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/OwnerSession"
             },
             "request": {
-              "$ref": "pit-core.schema.json#/$defs/Request"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Request"
             }
           },
           "required": [
@@ -804,7 +804,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -827,7 +827,7 @@
           "type": "object",
           "properties": {
             "scope": {
-              "$ref": "pit-core.schema.json#/$defs/Scope"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Scope"
             }
           },
           "required": [
@@ -870,7 +870,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -893,16 +893,16 @@
           "type": "object",
           "properties": {
             "target": {
-              "$ref": "pit-core.schema.json#/$defs/Target"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Target"
             },
             "owner_session": {
-              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/OwnerSession"
             },
             "request": {
-              "$ref": "pit-core.schema.json#/$defs/Request"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Request"
             },
             "scope": {
-              "$ref": "pit-core.schema.json#/$defs/Scope"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Scope"
             }
           },
           "required": [
@@ -940,7 +940,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -963,7 +963,7 @@
           "type": "object",
           "properties": {
             "outcome": {
-              "$ref": "pit-core.schema.json#/$defs/Outcome"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Outcome"
             }
           },
           "required": [
@@ -1006,7 +1006,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1029,21 +1029,21 @@
           "type": "object",
           "properties": {
             "target": {
-              "$ref": "pit-core.schema.json#/$defs/Target"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Target"
             },
             "owner_session": {
-              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/OwnerSession"
             },
             "request": {
-              "$ref": "pit-core.schema.json#/$defs/Request"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Request"
             },
             "scope": {
-              "$ref": "pit-core.schema.json#/$defs/Scope"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Scope"
             },
             "handles": {
               "type": "array",
               "items": {
-                "$ref": "pit-core.schema.json#/$defs/Handle"
+                "$ref": "design-baseline/pit-core.schema.json#/$defs/Handle"
               },
               "minItems": 1,
               "maxItems": 10000
@@ -1085,7 +1085,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1108,7 +1108,7 @@
           "type": "object",
           "properties": {
             "outcome": {
-              "$ref": "pit-core.schema.json#/$defs/Outcome"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Outcome"
             }
           },
           "required": [
@@ -1151,7 +1151,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1174,7 +1174,7 @@
           "type": "object",
           "properties": {
             "target": {
-              "$ref": "pit-core.schema.json#/$defs/Target"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Target"
             }
           },
           "required": [
@@ -1209,7 +1209,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1232,7 +1232,7 @@
           "type": "object",
           "properties": {
             "observation": {
-              "$ref": "pit-core.schema.json#/$defs/Observation"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Observation"
             }
           },
           "required": [
@@ -1275,7 +1275,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1298,7 +1298,7 @@
           "type": "object",
           "properties": {
             "target": {
-              "$ref": "pit-core.schema.json#/$defs/Target"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Target"
             },
             "last_revision": {
               "oneOf": [
@@ -1353,7 +1353,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1376,7 +1376,7 @@
           "type": "object",
           "properties": {
             "observation": {
-              "$ref": "pit-core.schema.json#/$defs/Observation"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Observation"
             }
           },
           "required": [
@@ -1419,7 +1419,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1442,12 +1442,12 @@
           "type": "object",
           "properties": {
             "target": {
-              "$ref": "pit-core.schema.json#/$defs/Target"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Target"
             },
             "owner_session": {
               "oneOf": [
                 {
-                  "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+                  "$ref": "design-baseline/pit-core.schema.json#/$defs/OwnerSession"
                 },
                 {
                   "type": "null"
@@ -1509,7 +1509,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1579,7 +1579,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1602,12 +1602,12 @@
           "type": "object",
           "properties": {
             "target": {
-              "$ref": "pit-core.schema.json#/$defs/Target"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Target"
             },
             "owner_session": {
               "oneOf": [
                 {
-                  "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+                  "$ref": "design-baseline/pit-core.schema.json#/$defs/OwnerSession"
                 },
                 {
                   "type": "null"
@@ -1662,7 +1662,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1690,7 +1690,7 @@
                   "const": "known"
                 },
                 "outcome": {
-                  "$ref": "pit-core.schema.json#/$defs/Outcome"
+                  "$ref": "design-baseline/pit-core.schema.json#/$defs/Outcome"
                 }
               },
               "required": [
@@ -1751,7 +1751,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1809,7 +1809,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1875,7 +1875,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -1941,7 +1941,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2007,7 +2007,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2074,7 +2074,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2140,7 +2140,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2207,7 +2207,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2273,7 +2273,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2347,7 +2347,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2413,7 +2413,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2498,7 +2498,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2569,7 +2569,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2621,7 +2621,7 @@
               "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
             },
             "outcome": {
-              "$ref": "pit-core.schema.json#/$defs/Outcome"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Outcome"
             }
           },
           "required": [
@@ -2661,7 +2661,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2727,7 +2727,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2814,7 +2814,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2875,7 +2875,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "authority_id": {
           "type": "string",
@@ -2929,7 +2929,7 @@
           ]
         },
         "error": {
-          "$ref": "pit-core.schema.json#/$defs/Error"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Error"
         }
       },
       "required": [

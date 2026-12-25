@@ -1,5 +1,8 @@
 # Foundational refinement: semantic contracts and ecosystem composition
 
+> **Status:** original December 19 design amendment with current-source corrections. See the [current source baseline](../current-state.md) for the actual December 24 implementation and qualification boundaries; retain the design targets beyond that subset.
+
+
 **[D-43–49 · Foundation freeze](../foundation-freeze.md)** · Dedicated local Sub Direct copied calls rely on installed catalog approval. The per-request Evidence and Grant flow below applies to dynamic authorization. Concurrent sessions use independent exchange and lane limits.
 
 
@@ -32,13 +35,13 @@ Resolution, observations and recipes remain build-side evidence. `Compiler.Opera
 
 ```mermaid
 flowchart TD
-    Resolve[Explicit resolution and evidence] --> Front[Trusted language frontend]
-    Front --> IR[Canonical boundary operation IR]
-    IR --> Plan[Selection and pinned reviewed plan]
-    Plan --> Elixir[Elixir source and typespecs]
-    Plan --> Native[Native dispatch or export table]
-    Plan --> Docs[Docs and coverage]
-    Plan --> Manifest[Generation and artifact manifest]
+    Resolve["Explicit resolution and evidence"] --> Front["Trusted language frontend"]
+    Front --> IR["Canonical boundary operation IR"]
+    IR --> Plan["Selection and pinned reviewed plan"]
+    Plan --> Elixir["Elixir source and typespecs"]
+    Plan --> Native["Native dispatch or export table"]
+    Plan --> Docs["Docs and coverage"]
+    Plan --> Manifest["Generation and artifact manifest"]
 ```
 
 The IR is not a universal source AST. Python descriptors, omissions, ordered kwargs and unknown evidence remain language specific; Rust owns concrete signatures and native ownership. The current subset is bounded dynamic Python module calls and owned Rust scalar calls. No promise of complete generic specialization, rich records, resource type lowering or safe automatic Python reflection. Contract-bound generated receiver routes stay blocked in the ledger until scoped receiver authority is defined and qualified. Dynamic trusted Python retains its separate scope semantics.

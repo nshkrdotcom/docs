@@ -4,49 +4,66 @@
 
 ## 1. Authority placement and guest placement
 
-Snakepit separates logical execution identity, BEAM authority placement, foreign transport and operating-system custody. A foreign guest may reside on a different host without moving the BEAM authority that admits and settles its work.
+**Current source.** Execution authority, foreign transport and native custody are independent. Remote custody is not remote BEAM execution.
+
+```mermaid
+flowchart LR
+    subgraph BEAM["Controller BEAM"]
+        C["Context and selected executor"] --> E["Worker.Guest"]
+        E --> A["Custody adapter"]
+    end
+    A -->|Linked| L["Local Sub session and guardian"]
+    A -->|Local Independent| I["Local SubInd connection and guardian"]
+    A -->|Remote Independent| R["SubInd controller connection"]
+    R -->|authenticated custody protocol| AG["Native agent on target host"]
+    AG --> G3["Target guardian and guest"]
+    L --> G1["Local guest"]
+    I --> G2["Local independent guest"]
+```
+
+A pinned route contains a portable Target and effect-local executor options. `Target.node = :local` does not identify the foreign host. The agent address, credentials and approved profile are deployment/custody configuration. For named local services only, an explicit `Runtime.Ref` resolves the Registry. Attached gRPC has a separate operator-owned lifecycle.
+
+| Dimension | Current serial source | Separate or future profile |
+| --- | --- | --- |
+| BEAM execution authority | Local pinned Guest; optional explicit fixed-member selection | Named Runtime / attached Endpoint; future authenticated remote authority |
+| Guest transport | PG2 over stdio; optional local IPC | Attached gRPC protocol 1, compatible externally supplied server; additional negotiated carriers |
+| Guest custody | Sub Linked or SubInd local/remote | Attached external ownership; alternative verified providers and future custody transfer |
+| Work acceptance | Bounded synchronous invocation and scoped resources | Separate copied-value Jobs implementation; future durable semantic jobs and distributed work |
 
 ```mermaid
 flowchart TD
-    subgraph Host[Local BEAM authority]
-        T[Portable Target] --> X[Executor]
-        Ref[Explicit Runtime.Ref] --> X
-        X --> R[Service resolution]
-        R -->|Direct| E[Endpoint]
-        R -->|Pooled| P[Pool]
-        P --> E
-        E --> B[Binding]
-    end
-    B <-->|Authenticated foreign protocol| G[Guest on local or network host]
-    L[Lifecycle if owned] -. verified containment .-> G
+    A["Attempt"] --> B{Positive non-dispatch?}
+    B -->|yes| R["Rejected"]
+    B -->|no or uncertain| T{Matching valid terminal evidence?}
+    T -->|yes| C["Completed; assess value / error"]
+    T -->|no| U["Unknown; never replay automatically"]
+    C --> S["Separate session reuse / publication decision"]
+    U --> S
+    R --> S
+    S --> K{Original custody cleanup confirmed?}
+    K -->|yes| F["Retire original obligation"]
+    K -->|no| H["Retain uncertainty and capacity debt as applicable"]
 ```
 
-`Target` consists of a logical authority, selector and BEAM placement label. The standard local Executor supports `:local`. `Runtime.Ref` selects the local Registry; a resolved service or binding handle belongs to its local effect owner. Guest addresses and channel credentials belong to Binding configuration. A placement label is neither a network address nor a credential.
+The outcome is not a custody receipt. A known completed call remains completed when its delivery or later cleanup fails. Independent recovery can re-establish management authority for the original domain but cannot reconstruct an interrupted result. See [current baseline](../current-state.md).
 
-| Dimension | Local profile | Future profile |
-| --- | --- | --- |
-| BEAM execution authority | Local, explicitly resolved Runtime and Service. | Authenticated remote authority resolution and ingress. |
-| Guest transport | Unary gRPC or a compatible explicitly configured Binding. | Additional transports under their own negotiated contracts. |
-| Guest custody | External attachment or verified Systemd-owned containment. | Additional providers or qualified custody transfer. |
-| Work acceptance | Bounded synchronous invocation, scoped resources and [local durable jobs](../local-jobs.md). | Multi-host job ownership and recovery. |
-
-The dimensions are independent. A network guest is not a distributed BEAM service; a distributed BEAM service does not require durable jobs. The [functional core](12_functional_core.md) defines the common data and ports.
+**Extended failure and distribution design.** Sections 2–7 preserve portable identity, attached Binding loss and the future multi-BEAM authority protocol. Where those diagrams show a leased gRPC Binding, they refer to the attached profile, not the current linked stdio runtime.
 
 ## 2. Identity, authority and correlation
 
 ```mermaid
 flowchart TD
-    A[Logical authority and epoch] --> W[Worker and incarnation]
-    W --> S[Current binding and leased session]
-    S --> I[Request and attempt correlation]
-    S --> R[Scope and generation]
-    O[Original authorized owner] --> R
-    R --> H[Handle identity and kind]
-    I --> P[Resource publication correlation]
+    A["Logical authority and epoch"] --> W["Worker and incarnation"]
+    W --> S["Current binding and leased session"]
+    S --> I["Request and attempt correlation"]
+    S --> R["Scope and generation"]
+    O["Original authorized owner"] --> R
+    R --> H["Handle identity and kind"]
+    I --> P["Resource publication correlation"]
     O --> P
     R --> P
-    T[Trace and spans] -. diagnostic causality .-> I
-    V[Observation token and sequence] -. advisory identity .-> W
+    T["Trace and spans"] -. diagnostic causality .-> I
+    V["Observation token and sequence"] -. advisory identity .-> W
 ```
 
 | Identity | Contract |
@@ -89,17 +106,17 @@ The pure Attempt reducer makes settlement decisions from correlated evidence; En
 
 ```mermaid
 flowchart TD
-    E[Guest or transport evidence] --> S[Endpoint physical settlement]
-    S --> V[Execution outcome]
+    E["Guest or transport evidence"] --> S["Endpoint physical settlement"]
+    S --> V["Execution outcome"]
     S --> R{Committed resource result?}
-    R -->|yes| P[Original-owner publication]
-    R -->|no| D[Ordinary caller delivery]
+    R -->|yes| P["Original-owner publication"]
+    R -->|no| D["Ordinary caller delivery"]
     P -->|Confirmed| D
-    P -->|Unresolved| Q[Retire affected session]
-    C[Caller deadline or abandonment] -. bounds .-> D
+    P -->|Unresolved| Q["Retire affected session"]
+    C["Caller deadline or abandonment"] -. bounds .-> D
     C -. bounds .-> P
-    Q --> F[Revoke resource usability]
-    F --> K[Logical cleanup or custody resolution]
+    Q --> F["Revoke resource usability"]
+    F --> K["Logical cleanup or custody resolution"]
 ```
 
 Physical settlement, publication, caller delivery and cleanup are separate facts. A caller can receive unknown delivery while Endpoint has a completed physical outcome. A known result cannot become positive non-dispatch because an intermediary lost it. A caller deadline, dead task or lost reply never proves execution stopped. A late matching terminal may establish safety-relevant facts without changing a settled caller response. No revoked scope or handle is revived by late evidence.
@@ -138,19 +155,19 @@ Idle loss withdraws readiness and revokes session-bound routes. Active loss addi
 
 ```mermaid
 flowchart TD
-    Loss[Binding loss or withdrawn authority] --> Revoke[Withdraw admission and revoke affected routes]
+    Loss["Binding loss or withdrawn authority"] --> Revoke["Withdraw admission and revoke affected routes"]
     Revoke --> Resolve{Positive clean handoff established?}
-    Resolve -->|yes| Claim[Authorize fresh session and route epoch]
-    Resolve -->|no| Hold[Retain unsafe or unresolved obligations]
+    Resolve -->|yes| Claim["Authorize fresh session and route epoch"]
+    Resolve -->|no| Hold["Retain unsafe or unresolved obligations"]
     Hold --> Replacement{Verified different incarnation?}
     Replacement -->|yes| Claim
     Replacement -->|no| Recover{Qualified positive recovery established?}
-    Recover -->|no| Block[Unavailable or quarantined]
+    Recover -->|no| Block["Unavailable or quarantined"]
     Recover -->|yes| Claim
     Claim --> Cust{Owned Endpoint?}
     Cust -->|yes| Check{Current custody and launch-bound peer proof?}
     Check -->|no| Block
-    Check -->|yes| Ready[Negotiate, evaluate readiness and warmup]
+    Check -->|yes| Ready["Negotiate, evaluate readiness and warmup"]
     Cust -->|no| Ready
 ```
 
@@ -162,13 +179,13 @@ An attached Endpoint can withdraw its session and local access, but cannot claim
 
 ```mermaid
 flowchart LR
-    C[Caller and delivery] --> P[Pool queue and selection]
-    P --> E[Endpoint admission and settlement]
-    E --> B[Binding and session]
-    B --> G[Guest execution and heap]
-    E -. owned authority .-> L[Lifecycle]
-    L --> M[Containment provider]
-    L --> S[Durable custody store]
+    C["Caller and delivery"] --> P["Pool queue and selection"]
+    P --> E["Endpoint admission and settlement"]
+    E --> B["Binding and session"]
+    B --> G["Guest execution and heap"]
+    E -. owned authority .-> L["Lifecycle"]
+    L --> M["Containment provider"]
+    L --> S["Durable custody store"]
 ```
 
 Each domain owns its own state and evidence. Loss of an upstream process does not prove that downstream effects ceased. Loss of a transport does not establish guest cleanup. Loss of a custody process does not remove a durable launch obligation.
@@ -198,39 +215,39 @@ The caller-facing error, physical attempt status, local eligibility, unresolved 
 
 ```mermaid
 flowchart TD
-    Peer[Authenticated peer] --> Envelope{Supported frame protocol?}
+    Peer["Authenticated peer"] --> Envelope{Supported frame protocol?}
     Envelope -->|yes| Body{Supported body and fence contract?}
     Body -->|yes| Caps{Capability schema and required guarantees?}
-    Caps -->|yes| Session[Authorized session and limits]
-    Session --> Ready[Endpoint readiness and admission]
-    Desc[Installed definition ABI] --> Host[Host semantic and generation checks]
+    Caps -->|yes| Session["Authorized session and limits"]
+    Session --> Ready["Endpoint readiness and admission"]
+    Desc["Installed definition ABI"] --> Host["Host semantic and generation checks"]
     Host --> Ready
-    Envelope -->|no| Deny[Reject without execution]
+    Envelope -->|no| Deny["Reject without execution"]
     Body -->|no| Deny
     Caps -->|no| Deny
 ```
 
 Envelope, body, capabilities, operation namespaces, native Python descriptor ABI, artifact approval and persistent custody formats are independently identified contracts. Protobuf schema compatibility does not establish body or Python semantic compatibility. Authenticated negotiation establishes a supported combination before readiness. Each operation is still subject to its namespace, trust, bounds, scope and capability checks.
 
-The guest gRPC profile requires PG2 framing and supported `snakepit.future/1` capability data. Python operation namespace `snakebridge.python/2` and descriptor ABI 2 identify separate semantic boundaries. Compatible product releases may share these contracts. Unsupported profiles are rejected; a later negotiated combination must preserve closed authority-bearing shapes, value domains, correlation and bounded limits. Persistent records retain their original identity under compatible readers. See [Wire protocol and compatibility](10_wire_and_compatibility.md) and [Interfaces](../interfaces.md).
+The proposed unified guest gRPC profile requires PG2 framing; the present attached channel uses its separate protocol-1 JSON envelope and does not ship a Bridge server. The serial PG2 hello validates the required serial capability set. `snakepit.future/1` capability data belongs to the broader attached/future design; it is not evidence of implemented concurrent or streaming lanes. Python operation namespace `snakebridge.python/2` and descriptor ABI 2 identify separate semantic boundaries. Compatible product releases may share these contracts. Unsupported profiles are rejected; a later negotiated combination must preserve closed authority-bearing shapes, value domains, correlation and bounded limits. Persistent records retain their original identity under compatible readers. See [Wire protocol and compatibility](10_wire_and_compatibility.md) and [Interfaces](../interfaces.md).
 
 ## 7. Future distributed BEAM authority
 
 ```mermaid
 flowchart TD
-    subgraph A[BEAM A: caller authority]
-        C[Application or Bridge Runtime] --> X[Placement-aware Executor]
-        X --> O[Caller-side owner-session adapter]
+    subgraph A["BEAM A: caller authority"]
+        C["Application or Bridge Runtime"] --> X["Placement-aware Executor"]
+        X --> O["Caller-side owner-session adapter"]
     end
-    subgraph B[BEAM B: execution authority]
-        I[Authenticated remote Service ingress] --> R[Local Service resolution]
-        R -->|Direct| E[Endpoint]
-        R -->|Pool| P[Local Pool]
+    subgraph B["BEAM B: execution authority"]
+        I["Authenticated remote Service ingress"] --> R["Local Service resolution"]
+        R -->|Direct| E["Endpoint"]
+        R -->|Pool| P["Local Pool"]
         P --> E
-        E --> T[Binding]
+        E --> T["Binding"]
     end
     O <-->|Versioned inter-BEAM owner protocol| I
-    T <-->|Foreign guest protocol| G[Guest]
+    T <-->|Foreign guest protocol| G["Guest"]
 ```
 
 The distributed synchronous profile extends the effectful Executor resolution and Service ingress across BEAM nodes. Core data, Attempt settlement, scope identity and the Binding contract retain their meaning. The remote authority resolves its own local Service, associates an authenticated remote owner session with the original caller, and admits the operation at the owning Endpoint. Process-local values and confirmation closures never cross the node boundary. Guest transport and Python ABI remain independent of this inter-BEAM protocol.

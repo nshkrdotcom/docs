@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Jobs durable service DTOs",
+  "description": "Proposed target contract for the implementation; semantic checks and byte limits in the design documents remain mandatory. Not a qualified implementation.",
+  "$defs": {
+    "Intent": {
+      "type": "object",
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "submission_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "operation": {
+          "oneOf": [
+            {
+              "$ref": "pit-core.schema.json#/$defs/Invocation"
+            },
+            {
+              "$ref": "pit-core.schema.json#/$defs/Operation"
+            }
+          ]
+        },
+        "release_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "requirements": {
+          "oneOf": [
+            {
+              "$ref": "pit-core.schema.json#/$defs/Requirements"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "policy_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "approval_timing": {
+          "enum": [
+            "submit",
+            "dispatch",
+            "both"
+          ]
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "intent_digest": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "store_id",
+        "submission_key",
+        "operation",
+        "release_id",
+        "requirements",
+        "policy_id",
+        "approval_timing",
+        "budget_ms",
+        "trace",
+        "request_id",
+        "intent_digest"
+      ],
+      "additionalProperties": false
+    },
+    "Receipt": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "store_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "submission_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "intent_digest": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "accepted_at_utc_ms": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "retention_until_utc_ms": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        }
+      },
+      "required": [
+        "job_id",
+        "store_id",
+        "submission_key",
+        "intent_digest",
+        "request_id",
+        "trace",
+        "accepted_at_utc_ms",
+        "retention_until_utc_ms",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "Claim": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "store_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "attempt_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "runner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "runner_fence": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "claim_fence": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "release_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "remaining_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "intent": {
+          "$ref": "#/$defs/Intent"
+        }
+      },
+      "required": [
+        "job_id",
+        "store_id",
+        "attempt_id",
+        "runner_id",
+        "runner_fence",
+        "claim_fence",
+        "release_id",
+        "remaining_ms",
+        "intent"
+      ],
+      "additionalProperties": false
+    },
+    "Job": {
+      "type": "object",
+      "properties": {
+        "receipt": {
+          "$ref": "#/$defs/Receipt"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "cancel_requested",
+            "cancelled",
+            "completed",
+            "rejected",
+            "unknown",
+            "expired"
+          ]
+        },
+        "release_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "attempt_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runner_fence": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "claim_fence": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "oneOf": [
+            {
+              "$ref": "pit-core.schema.json#/$defs/Outcome"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "receipt",
+        "state",
+        "release_id",
+        "revision",
+        "attempt_id",
+        "runner_fence",
+        "claim_fence",
+        "outcome"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/$defs/Intent"
+}

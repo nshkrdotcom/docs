@@ -1,5 +1,8 @@
 # D-27 through D-34 · Decisions before building Direct
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](execution-authority.md)**
 
 [First build](initial-build.md) · [Rust architecture](native-rust.md) · [Decision record](decisions.md) · [Consumer gates](20261219/acceptance.md)

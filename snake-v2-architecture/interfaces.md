@@ -1,5 +1,8 @@
 # Interfaces and contract identities
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
 **[D-43–49 · Foundation freeze](foundation-freeze.md)** · Core.Session defines optional async service and binding ports, negotiation, exchange identity and delivery tokens. The synchronous service and unary gRPC examples below cover the serial profile.
 
 
@@ -7,7 +10,7 @@
 
 [Architecture](README.md) · [Architecture contracts](decisions.md) · [Diagram atlas](diagrams/README.md)
 
-This specification defines the data, effect and compatibility boundaries of Snakepit and SnakeBridge. The persistent Python profile uses one local BEAM routing authority, authenticated unary gRPC, exclusive guest sessions, serial managed execution and scoped resources. Guest placement is independent of BEAM authority placement. The same neutral contracts serve direct invocation and optional pooled selection.
+This specification defines the data, effect and compatibility boundaries of Snakepit and SnakeBridge. The current generated Python and Rust profile uses a pinned serial Worker.Guest, PG2 over stdio or selected local IPC, and explicit Sub custody. The separate attached gRPC profile uses an independently supplied service; remote BEAM authority is future design. Guest placement is independent of BEAM authority placement. The same neutral contracts serve direct invocation and optional pooled selection.
 
 The [multilingual planner](20261219/generation.md) owns selection, operation contracts and coverage. Python ABI 2 specifics below apply to Python only. The Rust copied-value ABI uses typed dispatch.
 
@@ -34,7 +37,8 @@ Snakepit owns the neutral wire SDKs and binding contracts. Bridge supplies the P
 
 | Contract | Identifier | Interpretation |
 | --- | --- | --- |
-| Authority | `PA1` | Authenticated authority exchange, control and observations |
+| Authority (future) | `PA1` | Proposed authenticated remote-BEAM authority exchange, control and observations |
+| Attached gRPC | protocol `1`, `snakepit.body/3` | Separate attached JSON/protobuf channel; not serial PG2 |
 | Serial guest | `PG2` | Framed metadata and raw bytes, binding fences and negotiated session lifetime |
 | Future capability namespace | `snakepit.future/1` | Capability description and required guarantees |
 | Python operation namespace | `snakebridge.python/2` | Python semantic operations advertised by the guest |
@@ -43,20 +47,20 @@ Snakepit owns the neutral wire SDKs and binding contracts. Bridge supplies the P
 | Compiler | `snakebridge.compiler/4` | Binding planning and emission semantics |
 | Plan encoding | `snakebridge.plan.etf/2` | Deterministic ETF identity encoding |
 | Generation manifest | `snakebridge.generation/2` | Immutable artifact, identity and integrity record |
-| Systemd intent | `snakepit.systemd.intent/1` | Persistent owned-launch record format |
-| Systemd identity algorithm | `etf-sha256/1` | Original containment identity derivation |
+| Alternative Systemd intent (design) | `snakepit.systemd.intent/1` | Persistent owned-launch record format |
+| Alternative Systemd identity algorithm (design) | `etf-sha256/1` | Original containment identity derivation |
 
 Each identity governs its own boundary. Product release numbers, deployment approval, observation provenance and custody authority are independent. The initial design requires exact body and descriptor ABI compatibility and a supported custody reader. Compatible releases preserve the meaning of a contract identity and the original identities of existing custody obligations. See [wire compatibility](diagrams/10_wire_and_compatibility.md) and [lifetime and compatibility contracts](evolution-contracts.md).
 
 ## 3. Neutral execution ports
 
-`Snakepit.Core` defines the ports; implementations perform effects. The Core depends on neither service discovery, transport, OTP process topology nor Python. Its portable values and pure reducers are shared by all execution profiles.
+`Snakepit.Core` defines the ports; implementations perform effects. The Core portable data and reducers depend on neither service discovery, transport, OTP process topology nor Python. The same Mix app contains the explicitly effectful `Snakepit.Inbox` utility; it starts no authority service. Its portable values and pure reducers are shared by all execution profiles.
 
 ### Executor and Service
 
 Only invoke/3 is required of a Core.Executor. A local backend selector can use a borrowed executor without a service handle, listener, worker identity or scope. Open, close and release form one optional executor group. Describe and subscription form a separate group. Resource-dependent requests must reject missing support before effects. The service column describes the stronger persistent worker and pool contract.
 
-`Core.Executor` resolves a portable `Target` under explicit host policy. `Core.Service` operates on an effect-local service handle resolved at the owning authority. An Endpoint and a Pool implement the same service interface.
+`Core.Executor` resolves a portable `Target` under explicit host policy. `Core.Service` operates on an effect-local service handle resolved at the owning authority. The generic Endpoint and Pool implement the Service interface; the current pinned `Worker.Guest` implements Executor directly without a Runtime resolver.
 
 A runtime may host several named pools. To change member selection alone,
 supply a pure `Pool.Policy`. To replace queuing, fairness or dispatch, register
@@ -101,14 +105,14 @@ Hello supplies worker and incarnation identity, capabilities and the binding-spe
 
 ```mermaid
 flowchart TD
-    C[Host or Bridge Context] --> X[Core Executor]
-    X --> R[Authority resolver]
-    R -->|Direct Service| E[Endpoint]
-    R -->|Pool Service| P[Pool]
+    C["Host or Bridge Context"] --> X["Core Executor"]
+    X --> R["Authority resolver"]
+    R -->|Direct Service| E["Endpoint"]
+    R -->|Pool Service| P["Pool"]
     P --> E
-    E --> B[Core Binding]
-    B --> G[Foreign guest]
-    E -. fenced facts .-> A[Core Attempt reducer]
+    E --> B["Core Binding"]
+    B --> G["Foreign guest"]
+    E -. fenced facts .-> A["Core Attempt reducer"]
     A -. effect intents .-> E
 ```
 
@@ -175,9 +179,9 @@ The guest lease distinguishes clean voluntary close from involuntary loss or uns
 
 ## 6. Owned lifecycle and custody
 
-Owned readiness requires current exclusive custody authority, a durable original launch intent, a verified containment receipt and authenticated proof that the executing peer belongs to that launch. An attached session grants no authority over the operating system process. Lifecycle owns custody and the launch credential; Binding establishes peer proof; Endpoint owns readiness and admission.
+Owned readiness requires matching current custody and execution identity. The linked serial Guest verifies original VM-bound Sub custody without durable recovery intent. Independent requires an exclusive persisted original launch intent before prepare, matching native custody and verified guest readiness. Attached sessions do not confer OS ownership. The separate generic owned-provider design below additionally specifies launch-bound peer proof. An attached session grants no authority over the operating system process. Lifecycle owns custody and the launch credential; Binding establishes peer proof; Endpoint owns readiness and admission.
 
-The Systemd provider uses the system manager and unified cgroup v2. Its fresh launch credential is provisioned through `LoadCredential=snakepit-launch-proof:<private source>`; the durable intent contains only the nonsecret reference. The owned Hello proof is HMAC-SHA256 over the ordered UTF-8 fields `launch_challenge`, `worker_id`, `incarnation_id`, `session_id`, each prefixed by its unsigned 32-bit big-endian byte length. The proof is encoded as lowercase hexadecimal and bound to the current claim. Channel authentication and launch proof are both required. Credential isolation and the trusted containment provider are part of the deployment trust boundary.
+The retained alternative Systemd provider design uses the system manager and unified cgroup v2; it is not the current Sub implementation. Its fresh launch credential is provisioned through `LoadCredential=snakepit-launch-proof:<private source>`; the durable intent contains only the nonsecret reference. The owned Hello proof is HMAC-SHA256 over the ordered UTF-8 fields `launch_challenge`, `worker_id`, `incarnation_id`, `session_id`, each prefixed by its unsigned 32-bit big-endian byte length. The proof is encoded as lowercase hexadecimal and bound to the current claim. Channel authentication and launch proof are both required. Credential isolation and the trusted containment provider are part of the deployment trust boundary.
 
 The `snakepit.systemd.intent/1` record is an immutable, bounded, uncompressed safe ETF map with an explicit `etf-sha256/1` identity algorithm. It captures the original manager domain, store namespace, intent ID, unit, control group/root, nonsecret credential reference, account, command, working directory, environment file and resource limits. A complete durable record precedes launch. Recovery uses the original recorded identity, not current desired topology or new identity defaults. Positive absence and current exclusive authority precede durable retirement. Unknown records remain unresolved; they cannot be silently discarded or adopted.
 
@@ -185,7 +189,7 @@ The [owned containment and custody specification](diagrams/09_owned_custody.md) 
 
 ## 7. Wire and Python semantic ABI
 
-The gRPC profile authenticates every RPC and carries the same complete PG2 or PA1 frame as the stream carriers. Check authority and session identity, trace and remaining budget. See the [wire specification](diagrams/10_wire_and_compatibility.md).
+The current attached gRPC extension uses protocol 1 and `snakepit.body/3` JSON in its protobuf Frame, with tagged base64 bytes. It is distinct from serial PG2. The proposed unified PG2/PA1 gRPC profiles authenticate every RPC and carry complete corresponding frames with carrier overhead accounted separately. Check authority and session identity, trace and remaining budget. See the [wire specification](diagrams/10_wire_and_compatibility.md).
 
 Python ABI 2 uses the `snakebridge.python/2` operation namespace and explicit descriptor ABI. Python values are layered over neutral tagged values; Core does not interpret Python extensions.
 

@@ -2,6 +2,56 @@
 
 [Diagram atlas](README.md) · [Architecture](../README.md) · [D-09](../decisions.md#d-09-owned-custody-requires-positive-containment-and-exclusive-authority) · [Interfaces](../interfaces.md)
 
+## Current source — Sub-backed custody boundary
+
+```mermaid
+flowchart TD
+    H["Host approves exact target and provider"] --> E["Snakepit Worker.Guest"]
+    E --> A{Custody policy}
+    A -->|Linked| L["snakepit_sub / Sub"]
+    L --> V["Original VM witness and native Direct guardian"]
+    A -->|Independent| I["snakepit_sub_ind / SubInd"]
+    I --> D["Private persisted original intent"]
+    I --> N["Local guardian or remote native agent route"]
+    V --> F["Foreign workload"]
+    N --> G["Original independent workload"]
+    F --> Q["Original-domain cleanup evidence"]
+    G --> Q
+```
+
+Linked has no durable launch record, no Independent lease or reattachment. The guardian follows the original VM and proves the requested containment within platform limits. Snakepit requires group containment on Linux and Job containment on Windows for this linked adapter; escaped Linux processes remain outside the process-group guarantee. Generic Sub can also offer root-only ownership, which is not equivalent. The selected adapter translates evidence, not foreign semantics.
+
+```mermaid
+sequenceDiagram
+    participant E as Worker.Guest / Independent adapter
+    participant R as Private local intent
+    participant S as SubInd / native authority
+    participant G as Original workload
+    E->>S: Plan exact identity and START bytes
+    E->>R: Exclusively persist anchor, raw bytes and claim; sync
+    E->>S: Prepare original reservation
+    E->>S: Connect with original claim
+    E->>S: START once
+    S->>G: Launch approved target
+    E->>S: Observe custody; establish PG2 session and renew
+    Note over E,S: After controller loss, inspect and reclaim original identity; no new START
+    E->>S: Terminate / reconcile original domain
+    S-->>E: Matching confirmed cleanup or unresolved evidence
+    alt Confirmed
+        E->>R: Sync matching terminal proof
+        E->>S: Forget local handle / registration
+        E->>R: Retire local intent
+    else Unresolved
+        E->>R: Retain intent; refuse replacement
+    end
+```
+
+The Independent adapter's `Snakepit.Managed.Intent` stores a bounded private JSON record (anchor, exact raw launch bytes, claim, TTL, containment, deployment and release) with appended synced confirmation. The provider's own native inventory remains authoritative; forgetting the local handle does not delete the native terminal catalog. Local/remote records preserve original route, namespace, session and containment. Reclaim never restores interrupted computation or old handles. Exact Sub internals remain in Sub; see Pit `guides/custody_port.md` and Sub `docs/maintenance.md`.
+
+---
+
+**Retained alternative owned-provider design (Systemd).** Sections 1–7 below describe the generic attached/owned distinction and a possible Systemd implementation, including its proposed durable schema and authentication. This provider is not present in the inspected repositories. Its record format, cgroup operations, launch proof and manager-domain locks are not the Sub/SubInd contract or current deployment instructions.
+
 ## 1. Ownership and authority
 
 Snakepit supports owned and attached workers. Ownership determines who may launch, control and reclaim the operating-system containment. Both modes use the same authenticated execution and resource contracts. The session, containment and admission authorities remain distinct.
@@ -17,21 +67,21 @@ Snakepit supports owned and attached workers. Ownership determines who may launc
 
 ```mermaid
 flowchart TB
-    H[Host topology and trust policy] --> M{Ownership mode}
-    subgraph O[Owned worker]
-        L[Lifecycle custodian] --> S[Durable recovery store]
-        L --> P[Containment provider]
-        P --> U[Controlled containment]
-        U --> G[Owned guest]
+    H["Host topology and trust policy"] --> M{Ownership mode}
+    subgraph O["Owned worker"]
+        L["Lifecycle custodian"] --> S["Durable recovery store"]
+        L --> P["Containment provider"]
+        P --> U["Controlled containment"]
+        U --> G["Owned guest"]
         P -. original receipt .-> L
-        L -. current custody and launch claim .-> E[Endpoint]
-        E --> B[Binding]
+        L -. current custody and launch claim .-> E["Endpoint"]
+        E --> B["Binding"]
         B <-->|Authenticated session and launch proof| G
     end
-    subgraph A[Attached worker]
-        X[Endpoint] --> Y[Binding]
-        Y <-->|Authenticated session| Z[External guest]
-        Q[External operator] -. OS authority .-> Z
+    subgraph A["Attached worker"]
+        X["Endpoint"] --> Y["Binding"]
+        Y <-->|Authenticated session| Z["External guest"]
+        Q["External operator"] -. OS authority .-> Z
     end
     M -->|Owned| L
     M -->|Attached| X
@@ -45,12 +95,12 @@ The systemd provider requires systemd 254 or later and unified cgroup v2. Its co
 
 ```mermaid
 flowchart TD
-    L[Lifecycle custodian] --> M[Systemd system manager]
-    M --> U[Original service unit]
-    U --> C[Original control-group subtree]
-    C --> G[Guest process]
-    C --> D[Controlled descendants]
-    U -. unit identity, invocation and job evidence .-> I[Provider inspection]
+    L["Lifecycle custodian"] --> M["Systemd system manager"]
+    M --> U["Original service unit"]
+    U --> C["Original control-group subtree"]
+    C --> G["Guest process"]
+    C --> D["Controlled descendants"]
+    U -. unit identity, invocation and job evidence .-> I["Provider inspection"]
     C -. population and containment evidence .-> I
     I --> L
 ```
@@ -159,13 +209,13 @@ The selected channel authentication policy applies independently of launch proof
 
 ```mermaid
 flowchart TD
-    D[Durable original intent] --> C{Exclusive custody current?}
+    D["Durable original intent"] --> C{Exclusive custody current?}
     C -->|Yes| R{Original containment receipt verified?}
     R -->|Yes| P{Authenticated peer and launch proof valid?}
     P -->|Yes| H{Compatible live session?}
     H -->|Yes| W{Workload readiness and required policy satisfied?}
-    W -->|Yes| A[Eligible for Endpoint admission]
-    C -->|No or unknown| U[Unavailable]
+    W -->|Yes| A["Eligible for Endpoint admission"]
+    C -->|No or unknown| U["Unavailable"]
     R -->|No or unknown| U
     P -->|No or unknown| U
     H -->|No or unknown| U
@@ -230,15 +280,15 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    I[Inspect original recorded identity] --> A{Current exclusive authority?}
+    I["Inspect original recorded identity"] --> A{Current exclusive authority?}
     A -->|Yes| J{No pending launch or conflicting manager job?}
     J -->|Yes| C{Positive absence of original unit and containment?}
-    C -->|Yes| R[Retire record durably]
-    A -->|No or unknown| U[Preserve obligation]
+    C -->|Yes| R["Retire record durably"]
+    A -->|No or unknown| U["Preserve obligation"]
     J -->|No or unknown| U
     C -->|No or unknown| U
     R --> D{Retirement durability confirmed?}
-    D -->|Yes| F[Custody resolved]
+    D -->|Yes| F["Custody resolved"]
     D -->|No or unknown| U
 ```
 

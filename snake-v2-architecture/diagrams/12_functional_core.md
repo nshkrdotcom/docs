@@ -2,33 +2,55 @@
 
 [System architecture](../README.md) · [Architecture contracts](../decisions.md) · [Interfaces](../interfaces.md)
 
+## Current source — serial functional/effect boundaries
+
+```mermaid
+flowchart LR
+    subgraph Caller["Caller process"]
+        B["Bridge Runtime"] --> R["Core Request / Invocation"]
+    end
+    R --> I["Bounded Inbox and alias offer"]
+    I --> G["Worker.Guest effect shell"]
+    G -->|event, explicit time and identities| S["Guest.State reducer"]
+    S -->|next state and bounded effects| G
+    G --> C["Selected custody adapter"]
+    C -->|asynchronous receipts| G
+    G --> F["Encode / decode PG2 and assess authority"]
+    G -->|owner-bound publication / outcome| Caller
+    P["Optional Pool / pure Model"] -. reservation on same gate .-> G
+```
+
+Core defines the portable contracts and pure decisions. `Snakepit.Inbox` is an intentionally impure utility in the Core package; the installed ETS cell belongs to the effect owner. Frame/GuestMessage codecs live in the Worker package. The actual Direct executor is `Worker.Guest`; `Guest.State` receives explicit time, tokens and events, and the shell owns monitor, timer, Port/adapter interactions and effect scheduling. A borrowed invoke-only executor does not need this shell. No language-specific semantics, Registry, network address or native custody handle belongs in portable Core data.
+
+**Extended functional architecture.** The following sections retain generic Executor/Service/Binding, attached Endpoint, named Runtime, durable jobs and distributed placement contracts. They describe the reusable design, not a required Direct runtime composition.
+
 ## 1. Functional core, imperative shell
 
 Snakepit Core is the language-neutral functional contract. It contains portable values and identities, validation, requirement matching, outcome construction and the deterministic Attempt settlement reducer. It declares execution ports; it neither locates services nor starts processes. Worker and Pool own their own state and effectful coordination; pure policy and model decisions in those components consume explicit inputs and do not become additional authorities.
 
 ```mermaid
 flowchart TD
-    subgraph Pure[Functional core and pure local decisions]
-        Data[Target / Request / Operation / Value]
-        Identity[Scope / Handle / Trace]
-        Facts[Eligibility / Requirements]
-        Attempt[Attempt reducer / Outcome]
-        Policy[Pool model and selection policy]
+    subgraph Pure["Functional core and pure local decisions"]
+        Data["Target / Request / Operation / Value"]
+        Identity["Scope / Handle / Trace"]
+        Facts["Eligibility / Requirements"]
+        Attempt["Attempt reducer / Outcome"]
+        Policy["Pool model and selection policy"]
         Facts --> Policy
         Data --> Attempt
         Identity --> Data
     end
-    subgraph Shell[Effectful local shell]
-        App[Host composition / Bridge Context] --> Exec[Executor]
-        Exec --> Direct[Invoke-only backend]
-        Exec --> Pin[Pinned worker]
+    subgraph Shell["Effectful local shell"]
+        App["Host composition / Bridge Context"] --> Exec["Executor"]
+        Exec --> Direct["Invoke-only backend"]
+        Exec --> Pin["Pinned worker"]
         Pin --> Endpoint
-        Exec --> Reg[Full Registry resolver]
-        Reg --> Service[Endpoint or Pool Service]
-        Service --> Endpoint[Endpoint authority]
-        Endpoint --> Bind[Binding]
-        Bind --> Guest[Foreign execution]
-        Endpoint --> Custody[Lifecycle / provider]
+        Exec --> Reg["Full Registry resolver"]
+        Reg --> Service["Endpoint or Pool Service"]
+        Service --> Endpoint["Endpoint authority"]
+        Endpoint --> Bind["Binding"]
+        Bind --> Guest["Foreign execution"]
+        Endpoint --> Custody["Lifecycle / provider"]
     end
     Data -. explicit inputs .-> Exec
     Policy -. selection decision .-> Service
@@ -72,20 +94,20 @@ A matching terminal outcome may itself be rejected or unknown; the diagram highl
 
 ```mermaid
 flowchart TD
-    T[Target: authority_id / selector / node] --> V{Validated local placement?}
-    V -->|no| R[Rejected unsupported placement]
-    V -->|yes| X[Snakepit.Executor + Runtime.Ref]
-    X --> L[Resolve current local service in Registry]
-    L -->|worker| E[Endpoint]
-    L -->|pool| P[Pool]
-    P -->|unscoped| F[Filter and rank eligible members]
+    T["Target: authority_id / selector / node"] --> V{Validated local placement?}
+    V -->|no| R["Rejected unsupported placement"]
+    V -->|yes| X["Snakepit.Executor + Runtime.Ref"]
+    X --> L["Resolve current local service in Registry"]
+    L -->|worker| E["Endpoint"]
+    L -->|pool| P["Pool"]
+    P -->|unscoped| F["Filter and rank eligible members"]
     F --> E
-    P -->|scoped| A[Resolve original endpoint route]
+    P -->|scoped| A["Resolve original endpoint route"]
     A --> E
     E --> C{Atomic final admission + fence checks}
-    C -->|admitted| B[Binding dispatch]
-    C -->|positive non-dispatch| N[Rejected]
-    B --> G[Guest]
+    C -->|admitted| B["Binding dispatch"]
+    C -->|positive non-dispatch| N["Rejected"]
+    B --> G["Guest"]
 ```
 
 `Target.node` has the default `:local`; a portable non-local label is valid data but the local `Snakepit.Executor` rejects it with `unsupported_placement`. A guest network address is binding configuration, not an authority-placement label. The optional observation callbacks return local PIDs and subscription references, and `:caller` is trusted effect-local metadata. None is portable. `Scope` identifies authority, authority epoch, domain ID and epoch, scope and owner, with generation and optional pool route metadata. `Handle` adds the scoped object identity. Matching identity is necessary but not sufficient for authorization; local owner association and current session/authority checks remain required.

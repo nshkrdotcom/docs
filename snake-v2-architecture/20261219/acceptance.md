@@ -1,8 +1,11 @@
 # Minimum release contract for direct execution
 
+> **Status:** original December 19 design amendment with current-source corrections. See the [current source baseline](../current-state.md) for the actual December 24 implementation and qualification boundaries; retain the design targets beyond that subset.
+
+
 **[D-40–42 · Execution authority, late lowering and principals](../execution-authority.md)** · [D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)
 
-The [development build](../initial-build.md) exercises Python and Rust on x86-64 WSL Linux and native Windows with linked and local Independent custody, plus authenticated remote custody in both directions. Run release gates separately for each language, target, artifact and deployment. Missing prerequisites and skipped cases leave the corresponding claim open.
+The [development build](../initial-build.md) reports Python and Rust on x86-64 WSL Linux and native Windows with Linked and Local Independent custody, plus authenticated remote custody; qualify each direction independently (reverse cross-host remains an explicit gate). Run release gates separately for each language, target, artifact and deployment. Missing prerequisites and skipped cases leave the corresponding claim open.
 
 ## How to apply the gates
 

@@ -1,5 +1,8 @@
 # Future capabilities
 
+> **Design status:** future or separately qualified capabilities. The [current source baseline](../current-state.md) distinguishes actual implementation from these proposals. Do not treat examples or API shapes below as currently shipped interfaces.
+
+
 The [source consumer](../initial-build.md) is the development baseline. Remote native custody keeps the execution authority on the controller. Routing to another execution authority, durable scheduling and live service adoption have distinct requirements.
 
 [System architecture](../README.md) · [System requirements](../requirements.md)

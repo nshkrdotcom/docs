@@ -1,5 +1,8 @@
 # Architecture review of the integration foundations
 
+> **Status:** original December 19 design amendment with current-source corrections. See the [current source baseline](../current-state.md) for the actual December 24 implementation and qualification boundaries; retain the design targets beyond that subset.
+
+
 **Keep the operation-first design. Narrow what each boundary can decide.** The proposed split works for a copied Rust function, a Python process and an external service. The most serious remaining risk is that a frontend, adapter or fixture can silently make a decision owned by the host. A second risk is confusing names and hashes with proof that an implementation behaves as described.
 
 This review covers decisions D-17 through D-26 and the [foundation contracts](foundations.md). See the [current implementation](../initial-build.md) for live evidence and the [qualification gates](../qualification.md) for the wider requirements.

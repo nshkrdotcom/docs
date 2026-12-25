@@ -8,105 +8,102 @@ The [ecosystem vision](../vision.md) puts the BEAM application in control of spe
 
 ```mermaid
 flowchart TD
-    L[Rust, Python and future library ecosystems] --> C[SnakeBridge observation, review and generation]
-    C --> A[Documented Elixir interfaces and typed adapters]
-    H[OTP application and host policy] --> A
-    A --> P[Snakepit operation and requirements]
+    L["Rust, Python and future library ecosystems"] --> C["SnakeBridge observation, review and generation"]
+    C --> A["Documented Elixir interfaces and typed adapters"]
+    H["OTP application and host policy"] --> A
+    A --> P["Snakepit operation and requirements"]
     H -->|trusted evidence and grants| P
-    P --> I[Invoke-only local backend]
-    P --> S[One-shot process]
-    P --> W[Persistent worker or pool]
-    P --> R[Independent service]
-    Q[Optional scopes, streams, custody and jobs] -. selected by profile .-> P
+    P --> I["Invoke-only local backend"]
+    P --> S["One-shot process"]
+    P --> W["Persistent worker or pool"]
+    P --> R["Independent service"]
+    Q["Optional scopes, streams, custody and jobs"] -. selected by profile .-> P
 ```
 
-The following detailed diagram describes the persistent Python reference profile among these choices.
-
-## 1. One system, independent execution and language semantics
+## 1. Current source — generated serial execution
 
 ```mermaid
 flowchart TB
-    subgraph Host[One BEAM host application]
-        C[Caller / generated binding] --> R[SnakeBridge Runtime]
-        R --> X[Core Executor]
-        X -->|borrowed executor| D[Operation backend]
-        X -->|one shot| Cmd[Per-attempt custody]
-        X -->|direct worker| E1[Endpoint A]
-        X -->|pool target| P[Optional Pool]
-        P --> E1
-        P --> E2[Endpoint B]
-        E1 --> B1[Binding A]
-        E2 --> B2[Binding B]
-        Config[Explicit host configuration] --> X
-        Config --> E1
-        Config --> P
-        Telemetry[Standard Telemetry integration]
-        E1 -. observations .-> Telemetry
-        P -. observations .-> Telemetry
+    subgraph Host["One BEAM host"]
+        C["Caller / generated wrapper"] --> R["Bridge Runtime and Context"]
+        R --> X["Explicit Core.Executor"]
+        X -->|pinned| G["Worker.Guest - serial lane"]
+        X -. explicit scheduling .-> P["Pool over ready members"]
+        P --> G
+        X -. borrowed .-> U["Host-supplied backend"]
+        G --> A["Selected custody adapter"]
     end
-    B1 <-->|gRPC| G1[Python Guest: local attached or owned]
-    B2 <-->|authenticated gRPC / TLS| G2[Python Guest: remote attached]
-    O[Custodian, if owned] -. containment and reclamation .-> G1
-    EX[External operator] -. lifecycle .-> G2
-    subgraph Tooling[Explicit build / environment tooling]
-        ENV[Env resolution and evidence] --> OBS[Observer acquisition]
-        OBS --> IR[Recorded observation data]
-        IR --> Plan[Coverage and selected operations]
-        Plan --> COMP[Pure Compiler]
-        COMP --> GEN[Immutable generated sources and manifest]
+    A -->|Linked| L["Sub session / native guardian"]
+    A -->|Independent| I["SubInd local or agent route"]
+    L --> F["Python or Rust guest"]
+    I --> F
+    subgraph Tooling["Offline preparation"]
+        O["Reviewed observation"] --> Plan["Pure compiler plan"]
+        Plan --> Gen["Generated wrapper, exports and typed dispatch"]
     end
-    GEN -. ordinary compiled source .-> C
-    ENV -. explicit host compatibility policy .-> Config
+    Gen -. compiled source .-> C
+    Gen -. verified artifact .-> F
 ```
 
-This is a functional map. It does not imply every box is a process, Mix project or deployable service. Python meaning never moves into Pit. A generated function has no knowledge of endpoint PIDs, gRPC channels or a pool's queue. Environment preparation and observation are explicit development/deployment activities, not part of every invocation.
+The ordinary generated path is stdio. Local IPC is an explicit alternative carrier. No Runtime Registry or Pool is required for a pinned guest; borrowed execution needs no custody. Bridge is a language/semantic boundary, not a runtime process. The host owns selection and supervises its selected clients. See [current status](../current-state.md).
 
 ### Ownership summary
 
 | Layer | Owns | Does not own |
 | --- | --- | --- |
 | Host composition | Local topology, target resolution, store declarations, compatibility choices | Python object state, remote OS authority by default |
-| Core | Portable contract, validation, attempt transitions | Mutable state or transport effects |
+| Core | Portable contract, validation, pure attempt transitions; separate bounded Inbox utility | Language semantics or implicit runtime services |
 | Pool | Bounded queued work and local reservations, derived structural eligibility | Physical admission, scopes, process reclamation |
-| Endpoint | Current binding and guest incarnation, serial admission, scope routes and caller monitors | Python objects, OS evidence |
+| BEAM Guest / attached Endpoint | Current binding and guest incarnation, serial admission, scope routes and caller monitors | Foreign objects, OS cleanup evidence |
 | Binding/session | Transport/authentication/session lease and framing | Semantic execution or cleanup truth |
 | Custodian | Owned physical containment and recovery obligation | Foreign object semantics |
 | Guest | Serial semantic execution, authorization, resources, outcomes | Host topology or scheduling |
 | Env/Observer/Compiler | Explicit resolution and acquisition; deterministic binding plan | Runtime process ownership |
 
-## 2. Initial deployment is one BEAM authority, not one host
+## 2. Current source — one BEAM authority, not necessarily one host
 
 ```mermaid
 flowchart LR
-    subgraph A[BEAM host A]
-        App[Host / Runtime]
-        App --> EP1[Direct endpoint]
-        App --> P[Pool]
-        P --> EP2[Endpoint]
-        P --> EP3[Endpoint]
-        Cust[Owned custodian] -.-> EP2
+    subgraph Controller["Controller host / BEAM"]
+        A["Host application"] --> L["Linked Guest"]
+        A --> I["Independent Guest"]
+        A --> R["Remote Independent Guest"]
     end
-    subgraph Local[Same machine]
-        L1[Externally launched Python]
-        L2[Systemd-contained Python]
-    end
-    subgraph Remote[Another host or container]
-        L3[Independently operated Python]
-    end
-    EP1 <-->|loopback or TLS| L1
-    EP2 <-->|gRPC| L2
-    Cust -. verified custody .-> L2
-    EP3 <-->|TLS| L3
+    L --> S["Local Sub session and guardian"]
+    S --> G1["Local foreign workload"]
+    I --> C["Local SubInd connection"]
+    C --> G2["Independent native guardian and workload"]
+    R --> D["SubInd connection"]
+    D -->|authenticated agent protocol| AG["Native agent on target"]
+    AG --> G3["Target guardian and workload"]
 ```
 
-Direct, pooled and custom targets use the same authority contract. An attached local process has the same ownership boundary as an attached remote process. A remote worker's network endpoint is binding configuration; it is not the `Target.node` field. An owned provider is selected explicitly and must prove its containment guarantees. Do not infer custody from locality, use a bare Port as a containment proof, or automatically fall back to a weaker provider on another OS.
+All three use the same generated call semantics. Only Independent carries a durable original intent and leases. An execution host for Remote Independent needs no BEAM; guest placement is not `Target.node`. The target uses approved profiles, not a caller-supplied arbitrary command. Qualify routes individually.
+
+### Separate attached / managed design profile
+
+```mermaid
+flowchart LR
+    subgraph Authority["Optional host-supervised Runtime"]
+        Reg["Registry / service resolver"] --> E["Attached or owned Endpoint"]
+        Reg --> P["Optional Pool"]
+        P --> E
+        LC["Explicit lifecycle provider"] -. owned only .-> E
+    end
+    E --> B["Selected Binding"]
+    B -->|compatible protocol e.g. attached gRPC| G["External service"]
+    LC -. verified containment if owned .-> G
+    OP["External operator"] -. attached lifetime .-> G
+```
+
+Named local Runtime and the attached client boundary exist separately. A Systemd provider is an alternative design, not the current Sub custody implementation. Attached transport never grants OS ownership. Broader managed, networked and distributed combinations require their own qualification.
 
 ## 3. Independent configuration dimensions
 
 | Choice | Alternatives | Independent of |
 | --- | --- | --- |
 | Target | Direct, pool, custom selector | Guest location and language |
-| Ownership | Attached, verified owned | Selection policy |
+| Ownership | Linked, Independent (local or agent), attached under external ownership; alternative owned providers | Selection policy |
 | Semantic profile | Trusted reflective Python, constrained named operations | Physical placement and transport |
 | Build/deploy path | Bundled or independently installed guest; explicit offline generation | Per-call admission |
 

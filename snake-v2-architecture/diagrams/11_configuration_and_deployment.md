@@ -2,22 +2,41 @@
 
 [Architecture index](../README.md) · [Configuration standard](../configuration.md) · [Environment and generation](06_configuration_environment_and_generation.md)
 
+## Current source — launch and deployment selection
+
+```mermaid
+flowchart TD
+    A["Host selects generated profile and exact pin"] --> V["Bridge validates manifest and local / remote binding"]
+    V -->|invalid or unsupported| X["Reject before provider acquisition"]
+    V -->|valid| P["Explicit custody provider and channel"]
+    P -->|Linked| L["Acquire original VM-bound Sub session"]
+    P -->|Independent| I["Persist intent then prepare / connect / START once"]
+    L --> G["Worker.Guest handshake and verified readiness"]
+    I --> G
+    G --> C["Pin Context; use generated API"]
+    C --> S["Stop; observe and report cleanup separately"]
+```
+
+Build artifacts and provider credentials are resolved explicitly. No guest installation, interpreter discovery, automatic pool provisioning or remote placement selection on invocation. Replacing a worker requires fresh verified readiness; current fixed pool membership is pinned to its ready descriptors, so replace that composition with fresh members rather than assuming transparent rolling substitution. See [current source](../current-state.md).
+
+**Extended deployment design.** Sections 1–4 retain the configuration, managed topology and planned rolling update/release qualification goals. Clean retention, arbitrary mixed-version upgrade and broad detached package distribution are not current guarantees.
+
 ## 1. Resolve before effects
 
 ```mermaid
 flowchart TD
-    D[Owning schema and defaults] --> R[Pure resolver]
-    H[Explicit host inputs] --> R
-    O[Documented narrower overrides] --> R
+    D["Owning schema and defaults"] --> R["Pure resolver"]
+    H["Explicit host inputs"] --> R
+    O["Documented narrower overrides"] --> R
     R --> V{Types, keys, ranges and combinations valid?}
-    V -->|no| Err[Structured invalid configuration]
-    V -->|yes| I[Immutable instance configuration]
-    I --> T[Validate complete topology and store declarations]
-    T --> X[Explicit external resolution and evidence]
-    X --> N[Negotiate effective limits and capability profile]
+    V -->|no| Err["Structured invalid configuration"]
+    V -->|yes| I["Immutable instance configuration"]
+    I --> T["Validate complete topology and store declarations"]
+    T --> X["Explicit external resolution and evidence"]
+    X --> N["Negotiate effective limits and capability profile"]
     N --> A{Approval and readiness satisfied?}
-    A -->|yes| Work[Admit eligible work]
-    A -->|no| Unavailable[Unavailable with redacted reason]
+    A -->|yes| Work["Admit eligible work"]
+    A -->|no| Unavailable["Unavailable with redacted reason"]
 ```
 
 Defaults are applied once. Required choices are explicit. Absence, nil, false and empty collections have distinct meanings. Unknown or duplicate keys are errors; collections are replaced unless their owning definition declares a merge. Narrower options cannot weaken enclosing trust, approval, authority or hard limits. The host uses immutable resolved inputs per instance, not hidden Application environment or a configuration server. Genuine dependency-wide configuration remains host-wide. Foreign child environment overrides are scoped to the intended child and cannot silently shadow guest/observer imports.
@@ -26,21 +45,21 @@ Defaults are applied once. Required choices are explicit. Absence, nil, false an
 
 ```mermaid
 flowchart LR
-    Spec[Declared Env.Spec] --> Res[Explicit interpreter and Env.Resolution]
-    Res --> Evidence[Actual import and package evidence]
-    Res --> Obs[Observer acquisition]
-    Obs --> Plan[Pure Plan and generation identity]
-    Evidence --> Policy[Host compatibility policy and identity]
+    Spec["Declared Env.Spec"] --> Res["Explicit interpreter and Env.Resolution"]
+    Res --> Evidence["Actual import and package evidence"]
+    Res --> Obs["Observer acquisition"]
+    Obs --> Plan["Pure Plan and generation identity"]
+    Evidence --> Policy["Host compatibility policy and identity"]
     Plan --> Policy
-    Fence[Current service epoch or worker fence] --> Policy
-    Policy --> Compatibility[Approved deployment and supported pairs]
-    Compatibility --> Grant[Host decision for exact request]
-    Request[Invocation.ref, input, requirements and attempt] --> Resolve[Resolve approved native dispatch]
+    Fence["Current service epoch or worker fence"] --> Policy
+    Policy --> Compatibility["Approved deployment and supported pairs"]
+    Compatibility --> Grant["Host decision for exact request"]
+    Request["Invocation.ref, input, requirements and attempt"] --> Resolve["Resolve approved native dispatch"]
     Resolve --> Grant
-    Subject[Attested principal] --> Grant
-    Grant --> Admission[Backend final admission and dispatch correspondence]
-    Deployment[Trusted deployment facts] --> Admission
-    Change[Policy or environment or fence changes] --> Revoke[Withdraw affected admission]
+    Subject["Attested principal"] --> Grant
+    Grant --> Admission["Backend final admission and dispatch correspondence"]
+    Deployment["Trusted deployment facts"] --> Admission
+    Change["Policy or environment or fence changes"] --> Revoke["Withdraw affected admission"]
     Revoke --> Policy
 ```
 
@@ -76,16 +95,16 @@ Volatile drain and exclusions are instance actions. Host desired withdrawal is r
 
 ```mermaid
 flowchart TD
-    Canon[Canonical source trees and protocol] --> Pit[Canonical Pit packages]
-    Canon --> Stage[Resolve canonical dependencies]
-    Stage --> Bridge[Canonical Bridge packages]
-    Canon --> Guest[Verified descriptor and Python guest assembly]
-    Pit --> Consumer[Detached public Hex consumer]
+    Canon["Canonical source trees and protocol"] --> Pit["Canonical Pit packages"]
+    Canon --> Stage["Resolve canonical dependencies"]
+    Stage --> Bridge["Canonical Bridge packages"]
+    Canon --> Guest["Verified descriptor and Python guest assembly"]
+    Pit --> Consumer["Detached public Hex consumer"]
     Bridge --> Consumer
-    Guest --> Install[Clean Python wheel or sdist installation]
-    Consumer --> Live[Live authenticated execution and lifecycle checks]
+    Guest --> Install["Clean Python wheel or sdist installation"]
+    Consumer --> Live["Live authenticated execution and lifecycle checks"]
     Install --> Live
-    Live --> Matrix[Qualified profile / artifact compatibility matrix]
+    Live --> Matrix["Qualified profile / artifact compatibility matrix"]
 ```
 
 The application packages and the guest distribution are independently built and identified. Release publication must satisfy the [canonical Direct/Full ownership boundary](../20261219/direct.md). Build, integrity, origin, reproducibility, native export compatibility, actual import evidence and live runtime qualification are separate checks. A source projection or self-consistent manifest cannot stand in for them. See [conformance](../qualification.md).

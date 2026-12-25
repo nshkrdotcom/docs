@@ -1,5 +1,8 @@
 # Distributed Snakepit execution
 
+> **Design status:** future or separately qualified capabilities. The [current source baseline](../current-state.md) distinguishes actual implementation from these proposals. Do not treat examples or API shapes below as currently shipped interfaces.
+
+
 [System architecture](../README.md) · [Future capabilities](README.md) · [Interface contracts](../interfaces.md) · [Functional core](../diagrams/12_functional_core.md) · [Failure boundaries](../diagrams/05_distribution_and_failure_boundaries.md)
 
 ## 1. Execution profiles
@@ -58,7 +61,7 @@ The Executor is the location-independent application port. The Service is the au
 | `Core.Request`, `Core.Outcome` | Bounded invocation and outcome data, preserving identity across every boundary |
 | `Core.Scope`, `Core.Handle` | Inert resource identities tied to original authority, epoch, incarnation and owner |
 | `Core.Eligibility`, `Core.Requirements` | Structural observations and eligibility predicates; not reservations |
-| `Core.Publication` | Authority-local confirmation contract, bridged by an owner-bound remote publication protocol |
+| `Snakepit.Worker.Publication` | Authority-local confirmation contract, bridged by an owner-bound remote publication protocol |
 
 Core.Executor requires invoke/3. The resource group (open_scope/3, close_scope/3, release/4) and eligibility group (describe/2, subscribe/3, unsubscribe/3) are optional. Remote authority placement cannot manufacture support for either group.
 

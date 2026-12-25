@@ -1,5 +1,8 @@
 # Full system · from a local library to distributed execution
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
 **[D-43–49 · Foundation freeze](foundation-freeze.md)** · Full reuses canonical library packages. Concurrent scheduling counts reserved lane capacity through cessation. Unresolved custody blocks only its affected recovery domain.
 
 
@@ -12,6 +15,8 @@
 The [current build](initial-build.md) keeps authority in one BEAM VM and runs guests locally or through an authenticated native agent. The design below extends placement to execution authorities, pools and durable work. Each extension requires its own qualification.
 
 Keep the [execution boundaries](boundaries.md) and [native ownership rules](native-rust.md) intact when adding profiles.
+
+The [current source](current-state.md) already separates pinned clients from explicit fixed-member scheduling and Linked from Local/Remote Independent custody. The broader managed pool, portable authority placement, retained-service adoption and distributed scheduling below are design targets. The attached `Worker.Endpoint` and named Runtime are separate from `Worker.Guest`; not every composition shown is implemented end to end.
 
 ## Three independent decisions
 
@@ -51,7 +56,7 @@ Managed startup records intent before acquisition. After restart, reconcile that
 
 ## Managed pool
 
-Full defaults to one member. Set `pool: false` to use the pinned local path. A pool starts with one serial operation per endpoint, FIFO waiting, round-robin among eligible workers, 128 requests and 16 MiB of admitted queue data, and 16 requests per owner. Preserve progress and stop capacity. Selection cannot transfer scope ownership or retire outstanding debt. Use the [Direct executor contract](20261219/direct.md) for every selected endpoint.
+The current Full facade requires explicit `pool: false` for the pinned local path; `pool: true` is rejected. Fixed-member pooling is composed explicitly with `Snakepit.Pool.start_link(members: ready_descriptors)` using independently started endpoints. The future managed pool design starts with one serial operation per endpoint, FIFO waiting, round-robin among eligible workers, 128 requests and 16 MiB of admitted queue data, and 16 requests per owner. Preserve progress and stop capacity. Selection cannot transfer scope ownership or retire outstanding debt. Use the [Direct executor contract](20261219/direct.md) for every selected endpoint.
 
 ## Where to find the design in source
 
@@ -61,11 +66,11 @@ The source map links responsibilities in [Snakepit](https://github.com/nshkrdotc
 |---|---|---|
 | Dependency acquisition and generation | Bridge `tools/snakebridge_env`, `tools/snakebridge_observer`, `core/snakebridge_compiler` | Reproducible per-target environments, reviewed recipes, language frontends, semantic upgrade reports, generated packages and docs |
 | Language semantics | Bridge `core/snakebridge_runtime`, language handlers, Python guest and `native/crates` | Approved ABI adapters, native dispatch, scoped resources and independent guest releases |
-| Application composition | Bridge `apps/snakebridge_direct` and `apps/snakebridge`, Pit `core/snakepit_direct` and `core/snakepit` | Separate Mix roots, explicit host supervision, direct and service contexts, operator APIs and optional job submission |
+| Application composition | Bridge `apps/snakebridge`, Pit `core/snakepit` (Direct/Worker) and `core/snakepit_runtime` (named composition) | Canonical packages, explicit host supervision, direct and service contexts, operator APIs and optional job submission |
 | Portable contracts | Pit `core/snakepit_core` | One minimum `invoke/3` contract, exact operation pairs, pure eligibility rules, evidence, grants and outcomes. Placement, reservation, stream, transfer and durable intent shapes still need execution machinery. |
-| Worker and transport | Pit `core/snakepit_worker`, `extensions/snakepit_grpc` and `extensions/snakepit_sub` | Shared endpoint, revocation, session fences, independent binding adapters and custody providers. Sub can evolve without changing guest semantics. |
-| Capacity and lifecycle | Pit `core/snakepit_pool` and `core/snakepit_managed` | Admission queues, affinity, quotas, drain, warmup, replacement and reconciliation with verified physical cleanup |
-| Durable execution | Pit `Snakepit.Jobs` and Bridge submission surface | Replace assumptions of the local dynamic-call prototype with explicit contract-bound acceptance, claim and recovery semantics |
+| Worker and transport | Pit `core/snakepit`, `extensions/snakepit_grpc`, `extensions/snakepit_sub`, `extensions/snakepit_sub_ind` | Shared endpoint, revocation, session fences, independent binding adapters and custody providers. Sub can evolve without changing guest semantics. |
+| Capacity and lifecycle | Pit `core/snakepit_pool`, `core/snakepit_runtime`, and Independent adapter `Snakepit.Managed.Intent` | Admission queues, affinity, quotas, drain, warmup, replacement and reconciliation with verified physical cleanup |
+| Durable execution | Pit `Snakepit.Jobs` (current copied-value store); proposed Bridge submission surface | Replace assumptions of the local dynamic-call prototype with explicit contract-bound acceptance, claim and recovery semantics |
 | Distributed execution | Pit Core placement and authority identities plus [distributed design](future/05-distributed-execution.md) | Future authenticated routing, owner sessions, authority transfer and durable coordination. No cluster runtime is implied by these fields. |
 
 ## Grow language coverage without growing a transport per language

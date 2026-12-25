@@ -6,7 +6,7 @@ The smallest complete path runs real generated Rust and Python calls on local ex
 
 ## What has been exercised
 
-The current source builds run generated unary operations on x86-64 WSL Linux and native Windows. The integration consumer exercises 1, 2 and 8 persistent clients, scoped buffers, contention, blocked output, controller loss and cleanup. Full with pooling disabled uses the Direct path. Remote custody has been exercised in both directions between the Windows host and its Linux VM. Production packaging, arbitrary library coverage and remote execution authority remain open.
+The source guides report generated unary calls on x86-64 WSL Linux and native Windows, and the integration consumer exercises 1, 2 and 8 persistent clients, scoped buffers, contention, blocked output, controller loss and cleanup. Full with `pool: false` uses Direct; an explicit two-member Pool is also exercised by the source consumer. Local Independent and remote forward-route/Windows-loopback histories are documented. Qualify the reverse cross-host direction separately (the Bridge README retains this gate). Production packaging, broader library coverage, automatic pool provisioning and remote BEAM execution authority remain open. See [current source baseline](current-state.md). These are reported/source checks, not a fresh qualification run.
 
 ## Choose custody
 
@@ -32,8 +32,8 @@ Check out snakebridge, snakepit and sub as siblings. Follow the [toolchain and c
 scripts/prepare-linked.sh
 scripts/check_python.sh
 scripts/check_runtime.sh
-scripts/check_full.sh
 cd integration/contracts
+./run-prod.sh full.exs
 ./run-prod.sh measure.exs >_build/results.jsonl
 ```
 
@@ -42,14 +42,21 @@ The reviewed Python calls use math, zlib, builtins and a local fixture. The Rust
 ## Start with one client
 
 ```elixir
-{:ok, client} = SnakeBridge.Direct.start_link(profile: Live.profile("python"))
-:ok = SnakeBridge.Direct.await_ready(client, 5_000)
-{:ok, context} = SnakeBridge.Direct.context(client)
-outcome = PyExample.sqrt(context, [9], %{})
-SnakeBridge.Direct.stop(client)
+{:ok, profile} = SnakeBridge.Launch.profile("generated/releases", "python", PyExample.digest())
+{:ok, client} = SnakeBridge.Direct.start_link(
+  profile: profile, custody: %{provider: Snakepit.Sub.Binding})
+try do
+  :ok = SnakeBridge.Direct.await_ready(client, 10_000)
+  {:ok, context} = SnakeBridge.Direct.context(client)
+  {:ok, 3.0} = PyExample.sqrt(context, 9)
+  receipt = PyExample.factorial_outcome(context, 5)
+  {:ok, 120} = SnakeBridge.Result.project(receipt)
+after
+  {:ok, %{cleanup: {:confirmed, _}}} = SnakeBridge.Direct.stop(client)
+end
 ```
 
-Load integration/contracts/fixtures/live.exs in the consumer first. PyExample is generated. The host has already approved the release and prepared its environment. Reuse the context until shutdown. Check `outcome.status` before inspecting the value. A lost reply after dispatch can leave the answer unknown even if the guest ran the function.
+Run from the prepared integration consumer with its generated modules and selected provider loaded. Reuse the ready context until shutdown. The convenience wrapper returns a projected value/error, while `_outcome` returns the correlated receipt; call one form per operation. A lost reply after possible dispatch leaves the outcome unknown. `SnakeBridge.start_link(pool: false, profile: profile, custody: ...)` delegates to the same path; automatic `pool: true` is refused.
 
 ## Build the generated client
 
@@ -58,8 +65,8 @@ The [example generator](https://github.com/nshkrdotcom/snakebridge/blob/main/exa
 1. The observer records trusted source declarations and environment evidence. Separate source model, projection, semantic interface and release identities. The compiler consumes immutable input and emits deterministic values without probing a host.
 2. Generate the Elixir API, operation references and typed schemas, semantic manifest, deployment intent, export table or typed Rust module, and vectors. The build process writes these outputs. Compiling a generated client never installs an interpreter, imports foreign code or builds a guest.
 3. Approve a release by exact implementation, handler and ABI digests. Resolve the Python interpreter and environment or Rust executable before startup. Verify the selected artifact and target. The host supplies credentials and placement independently of the generated client.
-4. Bridge prepares a neutral launch description. Worker checks binding, ownership, limits and required capabilities before acquisition and again against actual evidence at handshake. Reject a remote linked process, an unavailable recovery store or a pool option on Direct.
-5. A generated unary wrapper calls `SnakeBridge.Runtime.unary/5` with the context, semantic reference, arguments, keywords and result mode. Context carries the trusted executor reference, target and semantic options such as budget, result policy, requirements, scope and trace. The selected authority resolves the definition and lowers the call. No path, network address or executable selector arrives in user arguments.
+4. Bridge prepares a neutral launch description. Worker checks binding, ownership, limits and required capabilities before acquisition and again against actual evidence at handshake. Reject a remote Linked process, an invalid Independent record/route or automatic pool provisioning.
+5. Generated wrappers use `SnakeBridge.Runtime.generated/3`, `generated_python/4` or the reviewed positional path; the linked unary helper is `unary/4`. They submit a semantic reference and bounded input under the supplied Context. Context carries the trusted executor reference, target and semantic options such as budget, result policy, requirements, scope and trace. The selected authority resolves the definition and lowers the call. No path, network address or executable selector arrives in user arguments.
 
 ## Language boundary
 
@@ -69,7 +76,7 @@ External guests support strict copied values by default. Scoped objects require 
 
 Interoperability requires an actual generated call for each language. Check scalars, a binary spanning multiple reads, a foreign exception, scoped creation and release, and a distinct export from a second library. The generated call shape stays the same across [execution profiles](20261219/direct.md).
 
-The consumer needs `snakebridge_direct`. Build tools run explicitly outside application startup. For a borrowed executor select `snakebridge_runtime` and provide the trusted Core executor. See [package ownership](diagrams/02_source_graph.md).
+The consumer needs `snakebridge` and the selected `snakepit_sub` or `snakepit_sub_ind` adapter. Build tools run explicitly outside application startup. For a borrowed executor select `snakebridge_runtime` and provide the trusted Core executor. See [package ownership](diagrams/02_source_graph.md).
 
 ## Broader language and release targets
 

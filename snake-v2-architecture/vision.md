@@ -1,5 +1,8 @@
 # The BEAM as a platform for composing software ecosystems
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
 [Architecture](README.md) · [Architecture decisions](decisions.md) · [Binding generation](20261219/generation.md) · [Execution](20261219/execution.md) · [Qualification](qualification.md)
 
 **Thesis:** Decouple the choice of application runtime from the choice of library ecosystem. Make existing foreign software capabilities accessible to BEAM applications through industrialized binding generation and explicitly selected execution guarantees.
@@ -26,21 +29,21 @@ The third level is the strategic objective. The first two are the enabling infra
 
 ```mermaid
 flowchart TB
-    R[Rust crates] --> O[Language-specific observation and mapping]
-    P[Python packages] --> O
-    F[Future language frontends] --> O
-    O --> S[SnakeBridge reviewed semantic surface]
-    S --> C[Pure plan and paired emission]
-    C --> W[Documented Elixir bindings]
-    C --> A[Typed guest or native adapters]
-    H[BEAM host: OTP, application policy, workflows] --> W
-    W --> E[Snakepit operation and requirements]
-    H --> G[Host deployment evidence and grants]
+    R["Rust crates"] --> O["Language-specific observation and mapping"]
+    P["Python packages"] --> O
+    F["Future language frontends"] --> O
+    O --> S["SnakeBridge reviewed semantic surface"]
+    S --> C["Pure plan and paired emission"]
+    C --> W["Documented Elixir bindings"]
+    C --> A["Typed guest or native adapters"]
+    H["BEAM host: OTP, application policy, workflows"] --> W
+    W --> E["Snakepit operation and requirements"]
+    H --> G["Host deployment evidence and grants"]
     G --> E
-    E --> N[Reviewed embedded adapter]
-    E --> X[One-shot subprocess]
-    E --> Y[Persistent worker or pool]
-    E --> Z[Independent service]
+    E --> N["Reviewed embedded adapter"]
+    E --> X["One-shot subprocess"]
+    E --> Y["Persistent worker or pool"]
+    E --> Z["Independent service"]
     A -. deploy to compatible profile .-> N
     A -. deploy to compatible profile .-> Y
     A -. deploy to compatible profile .-> Z
@@ -75,14 +78,14 @@ The scalable unit is a reviewed operation contract with reproducible inputs and 
 
 ```mermaid
 flowchart LR
-    D[New library declaration] --> I[Recorded inventory]
-    I --> P[Reviewed plan and coverage ledger]
-    P --> G[Immutable paired artifacts]
-    G --> Q[Compile and differential qualification]
-    Q --> R[Verified release and supported tuples]
-    Q -->|reusable gap| M[Shared frontend or adapter improvement]
+    D["New library declaration"] --> I["Recorded inventory"]
+    I --> P["Reviewed plan and coverage ledger"]
+    P --> G["Immutable paired artifacts"]
+    G --> Q["Compile and differential qualification"]
+    Q --> R["Verified release and supported tuples"]
+    Q -->|reusable gap| M["Shared frontend or adapter improvement"]
     M --> P
-    Q -->|domain-specific gap| F[Reviewed facade or explicit exclusion]
+    Q -->|domain-specific gap| F["Reviewed facade or explicit exclusion"]
     F --> P
 ```
 

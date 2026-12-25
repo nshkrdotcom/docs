@@ -1,5 +1,8 @@
 # 19 December 2026 · Direct execution and generated foreign bindings
 
+> **Status:** original December 19 design amendment with current-source corrections. See the [current source baseline](../current-state.md) for the actual December 24 implementation and qualification boundaries; retain the design targets beyond that subset.
+
+
 For the working development path, start with [generated calls](../initial-build.md) and [custody](custody.md). Check target-specific behavior before relying on a design profile.
 
 **[D-43–49 · Foundation freeze](../foundation-freeze.md)** · Use the current decisions for session, schema, packaging, authorization and recovery boundaries.

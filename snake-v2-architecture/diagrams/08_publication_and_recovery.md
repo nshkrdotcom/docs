@@ -2,6 +2,36 @@
 
 [Diagram atlas](README.md) · [Architecture](../README.md) · [Lifetime contracts](../evolution-contracts.md) · [Interfaces](../interfaces.md)
 
+## Current source — publication and retirement in the serial Guest
+
+```mermaid
+sequenceDiagram
+    participant C as Original caller
+    participant E as Worker.Guest / State
+    participant F as Foreign guest
+    participant S as Selected custody adapter
+    C->>E: Scoped request and original owner
+    E->>F: Authorized correlated invocation
+    F-->>E: Terminal value / exported handle
+    E->>E: Validate receipt and owner / domain fence
+    alt Publish live resource
+        E-->>C: Worker.Publication token (local only)
+        C->>E: Confirm token before deadline
+        E-->>C: Usable result after confirmation
+    else Copied result or foreign error
+        E-->>C: Correlated outcome
+    end
+    opt Publication or session unresolved
+        E->>E: Withdraw admission; invalidate routes
+        E->>S: Stop and observe original custody
+        S-->>E: Confirmed or unresolved cleanup evidence
+    end
+```
+
+Guest owns the serial lane and local scope/owner association. The remote semantic table owns foreign resources. `Snakepit.Worker.Publication` binds the original local owner, endpoint, token and deadline; it is not a guest RPC or durable job receipt. The reducer settles correlated terminal evidence independently from delivery and cleanup. Linked does not recover across VM loss; Independent reclaims the original domain for management, not live scope/handle migration. A scope-owner death retires the current serial Guest. Neither a timeout nor lease expiry proves physical cessation.
+
+**Extended publication and recovery design.** The generalized Endpoint, multiple resources, clean handoff and future recovery cases below are retained as target contracts. The current generated profile must not claim the richer reuse/resumption behaviors merely because the data types exist.
+
 ## 1. Authority and lifetime model
 
 A resource-producing invocation spans execution, export, publication and cleanup. Each has its own authority and terminal facts. The Endpoint coordinates host-side admission, settlement and resource routes; the Guest owns foreign objects and managed activity. Pool schedules and forwards calls without acquiring either authority.
@@ -17,18 +47,18 @@ A resource-producing invocation spans execution, export, publication and cleanup
 
 ```mermaid
 flowchart LR
-    C[Original consumer] --> E[Endpoint: admission and settlement]
-    C -. optional scheduling .-> P[Pool: selection and forwarding]
+    C["Original consumer"] --> E["Endpoint: admission and settlement"]
+    C -. optional scheduling .-> P["Pool: selection and forwarding"]
     P --> E
-    E --> B[Binding: fenced operation]
-    B --> G[Guest: execution and export]
-    G --> O[Foreign object authority]
-    G --> F[Logical cleanup obligations]
+    E --> B["Binding: fenced operation"]
+    B --> G["Guest: execution and export"]
+    G --> O["Foreign object authority"]
+    G --> F["Logical cleanup obligations"]
     G --> B
     B --> E
-    E --> U[Owner-bound publication and routes]
+    E --> U["Owner-bound publication and routes"]
     U --> C
-    L[Lifecycle and provider] --> K[Owned containment and custody record]
+    L["Lifecycle and provider"] --> K["Owned containment and custody record"]
     K -. physical containment .-> G
 ```
 
@@ -42,23 +72,23 @@ A resource route binds the logical authority, authority epoch, domain ID/epoch, 
 
 ```mermaid
 flowchart TD
-    A[Admitted resource-producing operation] --> X[Execute guest operation]
-    X --> S[Stage new scope or object exports]
+    A["Admitted resource-producing operation"] --> X["Execute guest operation"]
+    X --> S["Stage new scope or object exports"]
     S --> V{Complete response valid within bounds?}
-    V -->|Yes| K[Commit export batch]
-    K --> T[Send correlated terminal outcome]
-    V -->|No| D[Discard staged exports and resolve obligations]
+    V -->|Yes| K["Commit export batch"]
+    K --> T["Send correlated terminal outcome"]
+    V -->|No| D["Discard staged exports and resolve obligations"]
     D --> B{Bounded matching terminal error available?}
-    B -->|Yes| R[Completed semantic or export error]
-    B -->|No| U[No reliable terminal result]
-    T --> P[Endpoint validates result and begins publication]
+    B -->|Yes| R["Completed semantic or export error"]
+    B -->|No| U["No reliable terminal result"]
+    T --> P["Endpoint validates result and begins publication"]
 ```
 
 The Guest validates the complete response, including value shape, references, encoding and size, before committing new exports. A failed export does not roll back arbitrary Python effects. If a managed cursor has advanced and its result cannot be exported, the cursor is invalidated rather than replayed. Any cleanup failure remains an independent obligation.
 
 ## 3. Owner-bound publication
 
-`Core.Publication` is the local effect contract for a resource result. Its owner, result and confirmation operation remain within the host; it is neither a guest wire message nor a persistent acceptance record. The Endpoint retains the pending association and bounds it by the original operation deadline and owner lifetime. The original consumer resolves confirmation before returning a usable resource to application code.
+`Snakepit.Worker.Publication` is the local effect contract for a resource result. Its owner, result and confirmation operation remain within the host; it is neither a guest wire message nor a persistent acceptance record. The Endpoint retains the pending association and bounds it by the original operation deadline and owner lifetime. The original consumer resolves confirmation before returning a usable resource to application code.
 
 ```mermaid
 sequenceDiagram
@@ -115,15 +145,15 @@ Publication is distinct from the physical settlement state. A known completed op
 
 ```mermaid
 flowchart TD
-    A[Invocation accepted or possibly dispatched] --> E[Endpoint physical settlement]
-    A --> C[Caller delivery deadline and owner lifetime]
+    A["Invocation accepted or possibly dispatched"] --> E["Endpoint physical settlement"]
+    A --> C["Caller delivery deadline and owner lifetime"]
     E --> R{Matching terminal evidence?}
-    R -->|Yes| K[Preserve completed or rejected settlement]
-    R -->|No| U[Unknown settlement and safety handling]
+    R -->|Yes| K["Preserve completed or rejected settlement"]
+    R -->|No| U["Unknown settlement and safety handling"]
     C --> D{Caller still eligible for delivery?}
-    D -->|Yes| V[At most one terminal response under publication rules]
-    D -->|No| W[Abandon caller delivery]
-    K -. resource result with unresolved handoff .-> Q[Retire affected session]
+    D -->|Yes| V["At most one terminal response under publication rules"]
+    D -->|No| W["Abandon caller delivery"]
+    K -. resource result with unresolved handoff .-> Q["Retire affected session"]
     W -. possible resource export .-> Q
     U --> Q
 ```
@@ -157,20 +187,20 @@ The Guest retains unsafe-incarnation facts independently of host process surviva
 
 ```mermaid
 flowchart TD
-    L[Session withdrawn or authority lost] --> F[Fence old session and host routes]
+    L["Session withdrawn or authority lost"] --> F["Fence old session and host routes"]
     F --> H{Positive clean handoff established?}
-    H -->|Yes| C[Authorized new session on retained incarnation]
-    H -->|No| U[Incarnation unavailable]
+    H -->|Yes| C["Authorized new session on retained incarnation"]
+    H -->|No| U["Incarnation unavailable"]
     U --> P{Qualified positive same-incarnation recovery?}
     P -->|Yes| C
     P -->|No| M{Ownership mode}
-    M -->|Owned| K[Current custody and positive reclamation]
-    M -->|Attached| A[External verified replacement]
+    M -->|Owned| K["Current custody and positive reclamation"]
+    M -->|Attached| A["External verified replacement"]
     K --> V{Verified different incarnation?}
     A --> V
-    V -->|Yes| N[Authenticate and admit replacement under new fences]
+    V -->|Yes| N["Authenticate and admit replacement under new fences"]
     V -->|No or unknown| U
-    C --> R[Negotiate, establish readiness and apply policy]
+    C --> R["Negotiate, establish readiness and apply policy"]
     N --> R
 ```
 

@@ -19,10 +19,10 @@
         "operation": {
           "oneOf": [
             {
-              "$ref": "pit-core.schema.json#/$defs/Invocation"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Invocation"
             },
             {
-              "$ref": "pit-core.schema.json#/$defs/Operation"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Operation"
             }
           ]
         },
@@ -34,7 +34,7 @@
         "requirements": {
           "oneOf": [
             {
-              "$ref": "pit-core.schema.json#/$defs/Requirements"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Requirements"
             },
             {
               "type": "null"
@@ -59,7 +59,7 @@
           "maximum": 86400000
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "request_id": {
           "type": "string",
@@ -121,7 +121,7 @@
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
         },
         "trace": {
-          "$ref": "pit-core.schema.json#/$defs/Trace"
+          "$ref": "design-baseline/pit-core.schema.json#/$defs/Trace"
         },
         "accepted_at_utc_ms": {
           "type": "string",
@@ -290,7 +290,7 @@
         "outcome": {
           "oneOf": [
             {
-              "$ref": "pit-core.schema.json#/$defs/Outcome"
+              "$ref": "design-baseline/pit-core.schema.json#/$defs/Outcome"
             },
             {
               "type": "null"

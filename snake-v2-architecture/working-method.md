@@ -1,5 +1,8 @@
 # Changing the stack
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
 Before work, on resumption and before each substantial change, refresh the [user journey](initial-build.md), [execution authority](execution-authority.md), [contract ownership](contract-ownership.md), [configuration](full-system.md) and [acceptance gates](20261219/acceptance.md). Check actual source, dependency graph, artifacts and pending changes. Keep this reference current as the product evolves.
 
 ## Follow one call through the system
@@ -9,7 +12,7 @@ Before work, on resumption and before each substantial change, refresh the [user
 3. Follow one request and terminal through the neutral SDKs to the typed Bridge handler. Preserve identity, scope, raw bytes and result validity. Check where each conversion happens.
 4. Trace stop and loss to the custody provider. Delivery, execution, publication and physical cleanup need distinct evidence. Account for unresolved work before allowing reuse. Compare every affected configuration, including Full with pooling disabled.
 
-For the generated client, refresh [the deployment map](initial-build.md#choose-custody). Check Worker.Stdio, the selected Sub binding and both guest SDKs together. Validate the exact target containment and follow independent recovery through the original native record. Keep the evidence for linked, local Independent and agent execution distinct.
+For the generated client, refresh [the deployment map](initial-build.md#choose-custody). Check Worker.Guest and its State reducer, the selected linked or Independent adapter and both guest SDKs together. Verify the distinct attached Endpoint only when that path changes. Validate the exact target containment and follow independent recovery through the original native record. Keep the evidence for linked, local Independent and agent execution distinct.
 
 ## Change the responsible layer
 

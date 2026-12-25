@@ -1,5 +1,8 @@
 # Foundation freeze
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
 **Scope · D-43 through D-49 · 20 December 2026**
 
 These are design commitments for both compositions. Use the consumer runs to establish which profiles have been exercised. No profile gains a support claim from this document. Start with the [Direct build](initial-build.md), then use the [release gates](20261219/acceptance.md). [Execution authority](execution-authority.md) still owns lowering, result assessment and principal attestation.
@@ -16,7 +19,7 @@ These are design commitments for both compositions. Use the consumer runs to est
 
 ## D-43 · Concurrent sessions
 
-`Executor.invoke/3` remains the public minimum. A CLI, NIF, borrowed executor or existing service can implement it directly. A serial binding can use the existing unary protocol, one admitted operation and its own publication handoff. A concurrent session uses `Core.Session.Service` and `Core.Session.Binding`. Pick the profile explicitly. Never silently downgrade. The concurrent port can carry a one-slot Python lane or several Rust lanes. Language alone says nothing about capacity.
+`Executor.invoke/3` remains the public minimum. A CLI, NIF, borrowed executor or existing service can implement it directly. A serial binding can use the existing unary protocol, one admitted operation and its own publication handoff. A future concurrent session uses `Core.Session.Service` and `Core.Session.Binding` contract seams; this is not the generated serial Guest implementation. Pick the profile explicitly. Never silently downgrade. The concurrent port can carry a one-slot Python lane or several Rust lanes. Language alone says nothing about capacity.
 
 ```mermaid
 sequenceDiagram
@@ -66,7 +69,7 @@ Each reusable library Mix project owns one OTP app and one corresponding package
 
 ## D-46 · Representation and attachments
 
-Use the [PG2 frame](diagrams/10_wire_and_compatibility.md) for serial guest traffic across carriers. gRPC carries the complete frame. Negotiate explicit capabilities, session lifetime and limits against the approved release before readiness. Concurrent sessions require a separate capability. The semantic interface fingerprint excludes framing.
+Use the [PG2 frame](diagrams/10_wire_and_compatibility.md) for serial guest traffic across carriers. A future unified PG2 gRPC carrier would carry the complete frame. The existing attached protocol-1 JSON/protobuf client is separate (see the wire diagram). Negotiate explicit capabilities, session lifetime and limits against the approved release before readiness. Concurrent sessions require a separate capability. The semantic interface fingerprint excludes framing.
 
 The raw tail is part of the copied baseline. Negotiate separate streaming attachments only when both ends implement their ownership and release protocol. Bound aggregate live bytes and retain debt after ambiguous release. Never expose process pointers to a peer.
 
@@ -82,4 +85,4 @@ Validate global topology first. Inventory every retained store, including an emp
 
 ## D-49 · Client continuity
 
-Default `continuity: :pinned` binds the client to one incarnation. Opt-in `:stateless` gives a dedicated Direct client a stable logical route. Connect, authenticate, negotiate and warm asynchronously under separate bounded deadlines. Expose readiness only after all required stages. Pin each new attempt once. During replacement reject new work until authority, custody, release, catalog and profile are re-established. Never replay in-flight work. Scopes, handles, tokens, streams and attachments remain tied to the original epoch. No migration or adoption. No shared Registry or pool is required in Direct.
+Default `continuity: :pinned` binds the client to one incarnation. Proposed opt-in `continuity: :stateless` would give a dedicated Direct client a stable logical route. Connect, authenticate, negotiate and warm asynchronously under separate bounded deadlines. Expose readiness only after all required stages. Pin each new attempt once. During replacement reject new work until authority, custody, release, catalog and profile are re-established. Never replay in-flight work. Scopes, handles, tokens, streams and attachments remain tied to the original epoch. No migration or adoption. No shared Registry or pool is required in Direct.

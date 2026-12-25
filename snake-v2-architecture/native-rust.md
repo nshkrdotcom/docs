@@ -1,5 +1,8 @@
 # Native Rust architecture
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
 [Decisions D-27 through D-34](boundaries.md) · [First build](initial-build.md) · [Bridge workspace](https://github.com/nshkrdotcom/snakebridge/tree/main/native) · [Pit execution boundaries](https://github.com/nshkrdotcom/snakepit/blob/main/guides/execution_boundaries.md)
 
 **Build one native library adapter that several hosts can use.** Generated Rust dispatch runs in external guests under linked and Independent custody on Linux and Windows. The future NIF, CLI, bulk transfer and affine-resource profiles stay disabled.

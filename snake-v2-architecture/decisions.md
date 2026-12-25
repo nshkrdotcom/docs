@@ -1,5 +1,8 @@
 # Architecture contracts
 
+> **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
+
+
 **[D-43–49 · Foundation freeze](foundation-freeze.md)** · These commitments refine D-01, D-02, D-04 and D-35–42. The unary examples below describe the serial profile.
 
 
@@ -32,11 +35,11 @@ Both products use the same explicit, centralized configuration convention in [Co
 
 `Env.Resolution` carries an executable, evidence and child-only environment overrides. Use absolute interpreter resolution and installed guest entry points rather than virtualenv activation. For uninstalled bundled assets the launcher supplies its own restricted child `PYTHONPATH`; do not merge arbitrary caller-provided Python paths. GPU/external library settings or a Systemd EnvironmentFile are explicit workload configuration, not Pit control configuration. Credential file paths are passed as options; secrets do not enter manifests or diagnostics. The test fixture Config file is trusted executable Elixir configuration, loaded in an isolated copy; it is not a new ambient runtime control plane.
 
-**Anchors:** both `guides/configuration.md`; Bridge `tools/snakebridge_env/lib/snake_bridge/env.ex`, `apps/snakebridge/lib/snake_bridge/guest.ex`, `scripts/check_runtime.sh`.
+**Anchors:** both `guides/configuration.md`; Bridge `tools/snakebridge_env/lib/snake_bridge/env.ex`, `apps/snakebridge/lib/snake_bridge/launch.ex`, `scripts/check_runtime.sh`.
 
 ## D-04. Fixed source graph; explicit publication adaptation
 
-Pit Core defines PG2 guest and PA1 authority metadata. The [wire contract](diagrams/10_wire_and_compatibility.md) defines the single frame representation across carriers. Pit gRPC owns the protobuf projections. Compare generated descriptors and interoperate against the same language-neutral vectors.
+Pit owns neutral Core values and serial PG2 guest framing. PA1 is the future authority design. The [wire contract](diagrams/10_wire_and_compatibility.md) distinguishes the serial frame from the present attached gRPC protocol-1 JSON/protobuf channel. A unified carrier is a design goal and must be independently qualified. Pit gRPC owns its protobuf projections.
 
 Pit owns neutral modules and the serial and concurrent protobuf definitions. Bridge owns language guests and language bindings. Runtime depends on `snakepit_core` in both source and packaged forms. Shared sources and assets always stay with their canonical application.
 
@@ -66,7 +69,7 @@ Reselection: only a matching `:rejected` result proving non-dispatch, for an ord
 
 Selection derives structural operation capability requirements from the actual Request, not only caller-supplied hints. Missing capability evidence means unsupported for negotiated remote profiles; explicitly selected trusted local custom bindings may have narrower contracts. Reselect only documented, positively non-dispatched routing mismatches, never invalid requests, scoped work, or unknown execution. Maintain one queue/reservation accounting invariant, one physical attempt owner, and no new scheduler.
 
-**Anchors:** Pit Core `eligibility.ex`, `requirements.ex`, `service.ex`, `executor.ex`; `core/snakepit_pool/lib/snakepit/{pool.ex,pool/model.ex}`; `core/snakepit_worker/lib/snakepit/worker/endpoint.ex`.
+**Anchors:** Pit Core `eligibility.ex`, `requirements.ex`, `service.ex`, `executor.ex`; `core/snakepit_pool/lib/snakepit/{pool.ex,pool/model.ex}`; `core/snakepit/lib/snakepit/worker/endpoint.ex`.
 
 ## D-07. Session loss, settlement, cleanup and readiness are independent
 
@@ -98,15 +101,17 @@ Operational commands are explicit instance-scoped actions, not hidden durable de
 
 The provider interface durably and atomically publishes a complete versioned immutable intent before launch; inspect/reclaim refer to the original containment, not a recycled PID or the current desired config. Store the original manager domain, resolved containment identifier and identity-algorithm version, schema/version, and launch proof reference sufficient to reconcile without recomputing identity from current defaults. Separate minimal recoverable custody data from workload-specific payload; no secret material in diagnostics. Records survive until positive retirement; bound inventory by retiring only resolved records, never evicting unresolved obligations. `:absent`/`:gone` prove no owned physical capacity remains. A missing launch receipt is not absence. Reconcile declared lifecycle stores before new children, even if the desired worker list is empty. Store declarations persist until obligations are positively retired. Failed connection/start preserves the established custodian and durable obligations. `inventory/1` is optional, bounded and read-only. Ordinary shutdown makes bounded reclamation attempts only with valid custody authority.
 
-Systemd system-manager (254+, unified cgroup v2, permissions and supported account) is the concrete owned provider. It verifies unit identity, controller jobs and cgroup population/absence under stated assumptions. Manager-domain unit identity hashes `{store_namespace, intent.id}`; namespace defaults to expanded recovery directory or explicit stable name. Config rejects duplicate declared store locations/namespaces in the local topology. Operators must ensure distinct stores across concurrent deployments do not address the same manager namespace. Use consistent canonical directory identity; a path string alone does not resolve symlink aliases or fence another operator.
+**Current source:** the generated serial path uses explicit `snakepit_sub` (Linked, original VM witness) or `snakepit_sub_ind` (Independent, private original intent, local/agent route). Linked requires no durable intent; Independent persists exact START bytes and claims before prepare. Cleanup must match requested containment (Linux process group or Windows Job in the linked adapter), without claiming escaped descendants. See [custody](diagrams/09_owned_custody.md).
 
-On Linux the Runtime acquires two kernel-held abstract Unix socket addresses before reconciliation, one for the directory device/inode and one for the manager namespace. Every cooperating controller of a system manager must share its network namespace. Runtime ownership retains the sockets across child restarts. A configured authority predicate can further withdraw permission. Before mutating the manager the provider durably records an outstanding command, and retires its marker after the manager acknowledges success. Same-boot ambiguity blocks replacement. After a boot change the provider can discard the old command marker and must still reconcile the original containment intent.
+**Retained alternative provider design:** Systemd system-manager (254+, unified cgroup v2, permissions and supported account) is a possible concrete owned provider, not present in the current source. It verifies unit identity, controller jobs and cgroup population/absence under stated assumptions. Manager-domain unit identity hashes `{store_namespace, intent.id}`; namespace defaults to expanded recovery directory or explicit stable name. Config rejects duplicate declared store locations/namespaces in the local topology. Operators must ensure distinct stores across concurrent deployments do not address the same manager namespace. Use consistent canonical directory identity; a path string alone does not resolve symlink aliases or fence another operator.
 
-Portable local development uses an externally managed attached guest. `Snakepit.Local.dev_store/1` constructs an explicitly selected supported Systemd profile or errors; prerequisite checks are not containment proof. User-manager support or another owned provider is allowed only with equivalent containment, recoverability and limits. A best-effort POSIX process group cannot implement the current positive-reclamation contract (escaped descendants and PID reuse). Temporary developer launchers may offer best-effort process cleanup outside owned custody.
+In that alternative design, on Linux the Runtime would acquire two kernel-held abstract Unix socket addresses before reconciliation, one for the directory device/inode and one for the manager namespace. Every cooperating controller of a system manager must share its network namespace. Runtime ownership retains the sockets across child restarts. A configured authority predicate can further withdraw permission. Before mutating the manager the provider durably records an outstanding command, and retires its marker after the manager acknowledges success. Same-boot ambiguity blocks replacement. After a boot change the provider can discard the old command marker and must still reconcile the original containment intent.
+
+The alternative Systemd design would allow explicitly supported local manager configuration or external attachment; prerequisite checks are not containment proof. The current cross-platform local development path instead uses Sub Direct. User-manager support or another owned provider is allowed only with equivalent containment, recoverability and limits. A best-effort POSIX process group cannot establish arbitrary-tree reclamation (escaped descendants and PID reuse). Sub group containment has its own explicit pidfd/empty-group evidence and scope; it does not claim arbitrary escaped descendants. Temporary developer launchers may offer best-effort process cleanup outside owned custody.
 
 Owned readiness must bind authenticated executing peer identity to the particular verified launch/containment receipt under a stated trust model. A separately configured address, a valid shared credential, a matching logical worker name or the existence of a unit is insufficient. Fresh launch-scoped authentication and verification of its provisioning/containment relationship is the initial route; provider/binding implementations may provide equivalent positive evidence. Reclamation must target that same custody identity. Version record formats independently of product release numbers. Compatible release updates retain reader support and original identity; unknown/incompatible records block unsafe mutations and remain inspectable/preserved for authorized recovery. Explicit pinned compatibility or case-specific migrations may later be supported after qualification; no hard-update requirement for compatible changes, no unimplemented migration framework. See [Lifetime and compatibility contracts](evolution-contracts.md#3-durable-custody-and-upgrade).
 
-**Anchors:** Worker `lifecycle.ex`, `owned.ex`, `systemd.ex`; Pit `runtime.ex`, `local.ex`; `guides/ownership.md`.
+**Current anchors:** Pit `core/snakepit/lib/snakepit/{custody,worker/guest}.ex`, `extensions/snakepit_sub/lib/snakepit/sub/binding.ex`, `extensions/snakepit_sub_ind/lib/snakepit/{sub/independent,intent}.ex`; `guides/custody_port.md`. Generic lifecycle seam: `core/snakepit_runtime/lib/snakepit/worker/{lifecycle,owned,recovery}.ex`. Systemd-specific mechanisms are design-only.
 
 ## D-10. Environment intent, evidence and approval are distinct
 
@@ -158,7 +163,7 @@ Core, Worker and Pool have no third-party dependencies. Inject optional `telemet
 
 Preserve fresh invocation/selection spans under a reused parent trace; trace IDs are never authority or deduplication keys. Bound diagnostic disclosure by trust profile; named services emit stable safe errors, trusted debug detail is explicit and bounded. Status/crash formatting and telemetry must not expose credentials, arbitrary foreign repr or raw payloads. Reserve sufficient control-plane progress for lease/cleanup under bounded ingress; queue limits do not bound all BEAM mailbox messages.
 
-**Anchors:** Pit `core/snakepit_worker/lib/snakepit/worker/observation.ex`, `core/snakepit_pool/lib/snakepit/pool/observation.ex`, composition `runtime.ex`, `mix.exs`.
+**Anchors:** Pit `core/snakepit/lib/snakepit/worker/observation.ex`, `core/snakepit_pool/lib/snakepit/pool/observation.ex`, composition `runtime.ex`, `mix.exs`.
 
 ## D-15. Initial execution profile and extension boundaries
 

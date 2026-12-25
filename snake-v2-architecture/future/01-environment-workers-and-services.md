@@ -1,5 +1,8 @@
 # Environment, worker and service capabilities
 
+> **Design status:** future or separately qualified capabilities. The [current source baseline](../current-state.md) distinguishes actual implementation from these proposals. Do not treat examples or API shapes below as currently shipped interfaces.
+
+
 [Architecture](../README.md) · [Future capabilities](README.md) · [Requirements](../requirements.md)
 
 This chapter specifies future functionality. Existing execution and ownership contracts are constraints on these capabilities, not claims that the functionality is already available.
@@ -11,7 +14,7 @@ This chapter specifies future functionality. Existing execution and ownership co
 
 ## E02 — Local deployment ergonomics
 
-**Owner: Composition and Worker**. Provide temporary local workflows: address/identity selection, credentials, environment preparation, authenticated readiness, explicit recovery store, supervision and bounded teardown with returned evidence. Initial owned profile is Linux system-manager Systemd 254+ and unified cgroup v2. Other hosts use externally managed attached guests. An explicit attached subprocess convenience may use best-effort process cleanup but cannot claim Lifecycle.Provider containment. Systemd user-manager or another provider is conditional on equivalent durable identity, bounds and positive reclamation. No automatic downgrade.
+**Owner: Composition and Worker**. Provide temporary local workflows: address/identity selection, credentials, environment preparation, authenticated readiness, explicit recovery store, supervision and bounded teardown with returned evidence. Current generated custody is Sub Linked or SubInd on supported Linux/Windows hosts. A Linux system-manager Systemd 254+ / unified cgroup v2 provider remains an alternative design; other attached services retain external ownership. An explicit attached subprocess convenience may use best-effort process cleanup but cannot claim Lifecycle.Provider containment. Systemd user-manager or another provider is conditional on equivalent durable identity, bounds and positive reclamation. No automatic downgrade.
 
 ## E03 — Setup, status and environment doctor are first-class workflows
 

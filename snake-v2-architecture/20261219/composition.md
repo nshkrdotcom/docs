@@ -1,5 +1,8 @@
 # Direct deployments and generated library surfaces
 
+> **Status:** original December 19 design amendment with current-source corrections. See the [current source baseline](../current-state.md) for the actual December 24 implementation and qualification boundaries; retain the design targets beyond that subset.
+
+
 **[D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)**
 
 The [first build matrix](../initial-build.md) selects the mandatory routes from the consumer options below. Greenfield. No prior artifacts, session formats or language ABIs need migration.
@@ -37,7 +40,7 @@ Core.Trace.trace_id correlates a workflow. Generated IDs follow [W3C Trace Conte
 
 Placement stays local. Future routing carries an explicit authority and epoch, opaque node label, remaining budget and portable request. Resolve the owner through host-controlled membership. Local monotonic deadlines never cross nodes. Deduct elapsed time, reject stale epochs, verify replies against request and attempt. Partition after possible dispatch means unknown. No transparent replay, automatic failover, remote PID serialization or arbitrary node-name atom creation.
 
-Sub Independent is currently private. Its plan produces a recovery anchor and separate launch bytes. Before prepare, persist the anchor under exclusive authority (namespace, session, incarnation, operation ID, digest, artifact and claim bounds). Never persist launch bytes as recovery metadata. Reconcile uncertain prepare/start by the same identity. A successful controller takeover must still fence the application session. Default recovery reclaims before replacement. Adoption requires independent proof of controller transfer, rotated credentials, approved release and new endpoint fence. No resumption of BEAM scopes. A surviving analysis worker can be eligible while an observer stays VM-bound. See [custody](custody.md).
+Sub Independent is a separate source application; each deployment supplies private namespace/storage. Its plan produces a recovery anchor and separate launch bytes. Before prepare, persist the anchor under exclusive authority (namespace, session, incarnation, operation ID, digest, artifact and claim bounds). The current private `Snakepit.Managed.Intent` record deliberately retains the exact START bytes (base64), claim, TTL, containment, deployment and release alongside the anchor. Protect this operator-owned record as sensitive recovery material; never expose the launch bytes as public metadata or diagnostics. The record is exclusive, bounded and synced before prepare, with synced terminal proof before forgetting local custody. Reconcile uncertain prepare/start by the same identity. A successful controller takeover must still fence the application session. Default recovery reclaims before replacement. Adoption requires independent proof of controller transfer, rotated credentials, approved release and new endpoint fence. No resumption of BEAM scopes. A surviving analysis worker can be eligible while an observer stays VM-bound. See [custody](custody.md).
 
 ## Integration economics and distribution
 

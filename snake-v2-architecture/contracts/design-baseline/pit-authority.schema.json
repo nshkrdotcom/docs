@@ -1,0 +1,3074 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PA1 authority exchange and optional Jobs extension",
+  "description": "Proposed target contract for the implementation; semantic checks and byte limits in the design documents remain mandatory. Not a qualified implementation.",
+  "$defs": {
+    "hello_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "const": "hello"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "expected_authority_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "majors": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 255
+              },
+              "minItems": 1,
+              "maxItems": 16
+            },
+            "client_nonce": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "expected_authority_id",
+            "majors",
+            "client_nonce"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "hello_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "hello"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "authority_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "authority_epoch": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            "major": {
+              "const": 1
+            },
+            "max_frame_bytes": {
+              "type": "integer",
+              "minimum": 4096,
+              "maximum": 8388608
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "minItems": 0,
+              "maxItems": 128
+            }
+          },
+          "required": [
+            "authority_id",
+            "authority_epoch",
+            "major",
+            "max_frame_bytes",
+            "capabilities"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "open_owner_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "open_owner"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "pit-core.schema.json#/$defs/Target"
+            },
+            "owner_nonce": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            "requested_ttl_ms": {
+              "type": "integer",
+              "minimum": 300,
+              "maximum": 300000
+            }
+          },
+          "required": [
+            "target",
+            "owner_nonce",
+            "requested_ttl_ms"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "open_owner_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "open_owner"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "owner_session": {
+              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+            }
+          },
+          "required": [
+            "owner_session"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "renew_owner_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "renew_owner"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "owner_session": {
+              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+            },
+            "renewal_seq": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "maxLength": 20
+            }
+          },
+          "required": [
+            "owner_session",
+            "renewal_seq"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "renew_owner_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "renew_owner"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "owner_session": {
+              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+            },
+            "renewal_seq": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "maxLength": 20
+            }
+          },
+          "required": [
+            "owner_session",
+            "renewal_seq"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "close_owner_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "close_owner"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "owner_session": {
+              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+            }
+          },
+          "required": [
+            "owner_session"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "close_owner_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "close_owner"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "closing": {
+              "const": true
+            }
+          },
+          "required": [
+            "closing"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "invoke_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "invoke"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "pit-core.schema.json#/$defs/Target"
+            },
+            "owner_session": {
+              "oneOf": [
+                {
+                  "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "request": {
+              "$ref": "pit-core.schema.json#/$defs/Request"
+            }
+          },
+          "required": [
+            "target",
+            "owner_session",
+            "request"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "invoke_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "invoke"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "$ref": "pit-core.schema.json#/$defs/Outcome"
+            }
+          },
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "open_scope_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "open_scope"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "pit-core.schema.json#/$defs/Target"
+            },
+            "owner_session": {
+              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+            },
+            "request": {
+              "$ref": "pit-core.schema.json#/$defs/Request"
+            }
+          },
+          "required": [
+            "target",
+            "owner_session",
+            "request"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "open_scope_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "open_scope"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "$ref": "pit-core.schema.json#/$defs/Scope"
+            }
+          },
+          "required": [
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "close_scope_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "close_scope"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "pit-core.schema.json#/$defs/Target"
+            },
+            "owner_session": {
+              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+            },
+            "request": {
+              "$ref": "pit-core.schema.json#/$defs/Request"
+            },
+            "scope": {
+              "$ref": "pit-core.schema.json#/$defs/Scope"
+            }
+          },
+          "required": [
+            "target",
+            "owner_session",
+            "request",
+            "scope"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "close_scope_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "close_scope"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "$ref": "pit-core.schema.json#/$defs/Outcome"
+            }
+          },
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "release_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "release"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "pit-core.schema.json#/$defs/Target"
+            },
+            "owner_session": {
+              "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+            },
+            "request": {
+              "$ref": "pit-core.schema.json#/$defs/Request"
+            },
+            "scope": {
+              "$ref": "pit-core.schema.json#/$defs/Scope"
+            },
+            "handles": {
+              "type": "array",
+              "items": {
+                "$ref": "pit-core.schema.json#/$defs/Handle"
+              },
+              "minItems": 1,
+              "maxItems": 10000
+            }
+          },
+          "required": [
+            "target",
+            "owner_session",
+            "request",
+            "scope",
+            "handles"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "release_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "release"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "$ref": "pit-core.schema.json#/$defs/Outcome"
+            }
+          },
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "describe_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "describe"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "pit-core.schema.json#/$defs/Target"
+            }
+          },
+          "required": [
+            "target"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "describe_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "describe"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "$ref": "pit-core.schema.json#/$defs/Observation"
+            }
+          },
+          "required": [
+            "observation"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "observe_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "observe"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "pit-core.schema.json#/$defs/Target"
+            },
+            "last_revision": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20,
+                  "pattern": "^(0|[1-9][0-9]{0,19})$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "wait_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60000
+            }
+          },
+          "required": [
+            "target",
+            "last_revision",
+            "wait_ms"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "observe_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "observe"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "$ref": "pit-core.schema.json#/$defs/Observation"
+            }
+          },
+          "required": [
+            "observation"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "cancel_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "cancel"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "pit-core.schema.json#/$defs/Target"
+            },
+            "owner_session": {
+              "oneOf": [
+                {
+                  "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            "attempt_id": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            "control_id": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "target",
+            "owner_session",
+            "request_id",
+            "attempt_id",
+            "control_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "cancel_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "cancel"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "disposition": {
+              "enum": [
+                "accepted",
+                "too_late",
+                "not_found"
+              ]
+            }
+          },
+          "required": [
+            "disposition"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "settlement_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "settlement"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "pit-core.schema.json#/$defs/Target"
+            },
+            "owner_session": {
+              "oneOf": [
+                {
+                  "$ref": "pit-core.schema.json#/$defs/OwnerSession"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            "attempt_id": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "target",
+            "owner_session",
+            "request_id",
+            "attempt_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "settlement_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "settlement"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "disposition": {
+                  "const": "known"
+                },
+                "outcome": {
+                  "$ref": "pit-core.schema.json#/$defs/Outcome"
+                }
+              },
+              "required": [
+                "disposition",
+                "outcome"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "not_retained",
+                    "unknown"
+                  ]
+                }
+              },
+              "required": [
+                "disposition"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_submit_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.submit"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "$ref": "pit-jobs.schema.json#/$defs/Intent"
+            }
+          },
+          "required": [
+            "intent"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_submit_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.submit"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "receipt": {
+              "$ref": "pit-jobs.schema.json#/$defs/Receipt"
+            }
+          },
+          "required": [
+            "receipt"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_lookup_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.lookup"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "store_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "submission_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "required": [
+            "store_id",
+            "submission_key"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_lookup_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.lookup"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "job": {
+              "$ref": "pit-jobs.schema.json#/$defs/Job"
+            }
+          },
+          "required": [
+            "job"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_get_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.get"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "store_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "job_id": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "store_id",
+            "job_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_get_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.get"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "job": {
+              "$ref": "pit-jobs.schema.json#/$defs/Job"
+            }
+          },
+          "required": [
+            "job"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_result_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.result"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "store_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "job_id": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "store_id",
+            "job_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_result_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.result"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "job": {
+              "$ref": "pit-jobs.schema.json#/$defs/Job"
+            }
+          },
+          "required": [
+            "job"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_cancel_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.cancel"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "store_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "job_id": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            "control_id": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "store_id",
+            "job_id",
+            "control_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_cancel_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.cancel"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "job": {
+              "$ref": "pit-jobs.schema.json#/$defs/Job"
+            }
+          },
+          "required": [
+            "job"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_claim_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.claim"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "store_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "runner_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "runner_fence": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            "eligible_release": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128
+            }
+          },
+          "required": [
+            "store_id",
+            "runner_id",
+            "runner_fence",
+            "eligible_release",
+            "limit"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_claim_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.claim"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "claims": {
+              "type": "array",
+              "items": {
+                "$ref": "pit-jobs.schema.json#/$defs/Claim"
+              },
+              "minItems": 0,
+              "maxItems": 128
+            }
+          },
+          "required": [
+            "claims"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_settle_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.settle"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "store_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "job_id": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            "attempt_id": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            "runner_fence": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            "claim_fence": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            "outcome": {
+              "$ref": "pit-core.schema.json#/$defs/Outcome"
+            }
+          },
+          "required": [
+            "store_id",
+            "job_id",
+            "attempt_id",
+            "runner_fence",
+            "claim_fence",
+            "outcome"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_settle_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.settle"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "receipt": {
+              "$ref": "pit-jobs.schema.json#/$defs/Receipt"
+            }
+          },
+          "required": [
+            "receipt"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_observe_Request": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "budget_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.observe"
+        },
+        "kind": {
+          "const": "request"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "store_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "job_id": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            "last_revision": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20,
+                  "pattern": "^(0|[1-9][0-9]{0,19})$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "wait_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60000
+            }
+          },
+          "required": [
+            "store_id",
+            "job_id",
+            "last_revision",
+            "wait_ms"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "budget_ms",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "jobs_observe_Success": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "method": {
+          "const": "jobs.observe"
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "job": {
+              "$ref": "pit-jobs.schema.json#/$defs/Job"
+            }
+          },
+          "required": [
+            "job"
+          ],
+          "additionalProperties": false
+        },
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "body",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "Failure": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+        },
+        "trace": {
+          "$ref": "pit-core.schema.json#/$defs/Trace"
+        },
+        "authority_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority_epoch": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "enum": [
+            "hello",
+            "open_owner",
+            "renew_owner",
+            "close_owner",
+            "invoke",
+            "open_scope",
+            "close_scope",
+            "release",
+            "describe",
+            "observe",
+            "cancel",
+            "settlement",
+            "jobs.submit",
+            "jobs.lookup",
+            "jobs.get",
+            "jobs.result",
+            "jobs.cancel",
+            "jobs.claim",
+            "jobs.settle",
+            "jobs.observe"
+          ]
+        },
+        "kind": {
+          "const": "reply"
+        },
+        "status": {
+          "enum": [
+            "rejected",
+            "unknown"
+          ]
+        },
+        "error": {
+          "$ref": "pit-core.schema.json#/$defs/Error"
+        }
+      },
+      "required": [
+        "v",
+        "call_id",
+        "trace",
+        "authority_id",
+        "authority_epoch",
+        "method",
+        "kind",
+        "status",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/hello_Request"
+    },
+    {
+      "$ref": "#/$defs/hello_Success"
+    },
+    {
+      "$ref": "#/$defs/open_owner_Request"
+    },
+    {
+      "$ref": "#/$defs/open_owner_Success"
+    },
+    {
+      "$ref": "#/$defs/renew_owner_Request"
+    },
+    {
+      "$ref": "#/$defs/renew_owner_Success"
+    },
+    {
+      "$ref": "#/$defs/close_owner_Request"
+    },
+    {
+      "$ref": "#/$defs/close_owner_Success"
+    },
+    {
+      "$ref": "#/$defs/invoke_Request"
+    },
+    {
+      "$ref": "#/$defs/invoke_Success"
+    },
+    {
+      "$ref": "#/$defs/open_scope_Request"
+    },
+    {
+      "$ref": "#/$defs/open_scope_Success"
+    },
+    {
+      "$ref": "#/$defs/close_scope_Request"
+    },
+    {
+      "$ref": "#/$defs/close_scope_Success"
+    },
+    {
+      "$ref": "#/$defs/release_Request"
+    },
+    {
+      "$ref": "#/$defs/release_Success"
+    },
+    {
+      "$ref": "#/$defs/describe_Request"
+    },
+    {
+      "$ref": "#/$defs/describe_Success"
+    },
+    {
+      "$ref": "#/$defs/observe_Request"
+    },
+    {
+      "$ref": "#/$defs/observe_Success"
+    },
+    {
+      "$ref": "#/$defs/cancel_Request"
+    },
+    {
+      "$ref": "#/$defs/cancel_Success"
+    },
+    {
+      "$ref": "#/$defs/settlement_Request"
+    },
+    {
+      "$ref": "#/$defs/settlement_Success"
+    },
+    {
+      "$ref": "#/$defs/jobs_submit_Request"
+    },
+    {
+      "$ref": "#/$defs/jobs_submit_Success"
+    },
+    {
+      "$ref": "#/$defs/jobs_lookup_Request"
+    },
+    {
+      "$ref": "#/$defs/jobs_lookup_Success"
+    },
+    {
+      "$ref": "#/$defs/jobs_get_Request"
+    },
+    {
+      "$ref": "#/$defs/jobs_get_Success"
+    },
+    {
+      "$ref": "#/$defs/jobs_result_Request"
+    },
+    {
+      "$ref": "#/$defs/jobs_result_Success"
+    },
+    {
+      "$ref": "#/$defs/jobs_cancel_Request"
+    },
+    {
+      "$ref": "#/$defs/jobs_cancel_Success"
+    },
+    {
+      "$ref": "#/$defs/jobs_claim_Request"
+    },
+    {
+      "$ref": "#/$defs/jobs_claim_Success"
+    },
+    {
+      "$ref": "#/$defs/jobs_settle_Request"
+    },
+    {
+      "$ref": "#/$defs/jobs_settle_Success"
+    },
+    {
+      "$ref": "#/$defs/jobs_observe_Request"
+    },
+    {
+      "$ref": "#/$defs/jobs_observe_Success"
+    },
+    {
+      "$ref": "#/$defs/Failure"
+    }
+  ]
+}
