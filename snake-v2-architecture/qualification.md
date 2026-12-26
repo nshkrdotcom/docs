@@ -8,6 +8,19 @@ Start with the [minimum direct gate](20261219/acceptance.md). The catalogue belo
 
 The acceptance cases below define observable required behavior. A supporting profile is qualified by recorded execution evidence: exact artifact and toolchain identities, environment, fixture or seed, command, result, logs and exclusions. Distinguish prerequisites, deterministic state-model checks, live interoperability, actual containment and deployed artifact checks. Use deterministic barriers for races rather than timing-only sleeps. A fake manager or pure codec cannot establish physical reclamation or live cross-language compatibility.
 
+## Current integration checks
+
+Use the [prepared example matrix](initial-build.md#run-the-generated-examples) for user-facing behavior and [the evidence ledger](current-state.md#qualified-development-evidence) for the last host runs. Keep these explicit consumer checks outside routine Blitz.
+
+| Question | Evidence |
+| --- | --- |
+| Does client compilation depend on a provider? | Compile prepared wrappers in the client environment. Inspect the filtered graph for Runtime and Core only. |
+| Does a byte operation preserve meaning? | Compare compact Unicode JSON, gzip in both directions against zlib, and every RGB pixel of the known thumbnail. |
+| Is failure classified correctly? | Observe completed foreign errors for malformed JSON, invalid gzip, output beyond 256 KiB and missing BMP pixels. Verify later calls on the same live guest. |
+| Can the deployment be changed safely? | Run each local provider and compare both renderers in one VM. Check terminal evidence and physical cleanup separately. Preserve the original deployment identity during recovery. |
+
+On Windows use the explicit production app list in the [contract guide](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/contract_development.md#native-windows). A wildcard over old build directories can load retired application modules. Use the selected graph for code paths and retain the dependency checks even on a clean host.
+
 ## B — Reproducible qualification inputs
 
 | ID | Stimulus / surface | Required result |

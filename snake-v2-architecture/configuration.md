@@ -9,6 +9,10 @@ Both products use the configuration ownership, resolution and lifetime rules in 
 
 [Architecture](README.md) · [D-03](decisions.md#d-03-centralized-explicit-configuration)
 
+## Example configuration
+
+In the Bridge examples, pass `independent CONFIG` or `both CONFIG` to the runner. It sets `SNAKEBRIDGE_EXAMPLE_CUSTODY` for the child VM. Only `examples/config/runtime.exs` reads that path and supplies `:snakebridge_examples` with the selected settings. Linked execution needs no custody file. Keep local namespace and controller records private and preserve them across recovery. See [custody selection](initial-build.md#choose-custody).
+
 ## 1. Configuration contract
 
 Both products use one configuration convention: **explicit inputs → owning definition/default → validated immutable resolved configuration → effects**. Each product has a canonical configuration entry surface and reference guide. Internally, the component that owns a setting owns its pure definition, validation and default. The public composition gathers those definitions without copying their defaults or making leaf projects depend on composition. A leaf used directly goes through the same owning resolver. This is centralized policy, not a central state process.

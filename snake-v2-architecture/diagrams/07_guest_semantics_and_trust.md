@@ -5,16 +5,23 @@
 ## Current source — selected unary semantic paths
 
 ```mermaid
-flowchart LR
-    E["Worker.Guest resolves exact operation and interface"] --> F["PG2 invoke"]
-    F --> D{Approved guest dispatch}
-    D --> PY["Python handler / selected callable"]
-    D --> RS["Rust typed dispatch / linked crate"]
-    PY --> V["Bounded copied result or supported scoped buffer"]
-    RS --> V
-    V --> T["Matching terminal response"]
-    T --> A["BEAM authority validates and publishes"]
+flowchart TD
+    E["Worker.Guest resolves the installed definition"] --> I{"Input and admission valid?"}
+    I -->|No| Reject["Rejected before dispatch"]
+    I -->|Yes| F{"PG2 invocation by language"}
+    F --> PY["Python approved bound callable"]
+    F --> RS["Rust typed dispatch"]
+    PY -->|Return| V["Copied value or scoped buffer"]
+    RS -->|Success| V
+    PY -->|Exception| Error["Foreign error"]
+    RS -->|Err| Error
+    V --> T["Correlated terminal response"]
+    Error --> T
+    T --> A["Authority assesses result and publication"]
+    F -. Terminal evidence lost .-> U["Unknown after possible dispatch"]
 ```
+
+For gzip, Python stores a bound class method for compression and a static method for decompression. Rust maps a fallible byte vector to copied bytes or a foreign error. A malformed archive can complete with an error while a wrong input type can be rejected before execution. A missing terminal response never authorizes replay.
 
 Generated calls are contract-bound and use reviewed export tables. The Python guest loads selected modules; Rust compiles typed dispatch against the selected dependency. The exercised subset includes scalars, text, bytes, supported collections and scoped buffers, not general Python object/iterator/async coverage or arbitrary Rust layouts. The foreign guest owns native objects; the BEAM owner fences scope and publication. Arbitrary trusted reflection, named services, rich receiver methods, cursors, managed async and bulk/stream profiles have distinct contracts and qualification requirements.
 

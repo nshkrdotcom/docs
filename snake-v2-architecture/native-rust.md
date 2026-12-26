@@ -7,6 +7,12 @@
 
 **Build one native library adapter that several hosts can use.** Generated Rust dispatch runs in external guests under linked and Independent custody on Linux and Windows. The future NIF, CLI, bulk transfer and affine-resource profiles stay disabled.
 
+## Current external example
+
+Bridge `examples/rust` builds the `example_api` crate and `example-guest` executable. The four byte operations share a single owned signature, `Vec<u8> -> Result<Vec<u8>, String>`. The observer walks at most the two container levels needed for that result. The linked compiler approves the exact shape and maps an error into a completed foreign failure. The native façade owns JSON, gzip and BMP limits. Pit receives the existing portable bytes representation.
+
+The [generated clients](initial-build.md#run-the-generated-examples) exercise these calls with real dependencies. The general Rust emitter has a narrower scalar subset. Acceptance of a linked signature does not enable arbitrary nested collections, borrowed results, generic errors or a NIF.
+
 ## Build and deployment
 
 ```mermaid

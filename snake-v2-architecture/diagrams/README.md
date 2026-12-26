@@ -1,6 +1,6 @@
 # Architecture diagram atlas
 
-**Reading convention:** the Current source panels and [source baseline](../current-state.md) describe the inspected published Round 010 source trees. Extended design sections preserve the broader architecture, including attached/gRPC, Systemd as an alternative provider, managed scheduling, jobs and distributed authority. They are not claims of implemented or qualified behavior. The [package graph](02_source_graph.md) records source dependencies; each repository root `mix.exs` is the authority for active QC scope. Future gRPC and Jobs projects are shown separately, not active runtime dependencies.
+**Reading convention:** the Current source panels follow the [published integration revisions](../current-state.md) after Round 010. Extended design sections preserve the broader architecture, including attached/gRPC, Systemd as an alternative provider, managed scheduling, jobs and distributed authority. They are not claims of implemented or qualified behavior. The [package graph](02_source_graph.md) records source dependencies; each repository root `mix.exs` is the authority for active QC scope. Future gRPC and Jobs projects are shown separately, not active runtime dependencies.
 
 
 Use the [current stdio path](../initial-build.md#choose-custody) to interpret these development diagrams. The linked stdio baseline has one `Worker.Guest` and one Sub session per client, plus one Port above the started-app baseline. Only Independent custody needs persistent intent and takeover.
@@ -10,6 +10,8 @@ Use the [current stdio path](../initial-build.md#choose-custody) to interpret th
 The diagrams specify the structural, behavioral and deployment models of Snakepit and SnakeBridge. Together they describe the component architecture, neutral execution ports, OTP authority, foreign semantics, wire protocol, custody and generated artifacts. Future execution profiles are defined in [future capabilities](../future/README.md).
 
 The [ecosystem vision](../vision.md) adds the ecosystem-level view in [01](01_system_overview.md) and the integration-reuse feedback in [06](06_configuration_environment_and_generation.md). Existing diagrams remain the detailed technical views for their selected profiles.
+
+For the [runnable integrations](../initial-build.md#run-the-generated-examples), follow the [client and host choices](02_source_graph.md#example-dependencies), [generation](06_configuration_environment_and_generation.md) and [guest dispatch](07_guest_semantics_and_trust.md).
 
 ## Diagram index
 

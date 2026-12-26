@@ -219,7 +219,7 @@ sequenceDiagram
     alt Publication resolved at original API boundary
         X-->>C: Usable scope or handle
     else Deadline, abandonment or uncertain publication
-        X-->>C: Unknown publication; no usable descriptor
+        X-->>C: Unknown publication leaves no usable descriptor
         X-->>I: Correlated abandonment if reachable
         I->>E: Resolve or retire affected session
     end

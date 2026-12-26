@@ -6,15 +6,17 @@
 
 ```mermaid
 flowchart TD
-    A["Host selects generated profile and exact pin"] --> V["Bridge validates manifest and local / remote binding"]
+    API["Generated module digest"] --> A["Host selects profile and release"]
+    Pin["Approved target manifest pin"] --> A
+    A --> V["Bridge validates manifest and local / remote binding"]
     V -->|invalid or unsupported| X["Reject before provider acquisition"]
     V -->|valid| P["Explicit custody provider and channel"]
     P -->|Linked| L["Acquire original VM-bound Sub session"]
     P -->|Independent| I["Persist intent then prepare / connect / START once"]
     L --> G["Worker.Guest handshake and verified readiness"]
     I --> G
-    G --> C["Pin Context; use generated API"]
-    C --> S["Stop; observe and report cleanup separately"]
+    G --> C["Pin context and use generated API"]
+    C --> S["Stop and verify cleanup separately"]
 ```
 
 Build artifacts and provider credentials are resolved explicitly. No guest installation, interpreter discovery, automatic pool provisioning or remote placement selection on invocation. Replacing a worker requires fresh verified readiness; current fixed pool membership is pinned to its ready descriptors, so replace that composition with fresh members rather than assuming transparent rolling substitution. See [current source](../current-state.md).

@@ -47,7 +47,7 @@ A consumer with a CLI and a stable exit convention can use Sub alone. A Rust lib
 
 ## Build sequence
 
-Start with one reviewed function per language. Exercise the generated calls with actual local guests, then verify the same contracts across the supported platforms. See the [first build](../initial-build.md).
+The [current first build](../initial-build.md#run-the-generated-examples) exercises five reviewed operations per language across Markdown, JSON, gzip and BMP thumbnails. Check the [host evidence](../current-state.md#qualified-development-evidence) before extending those claims to another deployment.
 
 After these slices, expand through the [representative library cohorts and staged roadmap](../vision.md#7-roadmap-earn-breadth-by-increasing-reuse). Measure shared versus library-specific work at each step; a new frontend is justified by evidence of reuse rather than language count. These expansion goals do not add prerequisites to the minimum release contract.
 

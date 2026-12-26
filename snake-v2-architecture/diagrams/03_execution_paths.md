@@ -11,7 +11,7 @@ sequenceDiagram
     participant E as Worker.Guest
     participant S as Selected custody adapter / Sub
     participant F as Foreign guest
-    C->>B: Generated wrapper with Context and input
+    C->>B: Generated call with Context and input, e.g. decompress(ctx, bytes)
     B->>B: Semantic validation, fresh request/attempt/trace
     B->>B: Try explicit executor one-cell Inbox admission
     alt Slot unavailable or caller-side validation fails

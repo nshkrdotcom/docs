@@ -28,13 +28,13 @@ sequenceDiagram
     participant S as SubInd / native authority
     participant G as Original workload
     E->>S: Plan exact identity and START bytes
-    E->>R: Exclusively persist anchor, raw bytes and claim; sync
+    E->>R: Exclusively persist and sync anchor, raw bytes and claim
     E->>S: Prepare original reservation
     E->>S: Connect with original claim
     E->>S: START once
     S->>G: Launch approved target
-    E->>S: Observe custody; establish PG2 session and renew
-    Note over E,S: After controller loss, inspect and reclaim original identity; no new START
+    E->>S: Observe custody, establish PG2 session and renew
+    Note over E,S: After controller loss, inspect and reclaim original identity without another START
     E->>S: Terminate / reconcile original domain
     S-->>E: Matching confirmed cleanup or unresolved evidence
     alt Confirmed
@@ -42,7 +42,7 @@ sequenceDiagram
         E->>S: Forget local handle / registration
         E->>R: Retire local intent
     else Unresolved
-        E->>R: Retain intent; refuse replacement
+        E->>R: Retain intent and refuse replacement
     end
 ```
 

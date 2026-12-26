@@ -124,6 +124,10 @@ For updates, compare per-operation contracts separately from generation and arti
 
 ## 7. Roadmap: earn breadth by increasing reuse
 
+The [current integration set](initial-build.md#run-the-generated-examples) covers four families in each language. The four byte operations reuse one fallible Rust shape and the existing portable byte representation. The library-specific work sits in the two example façades. No per-library protocol or supervisor was added. These examples demonstrate reuse, while an upstream upgrade and measured integration effort remain separate evidence.
+
+Keep embedded CPython via Pythonx and Rust via Rustler deferred. A trial needs a concrete consumer, explicit trust in the native code, a separate approved installation and [evidence of real completion](execution-authority.md#placement-and-completion). Preserve the external route for any operation requiring process isolation.
+
 | Stage | Deliverable | Exit evidence |
 | --- | --- | --- |
 | Foundation | Complete the existing invoke-only, Rust/Python copied-call, admission and causality slices | Existing P0–P4 and applicable B0–B5 gates; unsupported profiles remain blocked |

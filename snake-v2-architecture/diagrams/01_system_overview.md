@@ -25,7 +25,7 @@ flowchart TD
 ```mermaid
 flowchart TB
     subgraph Host["One BEAM host"]
-        C["Caller / generated wrapper"] --> R["Bridge Runtime and Context"]
+        C["Caller using PythonExamples or RustExamples"] --> R["Bridge Runtime and Context"]
         R --> X["Explicit Core.Executor"]
         X -->|pinned| G["Worker.Guest - serial lane"]
         X -. explicit scheduling .-> P["Pool over ready members"]

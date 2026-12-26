@@ -1,14 +1,14 @@
 # Current source baseline and design status
 
-**Source reconciliation · 25 December 2026, published Round 010.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
+**Source reconciliation · 25 December 2026, published integration and active workspace update.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
 
 | Repository | Inspected published HEAD | Role |
 | --- | --- | --- |
-| SnakeBridge | `01bf5e3a354672d1fb6d962513adac90e3a55cc4` | Binding compiler, language semantics, launch preparation and generated client runtime |
-| Snakepit | `09ed7ae62ba5be32eed7f4081250befd397f852f` | Neutral execution contracts, serial Guest, optional scheduling and composition |
+| SnakeBridge | `a0a5e193812a7899db8553dea572f89dbb7676a6` | Binding compiler, language semantics, launch preparation and generated client runtime |
+| Snakepit | `c653c2de92ed466c3c2389664628ea1ce0485513` | Neutral execution contracts, serial Guest, optional scheduling and composition |
 | Sub | `fe2ea72d1516ff4a2c0a29176f38fe219c95819d` | Native process custody and bounded transport, selected by an adapter |
 
-The evidence base is the supplied repository snapshots plus the exact subsequent committed trees recovered from the returned Git bundles, through Round 010. The Windows and WSL publication receipts agree with these commits and their tree IDs. This revision inspects source and existing execution records; it does not rerun the suites or query current remotes. Sub is recorded only as the selected external custody dependency. No newer source or release certification is implied.
+The source pins above matched clean native Windows and WSL checkouts and live `origin/main` on 25 December. Bridge expanded its generated clients and renamed its example application. Pit removed unused Runtime lock entries. Sub retained its Round 010 revision. The [evidence ledger](#qualified-development-evidence) separates the new host runs from the earlier publication records.
 
 ## Status vocabulary
 
@@ -45,6 +45,18 @@ Future projects may retain and run their own standalone tests; active dependenci
 | Durable jobs (future) | `extensions/snakepit_jobs` has a private SQLite copied-value implementation (`jobs_v2`) and standalone tests; it is excluded from active QC and dependencies. Principal-bound `DurableIntent` submission explicitly defers. Schema-5 job design, runner and network authority guarantees are not an active product profile. |
 | Remote BEAM authority, concurrent/streaming/embedded profiles | Contract seams and design work, not the exercised generated baseline. No distributed scheduler, live-handle migration, transparent recovery or generic exactly-once execution. |
 
+## Generated example surface
+
+The [six scenarios](initial-build.md#run-the-generated-examples) use five reviewed operations per language. Each language shares one prepared export table across its basic, concurrent and media cases. The [binding diagram](diagrams/06_configuration_environment_and_generation.md#current-source--reviewed-binding-and-target-release) traces preparation and the [guest diagram](diagrams/07_guest_semantics_and_trust.md#current-source--selected-unary-semantic-paths) traces dispatch.
+
+| Host choice | Source composition | Evidence boundary |
+| --- | --- | --- |
+| Borrowed client | `snakebridge_examples` in the `client` environment compiles generated source against `snakebridge_runtime` and `snakepit_core` | Compilation and filtered dependency tree. The host must supply an approved executor. |
+| Linked or local Independent | Same generated Python and Rust APIs with the selected custody adapter | Basic, concurrent and media cases on both hosts |
+| Both providers | Two explicit contexts in one VM | Both renderers compared across providers. Media ran separately under each provider. |
+
+The examples remain qualification-only. Source and call contracts live in Bridge `examples/{generate.exs,media_api.py,rust/src/lib.rs,render.ex}`. Changes to the Rust origin from `markdown_api` to `example_api` require a new review. Never pair older profiles with the new clients.
+
 ## Actual authority and source landmarks
 
 Paths below are relative to the named repository. These are source references, not new dependencies or executable instructions.
@@ -73,8 +85,10 @@ The returned records distinguish new execution from applicable earlier results. 
 | 007–007a | Explicit Snakepit and SnakeBridge workspace checks passed on both hosts. |
 | 008–009 | All five detached consumer modes executed on Windows and WSL; the external custody release boundary was corrected to avoid an unselected-provider dependency. Original namespace retirement was verified, and 12 Windows / 10 WSL closeout gates passed. |
 | 010 | 19 selected gates passed on each host: active workspace CI, dependency checks, strict scoped Credo, production Dialyzer, owning docs, affected generation tests, offline Python synchronization and sealed-profile verification. The final publication receipts match all six checkouts to their live `origin/main` branches at the time of the run. Unaffected native and live checks retain their earlier input-specific evidence. |
+| Post-010 · bindings | Bridge `2861336` and `c9cdfd8` added the integrations and bounded Rust observation. Across this series each host passed 83 Python tests, seven native Rust tests, 39 contract cases including slow and local tags, live 1/2/8-client calls, Full with pooling disabled and a two-member Pool. The observer refinement reproduced the same Rust exports and wrapper before the crate rename. |
+| Post-010 · final workspace | At the final source revisions above, each host passed 51 Bridge and 140 Pit workspace checks, dependency boundary checks, six Linked and six local Independent scenarios, two mixed-provider renderer cases and client-only compilation. The final rename changed the Rust origin. Earlier detached and authenticated deployment evidence retains its original pins. |
 
-Detached local source/release consumers (runtime-only, Direct, Independent, both providers and pooled Independent) are development-qualified on both hosts. Signed package-registry installation/publication is outside the current development scope; Windows native development signing remains required. No future gRPC/Protobuf or Jobs gate belongs to ordinary QC. Prior authenticated route evidence, the unqualified reverse route and the historical unresolved original custody intent remain separate obligations. Do not infer current hosted CI completion from the local publication receipts.
+The five detached local source/release consumers (runtime-only, Direct, Independent, both providers and pooled Independent) passed on both hosts in rounds 008–009. Those runs predate the new example releases. Signed package-registry installation/publication is outside the current development scope; Windows native development signing remains required. No future gRPC/Protobuf or Jobs gate belongs to ordinary QC. Prior authenticated route evidence, the unqualified reverse route and the historical unresolved original custody intent remain separate obligations. Do not infer current hosted CI completion from the local publication receipts.
 
 ## Identity and preparation
 

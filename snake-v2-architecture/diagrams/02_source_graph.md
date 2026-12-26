@@ -42,6 +42,30 @@ flowchart TD
 
 The host selects `snakebridge` plus `snakepit_sub` (Linked) or `snakepit_sub_ind` (Independent), or both. Neither provider is implicitly imported by Worker or Bridge. Compiler and Observer stay out of the deployed client. Root Mix projects are development workspaces; their explicit `blitz_workspace` lists, not this package graph, are authoritative for routine QC. See the [active scope](../current-state.md#active-development-scope) for private consumer fixtures and preparation-dependent qualification. Future extensions depend on active contracts, never the reverse. `Snakepit.Direct`, `SnakeBridge.Direct`, `Snakepit.Worker.Guest`, `Snakepit.Worker.Endpoint` and `Snakepit.Managed.Intent` are modules, not additional packages.
 
+## Example dependencies
+
+Bridge `examples/mix.exs` gives one private application several compositions. Dashed edges show build outputs. The host selects one provider or explicitly combines both.
+
+```mermaid
+flowchart TD
+    Prep["Author prepares the selected release"] -.-> API["Generated Elixir modules"]
+    Prep -.-> Assets["Pinned guest and exports"]
+    Client["Client only"] --> API
+    Host["Host launching a guest"] --> API
+    API --> Runtime["snakebridge_runtime"]
+    Runtime --> Core["snakepit_core"]
+    API --> Core
+    Host --> Bridge["snakebridge"]
+    Bridge --> Assets
+    Host --> Choice{"Explicit custody"}
+    Choice --> Linked["snakepit_sub"]
+    Choice --> Independent["snakepit_sub_ind"]
+    Linked --> Sub["sub"]
+    Independent --> Ind["sub_ind"]
+```
+
+The upper graph lists all library edges, including shared Core dependencies omitted here. The compiler and observer run during preparation. Run `mix deps.tree --only client` to check that the generated client takes neither provider.
+
 ## Choose a dependency
 
 | Consumer | Package | What it owns |

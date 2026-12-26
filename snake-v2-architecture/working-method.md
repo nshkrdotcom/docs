@@ -9,6 +9,8 @@ Before work, on resumption and before each substantial change, refresh the [user
 
 Follow `AGENTS.md` and the root `mix.exs` (`blitz_workspace`) in each repository. Its explicit `projects` list defines routine Mix QC; adjacent comments identify active qualification-only fixtures. Keep other child projects out of active dependencies, shared tests, CI, formatting and analysis. They may run their own tests. Promote a project only after reviewing its implemented integration. Use ordinary checkout builds and the owning native/SDK and prepared-consumer gates; do not turn the broader design matrix into routine tests for future features.
 
+Keep cleanup within selected projects. Check for unused lock entries after a dependency change and verify the filtered dependency graph for each affected environment. Resolve code paths from the current application list. Stale build directories can contain modules from retired applications. Do not scan every child project or edit unfinished projects to satisfy an active check.
+
 ## Follow one call through the system
 
 1. Bridge observes trusted inputs and generates reviewed semantic operations. Prepare the deployment once. Confirm that the runtime closure excludes build tools.
