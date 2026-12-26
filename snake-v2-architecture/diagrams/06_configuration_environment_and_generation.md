@@ -6,13 +6,15 @@
 
 ```mermaid
 flowchart TD
-    Input["Reviewed selection and locked inputs"] --> Py["Python function or bound method evidence"]
-    Input --> Rs["Rust source inventory and owned signatures"]
-    Py --> P["Compiler.Static and OperationIR"]
+    Input["Module scope, conversion policy and locked inputs"] --> Py["Python signatures and adjacent stubs"]
+    Input --> Rs["Cargo resolution and public Rust declarations"]
+    Py --> P["LinkedFrontend and OperationIR"]
     Rs --> P
-    P --> W["PythonExamples or RustExamples"]
+    P --> Review["Surface selection, unsupported reasons and plan ID"]
+    Review --> Emit["Checked Static emission"]
+    Emit --> W["PythonExamples or RustExamples"]
     W --> Client["Compile with Runtime and Pit Core"]
-    P --> X["Approved export table and native dispatch"]
+    Emit --> X["Approved export table and native dispatch"]
     X --> N["Prepared Python environment or Cargo-built Rust executable"]
     W --> Seal["Explicit target sealing"]
     X --> Seal

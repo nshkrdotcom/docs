@@ -15,8 +15,8 @@ Use the [prepared example matrix](initial-build.md#run-the-generated-examples) f
 | Question | Evidence |
 | --- | --- |
 | Does client compilation depend on a provider? | Compile prepared wrappers in the client environment. Inspect the filtered graph for Runtime and Core only. |
-| Does a byte operation preserve meaning? | Compare compact Unicode JSON, gzip in both directions against zlib, and every RGB pixel of the known thumbnail. |
-| Is failure classified correctly? | Observe completed foreign errors for malformed JSON, invalid gzip, output beyond 256 KiB and missing BMP pixels. Verify later calls on the same live guest. |
+| Are values preserved? | Compare parsed Unicode JSON values, decode compressed bytes with zlib, read zlib gzip data through flate2, check RGBA metadata and detect BMP. |
+| Is failure classified correctly? | Check completed foreign errors for malformed JSON, invalid gzip, reader output beyond 256 KiB and unknown image magic. Check guest reuse after errors. |
 | Can the deployment be changed safely? | Run each local provider and compare both renderers in one VM. Check terminal evidence and physical cleanup separately. Preserve the original deployment identity during recovery. |
 
 On Windows use the explicit production app list in the [contract guide](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/contract_development.md#native-windows). A wildcard over old build directories can load retired application modules. Use the selected graph for code paths and retain the dependency checks even on a clean host.

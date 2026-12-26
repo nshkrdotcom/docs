@@ -17,16 +17,16 @@ Each language runs a one-guest render, three concurrent clients rendering twice 
 | Generated function | Python | Rust | Reviewed behavior |
 | --- | --- | --- | --- |
 | `render/2` | Python-Markdown | pulldown-cmark | UTF-8 text to HTML. Check each renderer’s trailing newline behavior. |
-| `compact_json/2` | orjson | serde_json | Parse UTF-8 bytes and emit compact JSON with sorted keys. Input and output up to 256 KiB each. Use unique keys and shared numeric ranges when comparing results. |
-| `compress/2`, `decompress/2` | gzip | flate2 | Plain bytes up to 256 KiB. Decompression reads at most one extra output byte to detect overflow. Check both directions against zlib. |
-| `thumbnail/2` | Pillow | image | Bottom-up uncompressed RGB24 BMP, 40-byte information header, offset 54, no palette, padded rows and each dimension 1–512. Return 32×32 packed RGB pixels with nearest-neighbor resizing. |
+| JSON | orjson `loads/2`, `dumps/2` | serde_json `from_slice/2`, `from_str/2` | Python exchanges nested JSON values and bytes. Rust parses into Value and returns JSON text. |
+| Gzip | gzip `compress/2` | flate2 `gz_encoder_new/2`, `gz_decoder_new/2`, `multi_gz_decoder_new/2` | Check compressed output with zlib. Generated Rust calls drain readers with a 256 KiB output limit. |
+| Image metadata | Pillow `getmodebands/2`, `getmodebase/2` | image `guess_format/2` | Describe RGBA channels or detect a BMP signature. No pixel transform is exposed. |
 
 Use the ready context for the selected release. The following calls reuse one Python guest.
 
 ```elixir
 alias Snakepit.Core.Value.Bytes
-{:ok, archive} = PythonExamples.compress(ctx, %Bytes{data: <<0, 255>>})
-{:ok, %Bytes{data: <<0, 255>>}} = PythonExamples.decompress(ctx, archive)
+{:ok, %Bytes{data: archive}} = PythonExamples.compress(ctx, %Bytes{data: <<0, 255>>})
+<<0, 255>> = :zlib.gunzip(archive)
 ```
 
 Use `RustExamples` with the Rust context. Both APIs expose matching `*_outcome` functions. A malformed document that reaches the parser can produce a completed foreign error. A rejected argument never reaches it. Neither case justifies automatic replay.

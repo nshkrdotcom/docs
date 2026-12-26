@@ -9,7 +9,7 @@
 
 ## Current external example
 
-Bridge `examples/rust` builds the `example_api` crate and `example-guest` executable. The four byte operations share a single owned signature, `Vec<u8> -> Result<Vec<u8>, String>`. The observer walks at most the two container levels needed for that result. The linked compiler approves the exact shape and maps an error into a completed foreign failure. The native façade owns JSON, gzip and BMP limits. Pit receives the existing portable bytes representation.
+Bridge `examples/rust` owns the Markdown function and the Cargo graph. The linked observer uses locked metadata to resolve direct dependencies and records public functions and inherent methods in configured source modules. Generated Rust calls specialize serde_json parsers to Value, drain flate2 readers with a 256 KiB output limit, and convert an image format to its MIME type. Rust compilation checks the public routes. Errors travel as completed foreign failures through the existing Pit contract.
 
 The [generated clients](initial-build.md#run-the-generated-examples) exercise these calls with real dependencies. The general Rust emitter has a narrower scalar subset. Acceptance of a linked signature does not enable arbitrary nested collections, borrowed results, generic errors or a NIF.
 
