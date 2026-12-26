@@ -15,7 +15,7 @@ Use the [prepared example matrix](initial-build.md#run-the-generated-examples) f
 | Question | Evidence |
 | --- | --- |
 | Does client compilation depend on a provider? | Compile prepared wrappers in the client environment. Inspect the filtered graph for Runtime and Core only. |
-| Are values preserved? | Compare parsed Unicode JSON values, decode compressed bytes with zlib, read zlib gzip data through flate2, check RGBA metadata and detect BMP. |
+| Are values preserved? | Compare parsed Unicode JSON values, decode compressed bytes with zlib, exercise gzip, Deflate and zlib in both directions against Erlang, check RGBA metadata and byte order and detect BMP. |
 | Is failure classified correctly? | Check completed foreign errors for malformed JSON, invalid gzip, reader output beyond 256 KiB and unknown image magic. Check guest reuse after errors. |
 | Can the deployment be changed safely? | Run each local provider and compare both renderers in one VM. Check terminal evidence and physical cleanup separately. Preserve the original deployment identity during recovery. |
 

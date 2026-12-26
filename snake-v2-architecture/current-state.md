@@ -1,14 +1,14 @@
 # Current source baseline and design status
 
-**Source reconciliation · 25 December 2026, published integration and active workspace update.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
+**Source reconciliation · 26 December 2026, published integration and active workspace update.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
 
 | Repository | Inspected published HEAD | Role |
 | --- | --- | --- |
-| SnakeBridge | `479170d45fbec00d2128a6f5d8a628371ea49c65` | Binding compiler, language semantics, launch preparation and generated client runtime |
+| SnakeBridge | `be981c80d12028ca48bd2b935eedabe52c7ecd70` | Binding compiler, language semantics, launch preparation and generated client runtime |
 | Snakepit | `c653c2de92ed466c3c2389664628ea1ce0485513` | Neutral execution contracts, serial Guest, optional scheduling and composition |
 | Sub | `fe2ea72d1516ff4a2c0a29176f38fe219c95819d` | Native process custody and bounded transport, selected by an adapter |
 
-The source pins above matched clean native Windows and WSL checkouts and live `origin/main` on 25 December. Bridge now discovers linked operations from the selected dependencies. Pit removed unused Runtime lock entries. Sub retained its Round 010 revision. The [evidence ledger](#qualified-development-evidence) separates the new host runs from the earlier publication records.
+The source pins above matched clean native Windows and WSL checkouts and live `origin/main` on 26 December. Bridge now discovers linked operations from the selected dependencies. Pit removed unused Runtime lock entries. Sub retained its Round 010 revision. The [evidence ledger](#qualified-development-evidence) separates the new host runs from the earlier publication records.
 
 ## Status vocabulary
 
@@ -47,7 +47,7 @@ Future projects may retain and run their own standalone tests; active dependenci
 
 ## Generated example surface
 
-The [six scenarios](initial-build.md#run-the-generated-examples) use a subset of 10 generated Python and 7 generated Rust operations including Markdown. Each language shares one prepared export table across its basic, concurrent and media cases. The [binding diagram](diagrams/06_configuration_environment_and_generation.md#current-source--reviewed-binding-and-target-release) traces preparation and the [guest diagram](diagrams/07_guest_semantics_and_trust.md#current-source--selected-unary-semantic-paths) traces dispatch.
+The [six scenarios](initial-build.md#run-the-generated-examples) exercise all 10 generated Python and 11 generated Rust operations including Markdown. Each language shares one prepared export table across its basic, concurrent and media cases. The [binding diagram](diagrams/06_configuration_environment_and_generation.md#current-source--reviewed-binding-and-target-release) traces preparation and the [guest diagram](diagrams/07_guest_semantics_and_trust.md#current-source--selected-unary-semantic-paths) traces dispatch.
 
 | Host choice | Source composition | Evidence boundary |
 | --- | --- | --- |
@@ -86,6 +86,7 @@ The returned records distinguish new execution from applicable earlier results. 
 | 008–009 | All five detached consumer modes executed on Windows and WSL; the external custody release boundary was corrected to avoid an unselected-provider dependency. Original namespace retirement was verified, and 12 Windows / 10 WSL closeout gates passed. |
 | 010 | 19 selected gates passed on each host: active workspace CI, dependency checks, strict scoped Credo, production Dialyzer, owning docs, affected generation tests, offline Python synchronization and sealed-profile verification. The final publication receipts match all six checkouts to their live `origin/main` branches at the time of the run. Unaffected native and live checks retain their earlier input-specific evidence. |
 | Post-010 · bindings | Bridge `2861336` and `c9cdfd8` added the integrations and bounded Rust observation. Across this series each host passed 83 Python tests, seven native Rust tests, 39 contract cases including slow and local tags, live 1/2/8-client calls, Full with pooling disabled and a two-member Pool. The observer refinement reproduced the same Rust exports and wrapper before the crate rename. |
+| Public namespace discovery · be981c8 | Both hosts passed the same local scenarios, client compilation, workspace CI, dependency checks, Rust tests, Clippy and pinned generation. The selected namespaces yielded 308 Rust declarations. Four additional flate2 operations used the existing reader policy. The Python inventory remained at 89. |
 | Linked discovery · 479170d | Windows and WSL passed Bridge workspace CI, dependency boundaries, pinned CLI generation, client-only compilation, six Linked and six local Independent cases and both mixed-provider renderers. Rust dispatch compiled against locked dependencies. The module inventory contains 89 Python candidates and 33 Rust declarations. These counts apply to the selected modules only. |
 | Post-010 · earlier workspace | At Bridge a0a5e19, each host passed 51 Bridge and 140 Pit workspace checks, dependency boundary checks, six Linked and six local Independent scenarios, two mixed-provider renderer cases and client-only compilation. The final rename changed the Rust origin. Earlier detached and authenticated deployment evidence retains its original pins. |
 

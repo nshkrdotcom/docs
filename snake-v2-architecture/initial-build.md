@@ -19,6 +19,7 @@ Each language runs a one-guest render, three concurrent clients rendering twice 
 | `render/2` | Python-Markdown | pulldown-cmark | UTF-8 text to HTML. Check each renderer’s trailing newline behavior. |
 | JSON | orjson `loads/2`, `dumps/2` | serde_json `from_slice/2`, `from_str/2` | Python exchanges nested JSON values and bytes. Rust parses into Value and returns JSON text. |
 | Gzip | gzip `compress/2` | flate2 `gz_encoder_new/2`, `gz_decoder_new/2`, `multi_gz_decoder_new/2` | Check compressed output with zlib. Generated Rust calls drain readers with a 256 KiB output limit. |
+| Deflate and zlib | — | flate2 `deflate_encoder_new/2`, `deflate_decoder_new/2`, `zlib_encoder_new/2`, `zlib_decoder_new/2` | The same reader conversion includes compatible constructors across `flate2::read`. |
 | Image metadata | Pillow `getmodebands/2`, `getmodebase/2` | image `guess_format/2` | Describe RGBA channels or detect a BMP signature. No pixel transform is exposed. |
 
 Use the ready context for the selected release. The following calls reuse one Python guest.

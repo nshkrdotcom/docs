@@ -7,7 +7,7 @@
 ```mermaid
 flowchart TD
     Input["Module scope, conversion policy and locked inputs"] --> Py["Python signatures and adjacent stubs"]
-    Input --> Rs["Cargo resolution and public Rust declarations"]
+    Input --> Rs["Cargo library roots, public modules and named re-exports"]
     Py --> P["LinkedFrontend and OperationIR"]
     Rs --> P
     P --> Review["Surface selection, unsupported reasons and plan ID"]
