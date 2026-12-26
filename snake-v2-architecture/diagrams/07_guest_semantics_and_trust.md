@@ -15,13 +15,20 @@ flowchart TD
     RS -->|Success| V
     PY -->|Exception| Error["Foreign error"]
     RS -->|Err| Error
-    V --> T["Correlated terminal response"]
+    V -->|Fits the envelope| T["Correlated terminal response"]
+    PY -->|Declared copied result limit| Error
+    V -->|Unscoped Python copy exceeds frame| Abort["Abort staging before sending completed error"]
+    Abort --> Error
     Error --> T
     T --> A["Authority assesses result and publication"]
     F -. Terminal evidence lost .-> U["Unknown after possible dispatch"]
 ```
 
-The Python guest binds the observed gzip module function for compression. Generated Rust code passes a byte slice to a flate2 reader constructor and drains up to 256 KiB plus one overflow byte. A malformed archive can complete with an error while a wrong input type can be rejected before execution. A missing terminal response never authorizes replay.
+Python uses the observed gzip compressor and a binary reader over bytes. Generated Rust code passes a byte slice to a flate2 reader constructor. Both read up to 256 KiB plus one overflow byte. This caps output, without promising a CPU or peak memory limit. Bridge admits complete uncompressed 24-bit BMPs with a 54-byte header, padded rows and dimensions up to 4096 within the copy budget. Both libraries report dimensions without pixel conversion.
+
+Core counts 10,000 value nodes including root and keys within 1 MiB and depth 32. Encoded frames have separate limits. Bridge rejects out-of-range JSON integer arguments and reports declared result conversion limits as completed errors. A parser may return floats for integer tokens below the signed minimum. Pit only substitutes an envelope error for a validated unscoped, handle-free Python copy. Unknown outcomes stay fenced. A Direct stop after endpoint death may return unavailable. Only the actual custody receipt establishes cleanup.
+
+A malformed archive can complete with an error while a wrong input type can be rejected before execution. A missing terminal response never authorizes replay.
 
 Generated calls are contract-bound and use reviewed export tables. The Python guest loads selected modules; Rust compiles typed dispatch against the selected dependency. The exercised subset includes scalars, text, bytes, supported collections and scoped buffers, not general Python object/iterator/async coverage or arbitrary Rust layouts. The foreign guest owns native objects; the BEAM owner fences scope and publication. Arbitrary trusted reflection, named services, rich receiver methods, cursors, managed async and bulk/stream profiles have distinct contracts and qualification requirements.
 

@@ -4,11 +4,11 @@
 
 | Repository | Inspected published HEAD | Role |
 | --- | --- | --- |
-| SnakeBridge | `be981c80d12028ca48bd2b935eedabe52c7ecd70` | Binding compiler, language semantics, launch preparation and generated client runtime |
-| Snakepit | `c653c2de92ed466c3c2389664628ea1ce0485513` | Neutral execution contracts, serial Guest, optional scheduling and composition |
+| SnakeBridge | `11bd859596c5ad565339247896767f896cbae1e9` | Binding compiler, language semantics, launch preparation and generated client runtime |
+| Snakepit | `b73faff6b730a6d7187c4c168dee036f6d307145` | Neutral execution contracts, serial Guest, optional scheduling and composition |
 | Sub | `fe2ea72d1516ff4a2c0a29176f38fe219c95819d` | Native process custody and bounded transport, selected by an adapter |
 
-The source pins above matched clean native Windows and WSL checkouts and live `origin/main` on 26 December. Bridge now discovers linked operations from the selected dependencies. Pit removed unused Runtime lock entries. Sub retained its Round 010 revision. The [evidence ledger](#qualified-development-evidence) separates the new host runs from the earlier publication records.
+The source pins above matched clean native Windows and WSL checkouts and live `origin/main` on 26 December. Bridge now discovers linked operations from the selected dependencies. Pit handles a completed unscoped Python copy that exceeds the encoded response budget. Sub retained its Round 010 revision. The [evidence ledger](#qualified-development-evidence) separates the new host runs from the earlier publication records.
 
 ## Status vocabulary
 
@@ -86,6 +86,8 @@ The returned records distinguish new execution from applicable earlier results. 
 | 008–009 | All five detached consumer modes executed on Windows and WSL; the external custody release boundary was corrected to avoid an unselected-provider dependency. Original namespace retirement was verified, and 12 Windows / 10 WSL closeout gates passed. |
 | 010 | 19 selected gates passed on each host: active workspace CI, dependency checks, strict scoped Credo, production Dialyzer, owning docs, affected generation tests, offline Python synchronization and sealed-profile verification. The final publication receipts match all six checkouts to their live `origin/main` branches at the time of the run. Unaffected native and live checks retain their earlier input-specific evidence. |
 | Post-010 · bindings | Bridge `2861336` and `c9cdfd8` added the integrations and bounded Rust observation. Across this series each host passed 83 Python tests, seven native Rust tests, 39 contract cases including slow and local tags, live 1/2/8-client calls, Full with pooling disabled and a two-member Pool. The observer refinement reproduced the same Rust exports and wrapper before the crate rename. |
+| Linked remediation · Bridge 539f896, docs 11bd859, Pit b73faff | WSL and development-signed Windows passed 52 Bridge and 140 Pit workspace checks, Python suites (34/31/18), native tests and Clippy, contracts (35 passed, four relay cases excluded), production live and Full including pools. Both hosts passed six Linked and six local Independent cases and both mixed renderers. Pinned CLI output matched runner wrappers and Rust source. Client-only compilation used Runtime and Pit Core. |
+| Additional WSL evidence | A scratch build compiled combined flate2 reader namespaces with public names disambiguated. A changed defining source and changed native extension under unchanged initializers each failed Python startup. These checks cover selected modules after trusted imports. |
 | Public namespace discovery · be981c8 | Both hosts passed the same local scenarios, client compilation, workspace CI, dependency checks, Rust tests, Clippy and pinned generation. The selected namespaces yielded 308 Rust declarations. Four additional flate2 operations used the existing reader policy. The Python inventory remained at 89. |
 | Linked discovery · 479170d | Windows and WSL passed Bridge workspace CI, dependency boundaries, pinned CLI generation, client-only compilation, six Linked and six local Independent cases and both mixed-provider renderers. Rust dispatch compiled against locked dependencies. The module inventory contains 89 Python candidates and 33 Rust declarations. These counts apply to the selected modules only. |
 | Post-010 · earlier workspace | At Bridge a0a5e19, each host passed 51 Bridge and 140 Pit workspace checks, dependency boundary checks, six Linked and six local Independent scenarios, two mixed-provider renderer cases and client-only compilation. The final rename changed the Rust origin. Earlier detached and authenticated deployment evidence retains its original pins. |

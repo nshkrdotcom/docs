@@ -6,11 +6,12 @@
 
 ```mermaid
 flowchart TD
-    Input["Module scope, conversion policy and locked inputs"] --> Py["Python signatures and adjacent stubs"]
+    Input["Module scope, conversion policy and locked inputs"] --> Py["Python annotations, adjacent stubs and module evidence"]
     Input --> Rs["Cargo library roots, public modules and named re-exports"]
     Py --> P["LinkedFrontend and OperationIR"]
     Rs --> P
-    P --> Review["Surface selection, unsupported reasons and plan ID"]
+    P --> Review["Preferred or full selection, public API, blockers and plan ID"]
+    Review -->|Ambiguous route or missing conversion| O["Explain omissions and block explicit requests"]
     Review --> Emit["Checked Static emission"]
     Emit --> W["PythonExamples or RustExamples"]
     W --> Client["Compile with Runtime and Pit Core"]
@@ -25,6 +26,7 @@ flowchart TD
     L --> V
     V --> G["Approved launch profile and installed catalog"]
     G --> E["Snakepit Worker.Guest"]
+    E --> H["Python verifies loaded source evidence before readiness or Rust uses compiled dispatch"]
 ```
 
 The [example generator](https://github.com/nshkrdotcom/snakebridge/blob/main/examples/generate.exs) produces a client and export table for each language. The Rust build also gets a generated entry point. The client-only branch ends at compilation. Launch verifies the wrapper and exports again as part of the selected release.
