@@ -137,6 +137,8 @@ These cases retain the alternative Systemd provider gate. For the actual Sub ada
 
 ## Qualification execution surfaces
 
+The active scope comes from each repository's root `mix.exs` (`blitz_workspace`), with qualification-only fixtures identified in its comments. The [source baseline](current-state.md#active-development-scope) records the exact selected roots. From each owning repository, `mix ci` runs the active workspace format and test checks; the Pit and Bridge `scripts/check.sh` wrappers add boundary checks and owning docs. Run native, Python, prepared guest and detached checks only at their owning entry points. Strict Credo and production Dialyzer evidence must use the same active scope. Future gRPC/Protobuf and Jobs suites and regeneration are not active gates. Their standalone tests and retained design cases remain available for future work.
+
 The current commands are taken from the source guides, not executed for this reconciliation. Use sibling checkouts, pinned OTP/Elixir, uv and Cargo; follow Bridge `guides/contract_development.md` and `examples/README.md` for the signed Windows setup and Independent route histories.
 
 ```sh
@@ -155,9 +157,9 @@ cd integration/contracts
 ./run-prod.sh measure.exs >_build/results.jsonl
 ```
 
-Both workspace `scripts/check.sh` commands and `scripts/check_runtime.sh --offline` are source checks. Pit `scripts/check_frames.exs` and the shared frame corpus exercise current codecs. Use the separate local IPC helper build and `mix test --include slow --include local --warnings-as-errors` only after preparation. The Independent consumer uses explicit `live`, `crash`, `recover` and cut histories in separate VMs under its selected configuration; test each agent direction, denials, original identity and cleanup on the target. A test file or documented command is not proof that the run passed.
+Both workspace `scripts/check.sh` commands and `scripts/check_runtime.sh --offline` are source checks. The offline consumer of the latter is included in Bridge routine QC; avoid repeating it merely to exercise a second entry point. Pit `scripts/check_frames.exs` and the shared frame corpus exercise current codecs. Use the separate local IPC helper build and `mix test --include slow --include local --warnings-as-errors` only after preparation. The Independent consumer uses explicit `live`, `crash`, `recover` and cut histories in separate VMs under its selected configuration; test each agent direction, denials, original identity and cleanup on the target. A test file or documented command is not proof that the run passed.
 
-The existing B–X/FND cases remain the broader acceptance matrix; attached gRPC, Systemd alternative, rich language features, semantic durable jobs, distributed authority and release publication each need separate evidence. No absent or obsolete script should be treated as a gate command.
+The existing B–X/FND cases remain the broader design acceptance matrix, not routine active QC. Future attached gRPC, Systemd alternative, rich language features, semantic durable jobs and distributed authority need separate evidence before promotion. Protobuf regeneration and future standalone suites are not active obligations. Detached source/release development evidence is recorded in [current state](current-state.md#qualified-development-evidence); signed package-registry installation/publication is outside the current development scope, without relaxing Windows development signing. Fresh authenticated tests require the approved route and scope; earlier results do not prove final-pin remote support. No absent or obsolete script should be treated as a gate command.
 
 
 

@@ -1,6 +1,6 @@
 # 02 — Source graph and package ownership
 
-**Current source.** [Snapshot and status](../current-state.md) · [Foundation D-45](../foundation-freeze.md). Arrows point from consumer to dependency. Names are actual Mix/OTP app identities, not modules or products. Third-party libraries and native toolchain edges are omitted.
+**Current source.** [Published baseline and status](../current-state.md) · [Foundation D-45](../foundation-freeze.md). Arrows point from consumer to dependency. Names are actual Mix/OTP app identities, not modules or products. Third-party libraries and native toolchain edges are omitted.
 
 ```mermaid
 flowchart TD
@@ -15,14 +15,18 @@ flowchart TD
         RT --> CORE
         RT -. optional .-> POOL["snakepit_pool"]
         POOL --> CORE
-        GRPC["snakepit_grpc"] --> W
-        GRPC --> CORE
-        JOBS["snakepit_jobs"] --> CORE
         LINK["snakepit_sub"] --> W
         LINK --> CORE
         IND["snakepit_sub_ind"] --> W
         IND --> CORE
     end
+    subgraph Future["Future standalone Pit projects — outside active QC"]
+        GRPC["snakepit_grpc"]
+        JOBS["snakepit_jobs"]
+    end
+    GRPC --> W
+    GRPC --> CORE
+    JOBS --> CORE
     SB --> W
     SB --> CORE
     BRT --> CORE
@@ -36,7 +40,7 @@ flowchart TD
     IND --> SC
 ```
 
-The host selects `snakebridge` plus `snakepit_sub` (Linked) or `snakepit_sub_ind` (Independent), or both. Neither provider is implicitly imported by Worker or Bridge. Compiler and Observer stay out of the deployed client. Root Mix projects are development workspaces; consumer fixtures are private. `Snakepit.Direct`, `SnakeBridge.Direct`, `Snakepit.Worker.Guest`, `Snakepit.Worker.Endpoint` and `Snakepit.Managed.Intent` are modules, not additional packages.
+The host selects `snakebridge` plus `snakepit_sub` (Linked) or `snakepit_sub_ind` (Independent), or both. Neither provider is implicitly imported by Worker or Bridge. Compiler and Observer stay out of the deployed client. Root Mix projects are development workspaces; their explicit `blitz_workspace` lists, not this package graph, are authoritative for routine QC. See the [active scope](../current-state.md#active-development-scope) for private consumer fixtures and preparation-dependent qualification. Future extensions depend on active contracts, never the reverse. `Snakepit.Direct`, `SnakeBridge.Direct`, `Snakepit.Worker.Guest`, `Snakepit.Worker.Endpoint` and `Snakepit.Managed.Intent` are modules, not additional packages.
 
 ## Choose a dependency
 
@@ -60,8 +64,15 @@ The host selects `snakebridge` plus `snakepit_sub` (Linked) or `snakepit_sub_ind
 | `snakepit_sub_ind` | Independent adapter using SubInd; private intent and original-domain reclamation. |
 | `snakepit_pool` | Optional scheduling over Core targets or fixed ready member descriptors. |
 | `snakepit_runtime` | Optional registered resolution, supervision and lifecycle inventory. |
-| `snakepit_grpc` | Optional attached gRPC client and its protobuf projections, not a mandatory carrier for generated guests. |
-| `snakepit_jobs` | Optional local persistence implementation and deferred richer durable contracts. |
+
+## Future standalone Snakepit projects
+
+| Package | Responsibility (not active integration) |
+| --- | --- |
+| `snakepit_grpc` | Attached gRPC client and Protobuf projections; compatible server not shipped. |
+| `snakepit_jobs` | Local copied-value persistence implementation and deferred richer durable contracts. |
+
+Each has its own Mix project and tests. Neither participates in active dependencies, shared consumer tests or ordinary Blitz QC.
 
 ## Native and build artifact ownership
 
@@ -78,6 +89,6 @@ flowchart LR
     SUB -. owns native workload .-> PY
 ```
 
-The consumer pins a generation and target manifest; ordinary compilation does not observe or install foreign code. Build and deployment artifacts have independent provenance. A generated package should own its wrapper and depend on Runtime and Core; release publication and detached mixed-consumer qualification remain design gates, not an installed-package claim. No merging source trees, copied shared modules, or implicit dependency substitution.
+The consumer pins a generation and target manifest; ordinary compilation does not observe or install foreign code. Build and deployment artifacts have independent provenance. A generated package should own its wrapper and depend on Runtime and Core; the five detached local consumer modes have passed on both hosts (see [development evidence](../current-state.md#qualified-development-evidence)). Public package-registry release and publication are outside current development qualification. No merging source trees, copied shared modules, or implicit dependency substitution.
 
 Next · [Diagram index](README.md)

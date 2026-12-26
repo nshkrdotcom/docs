@@ -5,6 +5,10 @@
 
 Before work, on resumption and before each substantial change, refresh the [user journey](initial-build.md), [execution authority](execution-authority.md), [contract ownership](contract-ownership.md), [configuration](full-system.md) and [acceptance gates](20261219/acceptance.md). Check actual source, dependency graph, artifacts and pending changes. Keep this reference current as the product evolves.
 
+## Active scope
+
+Follow `AGENTS.md` and the root `mix.exs` (`blitz_workspace`) in each repository. Its explicit `projects` list defines routine Mix QC; adjacent comments identify active qualification-only fixtures. Keep other child projects out of active dependencies, shared tests, CI, formatting and analysis. They may run their own tests. Promote a project only after reviewing its implemented integration. Use ordinary checkout builds and the owning native/SDK and prepared-consumer gates; do not turn the broader design matrix into routine tests for future features.
+
 ## Follow one call through the system
 
 1. Bridge observes trusted inputs and generates reviewed semantic operations. Prepare the deployment once. Confirm that the runtime closure excludes build tools.

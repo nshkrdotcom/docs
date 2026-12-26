@@ -39,9 +39,9 @@ Both products use the same explicit, centralized configuration convention in [Co
 
 ## D-04. Fixed source graph; explicit publication adaptation
 
-Pit owns neutral Core values and serial PG2 guest framing. PA1 is the future authority design. The [wire contract](diagrams/10_wire_and_compatibility.md) distinguishes the serial frame from the present attached gRPC protocol-1 JSON/protobuf channel. A unified carrier is a design goal and must be independently qualified. Pit gRPC owns its protobuf projections.
+Pit owns neutral Core values and serial PG2 guest framing. PA1 is the future authority design. The [wire contract](diagrams/10_wire_and_compatibility.md) distinguishes the serial frame from the future standalone attached gRPC protocol-1 JSON/protobuf channel (outside active QC). A unified carrier is a design goal and must be independently qualified. Pit gRPC owns its protobuf projections.
 
-Pit owns neutral modules and the serial and concurrent protobuf definitions. Bridge owns language guests and language bindings. Runtime depends on `snakepit_core` in both source and packaged forms. Shared sources and assets always stay with their canonical application.
+Pit owns neutral modules and serial PG2 definitions. Its future standalone gRPC extension owns its Protobuf definitions; proposed concurrent transports are separate contracts. Bridge owns language guests and language bindings. Runtime depends on `snakepit_core` in both source and packaged forms. Shared sources and assets always stay with their canonical application.
 
 See the [source graph](diagrams/02_source_graph.md) and [release boundary](20261219/direct.md). Independently deployed guests are prepared from the Pit wire SDK, Bridge handler and reviewed workload.
 
@@ -73,7 +73,7 @@ Selection derives structural operation capability requirements from the actual R
 
 ## D-07. Session loss, settlement, cleanup and readiness are independent
 
-gRPC carries protocol and session identity on the wire. The local Binding hello exposes worker, incarnation, capabilities and, for session-bearing bindings, session ID, binding reference, event source and protocol version. Session notifies its connecting owner with `{:snakepit_binding_event, ref, {:session_lost, fence}}`; Endpoint validates current ref and worker/incarnation/session fields, and monitors the current event source. A valid peer session-loss rejection also marks the session lost. This does not require new protobuf fields. Ignore stale events. A healthy direct custom binding without a network session does not claim gRPC semantics.
+The future standalone gRPC extension carries protocol and session identity on the wire. The local Binding hello exposes worker, incarnation, capabilities and, for session-bearing bindings, session ID, binding reference, event source and protocol version. Session notifies its connecting owner with `{:snakepit_binding_event, ref, {:session_lost, fence}}`; Endpoint validates current ref and worker/incarnation/session fields, and monitors the current event source. A valid peer session-loss rejection also marks the session lost. This does not require new protobuf fields. Ignore stale events. A healthy direct custom binding without a network session does not claim gRPC semantics.
 
 Idle loss withdraws readiness and revokes local scope routes. Attached endpoints never claim remote cleanup or kill authority. Active loss marks transport unavailable and settles active work separately: a matching completed result remains completed, but a live handle may no longer be usable. A confirmed scope-open whose session is lost must not publish a usable scope. Unknown execution or post-dispatch cleanup failure quarantines the incarnation. After unresolved uncertainty, replacement with a verified fresh incarnation is the default. Same-incarnation recovery is permitted only through a positively established recovery contract (including fencing, quiescence, resolved cleanup and authorization), never by a new Hello or lease expiry alone. Clean voluntary handoff is a simpler supported alternative where evidence is sufficient. Fresh connection advances authority epoch; old scope/handle tokens are revoked. See [Lifetime and compatibility contracts](evolution-contracts.md#1-incarnation-recovery-and-handoff). Owned retirement is allowed only under valid custody authority. Session loss is not evidence of guest cessation, lease cleanup, finalizer success or physical capacity reclamation.
 
@@ -131,7 +131,7 @@ The Pit binding owns authentication, bounded framing and negotiated session admi
 
 Default `contract_bound` permits approved Python exports only. Separate `trusted_dynamic` enables raw reflection for trusted callers. Scope controls require independent authority. `constrained_service` disables reflective and generic resource operations by default, exposes only declared named operations and strict copied results; it does not provide arbitrary handles. Generic allowlists cannot sandbox Python reflection. Any future constrained handle support needs explicit per-handle operation and lifetime authorization. Resource control requests validate request/payload scope consistency (creation proposes a new scope, not an already bound scope). A BEAM PID is never a remote credential.
 
-**Anchors:** Bridge Runtime `priv/python/snakebridge_guest/{guest,router}.py`; Pit guest SDK; Pit `grpc_protocol.md`.
+**Anchors:** Bridge `python/src/snakebridge_guest/{guest,router}.py`; Pit guest SDK; Pit `grpc_protocol.md`.
 
 ## D-12. Python results, activities and cursor publication
 

@@ -1,6 +1,6 @@
 # Architecture diagram atlas
 
-**Reading convention:** the Current source panels and [source baseline](../current-state.md) describe the inspected December 24 source snapshots. Extended design sections preserve the broader architecture, including attached/gRPC, Systemd as an alternative provider, managed scheduling, jobs and distributed authority. They are not claims of implemented or qualified behavior. The [package graph](02_source_graph.md) is the current Mix dependency authority.
+**Reading convention:** the Current source panels and [source baseline](../current-state.md) describe the inspected published Round 010 source trees. Extended design sections preserve the broader architecture, including attached/gRPC, Systemd as an alternative provider, managed scheduling, jobs and distributed authority. They are not claims of implemented or qualified behavior. The [package graph](02_source_graph.md) records source dependencies; each repository root `mix.exs` is the authority for active QC scope. Future gRPC and Jobs projects are shown separately, not active runtime dependencies.
 
 
 Use the [current stdio path](../initial-build.md#choose-custody) to interpret these development diagrams. The linked stdio baseline has one `Worker.Guest` and one Sub session per client, plus one Port above the started-app baseline. Only Independent custody needs persistent intent and takeover.
@@ -24,7 +24,7 @@ The [ecosystem vision](../vision.md) adds the ecosystem-level view in [01](01_sy
 | [07 — Guest semantics and trust](07_guest_semantics_and_trust.md) | Guest operation transaction, trust profiles, result policies, Python values, managed activity, cursors and cleanup. |
 | [08 — Resource publication and incarnation recovery](08_publication_and_recovery.md) | Physical settlement versus delivery, original-owner publication, session fencing, recovery and cleanup obligations. |
 | [09 — Owned containment and durable custody](09_owned_custody.md) | Current Sub Linked and Independent custody; retained alternative Systemd provider design and generic owned/attached contracts. |
-| [10 — Wire protocol and compatibility](10_wire_and_compatibility.md) | Current serial PG2 framing, distinct attached gRPC protocol, retained PA1 authority design and compatibility identities. |
+| [10 — Wire protocol and compatibility](10_wire_and_compatibility.md) | Current serial PG2 framing, distinct future attached gRPC protocol, retained PA1 authority design and compatibility identities. |
 | [11 — Configuration and deployment lifecycle](11_configuration_and_deployment.md) | Resolve-before-effects, policy and approval lifetime, planned member replacement and distribution qualification. |
 | [12 — Snakepit functional core and effect boundaries](12_functional_core.md) | Actual Guest shell/reducer and bounded Inbox; generic ports and future distributed placement. |
 

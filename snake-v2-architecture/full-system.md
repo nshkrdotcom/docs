@@ -16,7 +16,7 @@ The [current build](initial-build.md) keeps authority in one BEAM VM and runs gu
 
 Keep the [execution boundaries](boundaries.md) and [native ownership rules](native-rust.md) intact when adding profiles.
 
-The [current source](current-state.md) already separates pinned clients from explicit fixed-member scheduling and Linked from Local/Remote Independent custody. The broader managed pool, portable authority placement, retained-service adoption and distributed scheduling below are design targets. The attached `Worker.Endpoint` and named Runtime are separate from `Worker.Guest`; not every composition shown is implemented end to end.
+The [current source](current-state.md) already separates pinned clients from explicit fixed-member scheduling and Linked from Local/Remote Independent custody. The broader managed pool, portable authority placement, retained-service adoption and distributed scheduling below are design targets. The attached `Worker.Endpoint` and named Runtime are separate from `Worker.Guest`; not every composition shown is implemented end to end. Attached gRPC and Jobs are future standalone projects, not active execution profiles.
 
 ## Three independent decisions
 
@@ -70,7 +70,7 @@ The source map links responsibilities in [Snakepit](https://github.com/nshkrdotc
 | Portable contracts | Pit `core/snakepit_core` | One minimum `invoke/3` contract, exact operation pairs, pure eligibility rules, evidence, grants and outcomes. Placement, reservation, stream, transfer and durable intent shapes still need execution machinery. |
 | Worker and transport | Pit `core/snakepit`, `extensions/snakepit_grpc`, `extensions/snakepit_sub`, `extensions/snakepit_sub_ind` | Shared endpoint, revocation, session fences, independent binding adapters and custody providers. Sub can evolve without changing guest semantics. |
 | Capacity and lifecycle | Pit `core/snakepit_pool`, `core/snakepit_runtime`, and Independent adapter `Snakepit.Managed.Intent` | Admission queues, affinity, quotas, drain, warmup, replacement and reconciliation with verified physical cleanup |
-| Durable execution | Pit `Snakepit.Jobs` (current copied-value store); proposed Bridge submission surface | Replace assumptions of the local dynamic-call prototype with explicit contract-bound acceptance, claim and recovery semantics |
+| Durable execution | Future standalone Pit `Snakepit.Jobs` (copied-value prototype, outside active QC); proposed Bridge submission surface | Replace assumptions of the local dynamic-call prototype with explicit contract-bound acceptance, claim and recovery semantics |
 | Distributed execution | Pit Core placement and authority identities plus [distributed design](future/05-distributed-execution.md) | Future authenticated routing, owner sessions, authority transfer and durable coordination. No cluster runtime is implied by these fields. |
 
 ## Grow language coverage without growing a transport per language

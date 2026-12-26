@@ -1,6 +1,6 @@
 # Direct deployments and generated library surfaces
 
-> **Status:** original December 19 design amendment with current-source corrections. See the [current source baseline](../current-state.md) for the actual December 24 implementation and qualification boundaries; retain the design targets beyond that subset.
+> **Status:** original December 19 design amendment with current-source corrections. See the [current source baseline](../current-state.md) for the latest inspected implementation and qualification boundaries; retain the design targets beyond that subset.
 
 
 **[D-35 through D-39 · Settlement, bindings, composition, public API and admission](../contract-ownership.md)**
@@ -27,7 +27,7 @@ SnakeBridge owns observation, language semantics and launch preparation. Snakepi
 | Route | Default custody and semantics |
 |---|---|
 | Local framed stdio | Default for both languages. Reserve stdout for PG2 and drain bounded diagnostics separately. |
-| gRPC | Sub Direct for a managed Python guest, or attached for an existing service. Same guest protocol on either path |
+| gRPC (future) | Standalone attached client needs a compatible service; its protocol 1 is distinct from PG2. A unified managed guest profile requires separate qualification. |
 | Authenticated socket | Explicit carrier with peer and session checks. |
 | CLI | One Sub session per attempt, declared argv codec, independent output bounds and exit mapping. Dispatch may occur at spawn. No live objects |
 | Embedded | Pythonx requires explicit trusted selection. A Rust NIF requires separate qualification. |
@@ -52,11 +52,11 @@ Keep Bridge-owned observer and guest SDK in one Cargo workspace. Generated hosts
 
 ## Current scope
 
-The source consumer runs real generated clients over framed standard streams. The default linked client needs no managed service. Independent custody adds the intent store and SubInd, with TLS on the controller for an agent route. The [current examples](../initial-build.md#choose-custody) exercise all three choices. Public package resolution and additional carriers have separate gates.
+The source consumer runs real generated clients over framed standard streams. The default linked client needs no managed service. Independent custody adds the intent store and SubInd, with TLS on the controller for an agent route. The [current examples](../initial-build.md#choose-custody) exercise all three choices. Detached local consumers have passed on both hosts. Public package registry publication is outside the current development scope; additional carriers require separate qualification.
 
 ## Source entry points
 
-- [SnakeBridge generation and clients](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/multilingual.md) expose `mix snakebridge.bind libraries.json generated` and optional `--full`. Use a fresh output directory. The manifest can point at recorded inventories. Live Python observation currently requires POSIX. Rust handles simple public free functions in a supplied module. Package discovery and publication are separate work.
+- [SnakeBridge generation and clients](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/multilingual.md) expose `mix snakebridge.bind libraries.json generated` and optional `--full`. Use a fresh output directory. The manifest can point at recorded inventories. Approved live Python observation is bounded by POSIX process-group or native Windows Job containment; recorded inventories remain an explicit alternative. Rust handles simple public free functions in a supplied module. Package discovery and publication are separate work.
 - [Snakepit Direct](https://github.com/nshkrdotcom/snakepit/blob/main/guides/direct.md) provides the stdio endpoint and custody binding. Start a generated client with `SnakeBridge.Direct.start_link/1`, wait with `await_ready/2`, obtain a pinned context with `context/1` and check the proof from `stop/1`.
 - [Independent execution](custody.md) adds persistent launch intent, lease renewal and reclaim. Choose local custody or a native agent explicitly. The local controller retains execution authority. Live adoption remains outside this profile.
 

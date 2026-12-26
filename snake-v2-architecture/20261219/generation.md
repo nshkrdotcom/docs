@@ -1,6 +1,6 @@
 # Binding generation without a universal language ABI
 
-> **Status:** original December 19 design amendment with current-source corrections. See the [current source baseline](../current-state.md) for the actual December 24 implementation and qualification boundaries; retain the design targets beyond that subset.
+> **Status:** original December 19 design amendment with current-source corrections. See the [current source baseline](../current-state.md) for the latest inspected implementation and qualification boundaries; retain the design targets beyond that subset.
 
 
 **[D-43–49 · Foundation freeze](../foundation-freeze.md)** · Schema-first declarations and discovery share one reviewed OperationIR. Rich declarations require qualified emitters before they can generate callable exports.

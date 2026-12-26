@@ -21,12 +21,12 @@ flowchart LR
     I --> G2["Local independent guest"]
 ```
 
-A pinned route contains a portable Target and effect-local executor options. `Target.node = :local` does not identify the foreign host. The agent address, credentials and approved profile are deployment/custody configuration. For named local services only, an explicit `Runtime.Ref` resolves the Registry. Attached gRPC has a separate operator-owned lifecycle.
+A pinned route contains a portable Target and effect-local executor options. `Target.node = :local` does not identify the foreign host. The agent address, credentials and approved profile are deployment/custody configuration. For named local services only, an explicit `Runtime.Ref` resolves the Registry. Future attached gRPC has a separate operator-owned lifecycle and is outside active QC.
 
 | Dimension | Current serial source | Separate or future profile |
 | --- | --- | --- |
 | BEAM execution authority | Local pinned Guest; optional explicit fixed-member selection | Named Runtime / attached Endpoint; future authenticated remote authority |
-| Guest transport | PG2 over stdio; optional local IPC | Attached gRPC protocol 1, compatible externally supplied server; additional negotiated carriers |
+| Guest transport | PG2 over stdio; optional local IPC | Future attached gRPC protocol 1, compatible externally supplied server; additional negotiated carriers |
 | Guest custody | Sub Linked or SubInd local/remote | Attached external ownership; alternative verified providers and future custody transfer |
 | Work acceptance | Bounded synchronous invocation and scoped resources | Separate copied-value Jobs implementation; future durable semantic jobs and distributed work |
 
@@ -47,7 +47,7 @@ flowchart TD
 
 The outcome is not a custody receipt. A known completed call remains completed when its delivery or later cleanup fails. Independent recovery can re-establish management authority for the original domain but cannot reconstruct an interrupted result. See [current baseline](../current-state.md).
 
-**Extended failure and distribution design.** Sections 2–7 preserve portable identity, attached Binding loss and the future multi-BEAM authority protocol. Where those diagrams show a leased gRPC Binding, they refer to the attached profile, not the current linked stdio runtime.
+**Extended failure and distribution design.** Sections 2–7 preserve portable identity, attached Binding loss and the future multi-BEAM authority protocol. Where those diagrams show a leased gRPC Binding, they refer to the future standalone attached gRPC profile, not the active linked stdio runtime or active neutral Endpoint contracts.
 
 ## 2. Identity, authority and correlation
 
@@ -229,7 +229,7 @@ flowchart TD
 
 Envelope, body, capabilities, operation namespaces, native Python descriptor ABI, artifact approval and persistent custody formats are independently identified contracts. Protobuf schema compatibility does not establish body or Python semantic compatibility. Authenticated negotiation establishes a supported combination before readiness. Each operation is still subject to its namespace, trust, bounds, scope and capability checks.
 
-The proposed unified guest gRPC profile requires PG2 framing; the present attached channel uses its separate protocol-1 JSON envelope and does not ship a Bridge server. The serial PG2 hello validates the required serial capability set. `snakepit.future/1` capability data belongs to the broader attached/future design; it is not evidence of implemented concurrent or streaming lanes. Python operation namespace `snakebridge.python/2` and descriptor ABI 2 identify separate semantic boundaries. Compatible product releases may share these contracts. Unsupported profiles are rejected; a later negotiated combination must preserve closed authority-bearing shapes, value domains, correlation and bounded limits. Persistent records retain their original identity under compatible readers. See [Wire protocol and compatibility](10_wire_and_compatibility.md) and [Interfaces](../interfaces.md).
+The proposed unified guest gRPC profile requires PG2 framing; the future standalone attached extension uses its separate protocol-1 JSON envelope and does not ship a Bridge server. The serial PG2 hello validates the required serial capability set. `snakepit.future/1` capability data belongs to the broader attached/future design; it is not evidence of implemented concurrent or streaming lanes. Python operation namespace `snakebridge.python/2` and descriptor ABI 2 identify separate semantic boundaries. Compatible product releases may share these contracts. Unsupported profiles are rejected; a later negotiated combination must preserve closed authority-bearing shapes, value domains, correlation and bounded limits. Persistent records retain their original identity under compatible readers. See [Wire protocol and compatibility](10_wire_and_compatibility.md) and [Interfaces](../interfaces.md).
 
 ## 7. Future distributed BEAM authority
 

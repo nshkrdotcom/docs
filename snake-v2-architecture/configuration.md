@@ -36,7 +36,7 @@ Resolution is pure where possible; interpreter discovery, credential loading, fi
 | Pit Core | Pure request/value/requirements constraints, invocation data defaults shared by direct/pool paths where semantically identical. No I/O or application config lookup. |
 | Pit Worker | Endpoint admission/budget/scope limits, recovery policy, warmup, drain and cleanup policy; Lifecycle and provider own custody/command limits and proof settings. |
 | Pit Pool | Local queue/reservation limits, policy and observation/selection options; no independent physical or semantic policy. |
-| Pit gRPC | Host binding/authentication inputs, lease and frame bounds, supported contract profiles. Account for host-wide driver limit. |
+| Future Pit gRPC | Host binding/authentication inputs, lease and frame bounds, supported contract profiles. Account for host-wide driver limit. |
 | Bridge Runtime | Context/executor selection, invocation budgets, result policy, ordered Python semantics, per-operation contract lowering and managed resource controls. Guest semantic policy defined at its actual owner. |
 | Bridge Env | `Spec`, provider-specific options, resolution and preparation, child environment/import policy and evidence. Host selects approval policy. |
 | Bridge Compiler | Plan/selection/namespace/missing/stub policy, identity and canonical serialization. Pure options, no host scanning. |
@@ -85,11 +85,11 @@ The owning definitions and conformance cases establish this contract without an 
 | Bridge Direct | Explicit profile and custody; `channel: :stdio` default, optional verified local helper; Full requires `pool: false`. |
 | Launch | Exact six-field profile and schema-1 manifest pin; local trusted installation binding or approved remote profile. |
 | Guest | One serial ordinary slot, 10 s startup deadline; linked null TTL, no renewals. |
-| Independent adapter | Private record and namespace, explicit target containment, lease default 30,000 ms; local or approved agent route. |
+| Independent adapter | Private record and namespace, explicit target containment; `lease_ms` defaults to 30,000 (3,000–300,000), `reserve_ms` defaults to 500 and must be positive and smaller than the TTL. Local or approved agent route; one invocation budget plus reserve must fit strictly within one conservative joint grant. |
 | Fixed-member Pool | Explicit ready members; one coordinator and bounded queue/reservations. |
 | Observer | Explicit acquisition inputs; default timeout 10,000 ms and output cap 1 MiB. |
 
-These controls are not interchangeable with generic attached Endpoint options or attached gRPC defaults. See [source baseline](current-state.md) and repository owning definitions.
+These controls are not interchangeable with generic attached Endpoint options or future attached gRPC defaults. See [source baseline](current-state.md) and repository owning definitions.
 
 ## 7. Initial parameter defaults and constraints
 

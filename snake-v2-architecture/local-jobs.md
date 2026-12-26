@@ -5,7 +5,7 @@
 
 ## Current source boundary
 
-The optional `snakepit_jobs` extension implements a private single-host copied-value SQLite queue (`jobs_v2`), with `open`, `submit`, `lookup`, `status`, `result`, `cancel` and `prune` entry points. `submit_intent/2` for principal-bound `DurableIntent` explicitly defers. The schema-5 intent, runner/claim, policy and outbox protocol below is the intended richer design, not a claim that the current generated stack supplies it or that an installed durable job service exists. See [current source](current-state.md).
+The future `extensions/snakepit_jobs` Mix project is excluded from active dependencies, shared tests and Blitz QC. It retains its own standalone tests and implements a private single-host copied-value SQLite queue (`jobs_v2`), with `open`, `submit`, `lookup`, `status`, `result`, `cancel` and `prune` entry points. `submit_intent/2` for principal-bound `DurableIntent` explicitly defers. The schema-5 intent, runner/claim, policy and outbox protocol below is the intended richer design, not a claim that the current generated stack supplies it or that an installed durable job service exists. See [current source](current-state.md).
 
 ## Acceptance and recovery
 
@@ -13,7 +13,7 @@ Jobs provides durable acceptance separately from synchronous invocation. The sto
 
 Use a private durable local store with atomic transactions, bounded revisions and explicit retention. Refuse timed dispatch when clock validity is unknown. Keep nonterminal records and unresolved debt. Prune terminal records only after guaranteed retention, and report observation gaps. A memory store cannot promise durable acceptance.
 
-The optional `snakepit_jobs` application owns the store and the runner contract. The guest receives an authorized operation and returns a correlated result. It never opens the database. A surviving runner can finish during a caller outage. Survival of the guest alone cannot guarantee terminal publication during a runtime outage.
+In this future design, the `snakepit_jobs` application owns the store and the runner contract. The guest receives an authorized operation and returns a correlated result. It never opens the database. A surviving runner can finish during a caller outage. Survival of the guest alone cannot guarantee terminal publication during a runtime outage.
 
 ## Store and runner
 

@@ -10,7 +10,7 @@
 
 [Architecture](README.md) · [Architecture contracts](decisions.md) · [Diagram atlas](diagrams/README.md)
 
-This specification defines the data, effect and compatibility boundaries of Snakepit and SnakeBridge. The current generated Python and Rust profile uses a pinned serial Worker.Guest, PG2 over stdio or selected local IPC, and explicit Sub custody. The separate attached gRPC profile uses an independently supplied service; remote BEAM authority is future design. Guest placement is independent of BEAM authority placement. The same neutral contracts serve direct invocation and optional pooled selection.
+This specification defines the data, effect and compatibility boundaries of Snakepit and SnakeBridge. The current generated Python and Rust profile uses a pinned serial Worker.Guest, PG2 over stdio or selected local IPC, and explicit Sub custody. The future standalone attached gRPC profile requires an independently supplied compatible service; remote BEAM authority is future design. Guest placement is independent of BEAM authority placement. The same neutral contracts serve direct invocation and optional pooled selection.
 
 The [multilingual planner](20261219/generation.md) owns selection, operation contracts and coverage. Python ABI 2 specifics below apply to Python only. The Rust copied-value ABI uses typed dispatch.
 
@@ -189,7 +189,7 @@ The [owned containment and custody specification](diagrams/09_owned_custody.md) 
 
 ## 7. Wire and Python semantic ABI
 
-The current attached gRPC extension uses protocol 1 and `snakepit.body/3` JSON in its protobuf Frame, with tagged base64 bytes. It is distinct from serial PG2. The proposed unified PG2/PA1 gRPC profiles authenticate every RPC and carry complete corresponding frames with carrier overhead accounted separately. Check authority and session identity, trace and remaining budget. See the [wire specification](diagrams/10_wire_and_compatibility.md).
+The future standalone attached gRPC extension, outside active QC and dependencies, uses protocol 1 and `snakepit.body/3` JSON in its protobuf Frame, with tagged base64 bytes. It is distinct from serial PG2. The proposed unified PG2/PA1 gRPC profiles authenticate every RPC and carry complete corresponding frames with carrier overhead accounted separately. Check authority and session identity, trace and remaining budget. See the [wire specification](diagrams/10_wire_and_compatibility.md).
 
 Python ABI 2 uses the `snakebridge.python/2` operation namespace and explicit descriptor ABI. Python values are layered over neutral tagged values; Core does not interpret Python extensions.
 

@@ -1,6 +1,6 @@
 # Architecture review of the integration foundations
 
-> **Status:** original December 19 design amendment with current-source corrections. See the [current source baseline](../current-state.md) for the actual December 24 implementation and qualification boundaries; retain the design targets beyond that subset.
+> **Status:** original December 19 design amendment with current-source corrections. See the [current source baseline](../current-state.md) for the latest inspected implementation and qualification boundaries; retain the design targets beyond that subset.
 
 
 **Keep the operation-first design. Narrow what each boundary can decide.** The proposed split works for a copied Rust function, a Python process and an external service. The most serious remaining risk is that a frontend, adapter or fixture can silently make a decision owned by the host. A second risk is confusing names and hashes with proof that an implementation behaves as described.
@@ -42,7 +42,7 @@ Report changes on independent axes. A documentation edit needs a docs review. A 
 | D-19 · Resources | Scope and handle identities use authority and lifetime domain epochs. Worker identity is one mapping. | The current worker pool can use that mapping only. A service with several domains needs an explicit owner resolver. A portable handle cannot transfer ownership or revive after restart. |
 | D-20 · Data | Small portable copied values, inert references, local native tokens and bulk transfer have different rules. | A transfer shape proves no actual transfer. Require locality, bounds, access authority, synchronization, release and crash cleanup. No automatic materialization. |
 | D-23 · Composition | One owner per shared OTP application, module and asset. Generated packages select canonical Runtime and Core. | Source compositions alone do not qualify a mixed installed release. Resolve two independent generated packages under both roots before publishing shared leaves. |
-| D-24 · Lifecycles | Share identity, authorization vocabulary and causal outcomes. Keep unary calls, cursor ownership, event feeds and durable intents separate. | The current durable prototype rejects referenced work. A stream needs independent revocation, loss accounting and cessation evidence. A durable intent needs explicit approval timing and fresh attempts after restart. |
+| D-24 · Lifecycles | Share identity, authorization vocabulary and causal outcomes. Keep unary calls, cursor ownership, event feeds and durable intents separate. | The future standalone durable prototype rejects referenced work. A stream needs independent revocation, loss accounting and cessation evidence. A durable intent needs explicit approval timing and fresh attempts after restart. |
 
 ## Consumer consequences and sequencing
 

@@ -33,7 +33,7 @@ sequenceDiagram
     end
 ```
 
-`Worker.Guest` is the actual executor returned by `Snakepit.Direct.context/1`; no Service resolution hop or attached `Worker.Endpoint` is required. Its shell interprets bounded reducer effects and calls the selected adapter within the Guest process. Stdio uses asynchronous Sub I/O, independent stderr, write receipts and contiguous ACKs. The optional local helper transports the same complete guest frames. Caller loss, deadline or uncertain terminal can retire the endpoint; physical cleanup is separately observed. A copied terminal already validated remains completed even if subsequent transport/cleanup fails. Independent acquisition and leases are additional effects, not a different generated call contract.
+`Worker.Guest` is the actual executor returned by `Snakepit.Direct.context/1`; no Service resolution hop or attached `Worker.Endpoint` is required. Its shell interprets bounded reducer effects and calls the selected adapter within the Guest process. Stdio uses asynchronous Sub I/O, independent stderr, write receipts and contiguous ACKs. The optional local helper transports the same complete guest frames. Caller loss, deadline or uncertain terminal can retire the endpoint; physical cleanup is separately observed. A copied terminal already validated remains completed even if subsequent transport/cleanup fails. Independent acquisition and leases are additional effects, not a different generated call contract. The remaining invocation budget plus reserve must fit strictly inside one conservative joint grant. Refresh, when possible, occupies the same lane and rechecks the original hard lifetime; a guest pre-commit lease check is not an atomic commit deadline.
 
 ```mermaid
 flowchart LR
@@ -395,7 +395,7 @@ Drain has a finite deadline. Escalation to invalidation does not establish guest
 | Pooled | Local Pool selects eligible Endpoint services; attached and owned members retain their own authority boundaries. |
 | Custom local | Explicit Executor, Service or Binding implementation preserving the corresponding neutral contracts. |
 
-The gRPC profile uses four unary RPCs, leased sessions and pull cursors. Authentication applies to every RPC; explicit insecure loopback mode is a local development/test profile. A guest network address belongs to Binding configuration, not BEAM authority placement. Alternative language semantics and transport implementations advertise their actual capabilities and preserve admission, correlation, resource affinity and settlement rules.
+The future standalone gRPC profile uses four unary RPCs, leased sessions and pull cursors. Authentication applies to every RPC; explicit insecure loopback mode is a local development/test profile. A guest network address belongs to Binding configuration, not BEAM authority placement. Alternative language semantics and transport implementations advertise their actual capabilities and preserve admission, correlation, resource affinity and settlement rules.
 
 For the independent future BEAM distribution dimension, see [Distributed execution](../future/05-distributed-execution.md). For framing and negotiation, see [Wire protocol and compatibility](10_wire_and_compatibility.md).
 

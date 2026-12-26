@@ -6,7 +6,7 @@ SnakeBridge generates Elixir calls for reviewed Python and Rust exports. Snakepi
 
 ## Current scope
 
-See [current source baseline and status](current-state.md) for exact source identities, implemented/partial/future distinctions and source landmarks. This is a development architecture, not a released compatibility claim.
+See [current source baseline and status](current-state.md) for exact source identities, implemented/partial/future distinctions and source landmarks. This is a development architecture, not a released compatibility claim. The root `mix.exs` (`blitz_workspace`) in each repository is authoritative for active Mix projects; its comments identify active qualification-only fixtures. Snakepit gRPC/Protobuf and Jobs are future standalone projects, excluded from active dependencies and routine/shared QC. See [active scope](current-state.md#active-development-scope).
 
 | Profile | Current position |
 | --- | --- |
@@ -24,7 +24,7 @@ Before changing the stack, read the [working method](working-method.md) and trac
 
 1. [First build](initial-build.md) follows a call from a reviewed library to a persistent guest. [Direct and Full](20261219/direct.md) explains what to install and what actually starts.
 2. [Execution authority](execution-authority.md), [contract ownership](contract-ownership.md) and the [foundation decisions](foundation-freeze.md) define admission, settlement and resource ownership. See [boundaries](boundaries.md) for the native and compiler boundaries.
-3. [Full system](full-system.md) describes placement, remote authorities, recovery and scheduling. [Durable jobs](local-jobs.md) is an optional extension.
+3. [Full system](full-system.md) describes placement, remote authorities, recovery and scheduling. [Durable jobs](local-jobs.md) is a future standalone extension.
 4. [Wire contracts](diagrams/10_wire_and_compatibility.md) specify guest and authority exchanges. [Release gates](20261219/acceptance.md) distinguish design targets from demonstrated support.
 
 The baseline is one pinned local `Worker.Guest` per client with framed stdio and an explicitly selected linked custody adapter. More clients use independent endpoints. `SnakeBridge.start_link/1` requires `pool: false` for this path; `pool: true` provisioning is unsupported. A borrowed executor can implement only `invoke/3`. Package boundaries do not require extra runtime services.

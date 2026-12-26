@@ -22,7 +22,7 @@ flowchart TD
     G --> E["Snakepit Worker.Guest"]
 ```
 
-Preparation uses Observer, Env and Compiler outside the runtime. The target manifest's exact SHA-256 is the deployment pin; export-table hash is the release identity. Schema 1 is not compiler `generation/2`. Local binding paths are distinct from the portable artifact; remote launch uses an approved agent profile and matching target exports. No runtime import observation, build, package installation or mutable generation pointer. The application explicitly chooses a generated directory and custody provider.
+Preparation uses Observer, Env and Compiler outside the runtime. The target manifest's exact SHA-256 is the deployment pin; export-table hash is the release identity. Schema 1 is not compiler `generation/2`. Local binding paths are distinct from the portable artifact; remote launch uses an approved agent profile and matching target exports. `Launch.profile/3` selects and validates through `Launch.resolve/1`; Direct resolves again before acquisition. The linked Python guest imports selected modules before their source identity check; this is not pre-import safety or whole-environment attestation. No runtime import observation, build, package installation or mutable generation pointer. The application explicitly chooses a generated directory and custody provider.
 
 **Extended build and compatibility design.** The following sections retain portable generation, general evidence/approval policy, independent package distribution and larger coverage goals. Dedicated generated Guest admission uses installed local approval; exact dynamic grants apply to the separate policy-enabled profiles.
 
