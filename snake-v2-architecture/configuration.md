@@ -9,12 +9,6 @@ Both products use the configuration ownership, resolution and lifetime rules in 
 
 [Architecture](README.md) · [D-03](decisions.md#d-03-centralized-explicit-configuration)
 
-Signed 64-bit integers and floats cost eight logical bytes each, booleans one, null zero. Strings and keys cost their UTF-8 length. Decimal wire spelling does not change the signed charge. Wider integers retain their decimal cost only where the portable control contract permits them. The copied JSON profile rejects them. Encoded frame size is a separate limit.
-
-## Example configuration
-
-In the Bridge examples, pass `independent CONFIG` or `both CONFIG` to the runner. It sets `SNAKEBRIDGE_EXAMPLE_CUSTODY` for the child VM. Only `examples/config/runtime.exs` reads that path and supplies `:snakebridge_examples` with the selected settings. Linked execution needs no custody file. Keep local namespace and controller records private and preserve them across recovery. See [custody selection](initial-build.md#choose-custody).
-
 ## 1. Configuration contract
 
 Both products use one configuration convention: **explicit inputs → owning definition/default → validated immutable resolved configuration → effects**. Each product has a canonical configuration entry surface and reference guide. Internally, the component that owns a setting owns its pure definition, validation and default. The public composition gathers those definitions without copying their defaults or making leaf projects depend on composition. A leaf used directly goes through the same owning resolver. This is centralized policy, not a central state process.
@@ -111,7 +105,7 @@ This table retains the broader attached / managed design envelope. The source-sp
 | Pool queue | 128 | Bounded waiting; explicit queue policy may refuse work. |
 | gRPC readiness | 5,000 ms | 1–30,000 ms; separate from invocation and lease. |
 | Session lease | 30,000 ms | 300–300,000 ms; host and guest must agree on effective value. |
-| Serial PG2 frame | 8,388,608 body bytes | Total 8,388,612 including the first length word; 7 MiB encoded JSON cap within the body. |
+| Serial PG2 frame | 8,388,608 body bytes | Total 8,388,612 including the first length word; 1 MiB metadata cap. |
 | Attached gRPC frame | 8,388,608 | 4,096–8,388,608 including five-byte gRPC prefix and protobuf overhead. |
 | Host gRPC driver | Explicit host-wide setting | Driver supports frame minus prefix; no greater than 67,108,864 bytes in the selected profile. |
 | Guest RPC concurrency | 32 | 2–128; ingress capacity, not concurrent semantic admission. |

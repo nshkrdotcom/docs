@@ -2,33 +2,19 @@
 
 [Architecture index](../README.md) · [Architecture contracts](../decisions.md)
 
-## Current source — selected linked semantic paths
+## Current source — selected unary semantic paths
 
 ```mermaid
-flowchart TD
-    E["Worker.Guest resolves the installed definition"] --> I{"Input and admission valid?"}
-    I -->|No| Reject["Rejected before dispatch"]
-    I -->|Yes| S["Named slots and aggregate copy budget"]
-    S --> F{"PG2 invocation by language"}
-    F --> PY["Python approved module function"]
-    F --> RS["Rust typed dispatch"]
-    PY -->|Return| V["Copied value or scoped buffer"]
-    RS -->|Success| V
-    PY -->|Exception| Error["Foreign error"]
-    RS -->|Err| Error
-    V -->|Fits the envelope| T["Correlated terminal response"]
-    PY -->|Declared copied result limit| Error
-    RS -->|Declared copied result limit| Error
-    Error --> T
-    T --> A["Authority assesses result and publication"]
-    F -. Terminal evidence lost .-> U["Unknown after possible dispatch"]
+flowchart LR
+    E["Worker.Guest resolves exact operation and interface"] --> F["PG2 invoke"]
+    F --> D{Approved guest dispatch}
+    D --> PY["Python handler / selected callable"]
+    D --> RS["Rust typed dispatch / linked crate"]
+    PY --> V["Bounded copied result or supported scoped buffer"]
+    RS --> V
+    V --> T["Matching terminal response"]
+    T --> A["BEAM authority validates and publishes"]
 ```
-
-Python uses the observed gzip compressor and a binary reader over bytes. Generated Rust code passes a byte slice to a flate2 reader constructor. Both read up to 256 KiB plus one overflow byte. This caps output, without promising a CPU or peak memory limit. Bridge admits complete uncompressed 24-bit BMPs with a 54-byte header, padded rows and dimensions up to 4096 within the copy budget. The dimension projections avoid pixel conversion. Separate receiver-backed projections decode RGB BMP or RGB/RGBA PNG, inspect pixels or crop a rectangle into a bounded PNG sink. Objects stay inside one call.
-
-Core counts 10,000 value nodes including root and keys within 1 MiB and depth 32. Encoded frames have separate limits. Bridge rejects out-of-range JSON integer arguments and reports declared result conversion limits as completed errors. The signed Python and Rust parser projections check integer tokens before rounding or duplicate-key collapse. The last duplicate wins. Decimal and exponent forms must produce finite floats. The adapter handles conversion failures before publication. Malformed transport remains a protocol failure. Unknown outcomes stay fenced. A Direct stop after endpoint death may return unavailable. Only the actual custody receipt establishes cleanup.
-
-A malformed archive can complete with an error while a wrong input type can be rejected before execution. A missing terminal response never authorizes replay.
 
 Generated calls are contract-bound and use reviewed export tables. The Python guest loads selected modules; Rust compiles typed dispatch against the selected dependency. The exercised subset includes scalars, text, bytes, supported collections and scoped buffers, not general Python object/iterator/async coverage or arbitrary Rust layouts. The foreign guest owns native objects; the BEAM owner fences scope and publication. Arbitrary trusted reflection, named services, rich receiver methods, cursors, managed async and bulk/stream profiles have distinct contracts and qualification requirements.
 

@@ -1,10 +1,8 @@
 # Snakepit and SnakeBridge
 
-**In development.** Start with the [six runnable Python and Rust examples](https://github.com/nshkrdotcom/snakebridge/tree/main/examples). The source builds demonstrate generated Python and typed Rust calls on native Windows and WSL Linux. The Hex packages describe earlier releases.
+**In development.** Start with the [four runnable Markdown examples](https://github.com/nshkrdotcom/snakebridge/tree/main/examples). The source builds demonstrate generated Python and typed Rust calls on native Windows and WSL Linux. The Hex packages describe earlier releases.
 
 SnakeBridge generates Elixir calls for reviewed Python and Rust exports. Snakepit admits and executes those calls under one authority. The application chooses the deployment. The generated API stays the same.
-
-Start with [one prepared client](initial-build.md#run-the-generated-examples) to render Markdown, parse JSON, compress bytes or inspect and crop images. The [source graph](diagrams/02_source_graph.md) shows how to use a generated API without taking a dependency on process custody.
 
 ## Current scope
 

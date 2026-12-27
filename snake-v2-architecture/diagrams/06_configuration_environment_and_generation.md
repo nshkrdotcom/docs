@@ -6,17 +6,11 @@
 
 ```mermaid
 flowchart TD
-    Input["Module scope, conversion policy and locked inputs"] --> Py["Live Python signatures, annotations and adjacent or installed stubs"]
-    Input --> Rs["Cargo library roots, public modules and named re-exports"]
-    Py --> P["LinkedFrontend and OperationIR"]
-    Rs --> P
-    P --> Review["Preferred or full selection, public API, blockers and plan ID"]
-    Review -->|Ambiguous route or missing conversion| O["Explain omissions and block explicit requests"]
-    Review --> Emit["Checked Static emission"]
-    Emit --> W["PythonExamples or RustExamples"]
-    W --> Client["Compile with Runtime and Pit Core"]
-    Emit --> X["Approved export table and native dispatch"]
-    X --> N["Shared preparation verifies interpreter and observer or Cargo units and binary"]
+    Input["Explicit library selection and locked toolchain"] --> O["Observer / recorded typed Rust or Python evidence"]
+    O --> P["Pure compiler selection and plan"]
+    P --> W["Generated Elixir wrapper"]
+    P --> X["Approved export table and native dispatch"]
+    X --> N["Prepared Python environment or Cargo-built Rust executable"]
     W --> Seal["Explicit target sealing"]
     X --> Seal
     N --> Seal
@@ -26,10 +20,7 @@ flowchart TD
     L --> V
     V --> G["Approved launch profile and installed catalog"]
     G --> E["Snakepit Worker.Guest"]
-    E --> H["Python verifies loaded source evidence before readiness or Rust uses compiled dispatch"]
 ```
-
-The [example generator](https://github.com/nshkrdotcom/snakebridge/blob/main/examples/generate.exs) produces a client and export table for each language. The Rust build also gets a generated entry point. The client-only branch ends at compilation. Launch verifies the wrapper and exports again as part of the selected release.
 
 Preparation uses Observer, Env and Compiler outside the runtime. The target manifest's exact SHA-256 is the deployment pin; export-table hash is the release identity. Schema 1 is not compiler `generation/2`. Local binding paths are distinct from the portable artifact; remote launch uses an approved agent profile and matching target exports. `Launch.profile/3` selects and validates through `Launch.resolve/1`; Direct resolves again before acquisition. The linked Python guest imports selected modules before their source identity check; this is not pre-import safety or whole-environment attestation. No runtime import observation, build, package installation or mutable generation pointer. The application explicitly chooses a generated directory and custody provider.
 
