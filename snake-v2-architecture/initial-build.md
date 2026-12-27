@@ -61,7 +61,7 @@ The endpoint owns one serial lane in every configuration. A separate admission d
 
 ## Run the Linux source consumer
 
-Check out snakebridge, snakepit and sub as siblings. Follow the [toolchain and consumer guide](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/contract_development.md). From snakebridge run
+Check out snakebridge, snakepit and the [pinned Sub revision](https://github.com/nshkrdotcom/snakepit#start-here) as siblings. Name the pinned checkout `sub_pinned`. Follow the [toolchain and consumer guide](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/contract_development.md). From snakebridge run
 
 ```sh
 scripts/prepare-linked.sh

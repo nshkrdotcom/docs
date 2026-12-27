@@ -2,13 +2,13 @@
 
 **Source reconciliation · 26 December 2026, published integration and active workspace update.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
 
-| Repository | Inspected published HEAD | Role |
+| Repository | Consumer source revision | Role |
 | --- | --- | --- |
-| SnakeBridge | `11bd859596c5ad565339247896767f896cbae1e9` | Binding compiler, language semantics, launch preparation and generated client runtime |
-| Snakepit | `b73faff6b730a6d7187c4c168dee036f6d307145` | Neutral execution contracts, serial Guest, optional scheduling and composition |
-| Sub | `fe2ea72d1516ff4a2c0a29176f38fe219c95819d` | Native process custody and bounded transport, selected by an adapter |
+| SnakeBridge | `be9c7606b3ba1064c0ff78802981173402accc03` | Binding compiler, language semantics, launch preparation and generated client runtime |
+| Snakepit | `4f64ce9fbe74cbd64e1a2c6d3c01f002666de3f0` | Neutral execution contracts, serial Guest, optional scheduling and composition |
+| Sub | `26693f3508b508fc5a4ccce40e2c3c5db2421124` | Native process custody and bounded transport, selected by an adapter |
 
-The source pins above matched clean native Windows and WSL checkouts and live `origin/main` on 26 December. Bridge now discovers linked operations from the selected dependencies. Pit handles a completed unscoped Python copy that exceeds the encoded response budget. Sub retained its Round 010 revision. The [evidence ledger](#qualified-development-evidence) separates the new host runs from the earlier publication records.
+Both development hosts use a detached sibling `sub_pinned` for Snake consumers. Active Sub development can advance independently. The [evidence ledger](#qualified-development-evidence) records checks by revision. Earlier runs describe their original inputs.
 
 ## Status vocabulary
 
@@ -81,6 +81,9 @@ The returned records distinguish new execution from applicable earlier results. 
 
 | Return | Observed scope and disposition |
 | --- | --- |
+| Bridge be9c760 · Pit 4f64ce9 | Both hosts generated Python and Rust examples and passed eight generation cases with one excluded. WSL verified a stale second plan leaves all seven outputs unchanged. The comparison includes unresolved imports, selection, limits and binding changes even with stable public names. |
+| Bridge ac8ea69 | Both hosts passed direct Python and Rust media runs. Signed JSON token failures completed and the same guests accepted the valid exponent control. |
+| Bridge 35a8e53 · Pit 4f64ce9 | Both hosts passed 27 linked cases including local faults. Pit now withdraws admission before replying to stop. Shared provider command and custody decisions preserve separate Direct and Independent authority. |
 | 004a–006 | Strict Credo, whole-stack Dialyzer, local/native tests, integrations, documentation and external custody qualification passed after correcting validation and ledger persistence in the custody dependency. Round 006 reconciled 72/72 selected local gates per host, including carried-forward applicable evidence. |
 | 007–007a | Explicit Snakepit and SnakeBridge workspace checks passed on both hosts. |
 | 008–009 | All five detached consumer modes executed on Windows and WSL; the external custody release boundary was corrected to avoid an unselected-provider dependency. Original namespace retirement was verified, and 12 Windows / 10 WSL closeout gates passed. |
