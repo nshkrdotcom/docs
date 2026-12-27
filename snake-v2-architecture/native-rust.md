@@ -5,6 +5,8 @@
 
 [Decisions D-27 through D-34](boundaries.md) · [First build](initial-build.md) · [Bridge workspace](https://github.com/nshkrdotcom/snakebridge/tree/main/native) · [Pit execution boundaries](https://github.com/nshkrdotcom/snakepit/blob/main/guides/execution_boundaries.md)
 
+**Current preparation.** Select normal library dependencies for the host from locked Cargo metadata. Check reported source and features against the compiled library units and use the requested binary artifact from Cargo. Development dependencies can change metadata without changing the guest. A mismatch blocks preparation. These checks do not resolve every conditional export or prove arbitrary Rust semantics.
+
 **Build one native library adapter that several hosts can use.** Generated Rust dispatch runs in external guests under linked and Independent custody on Linux and Windows. The future NIF, CLI, bulk transfer and affine-resource profiles stay disabled.
 
 ## Current external example

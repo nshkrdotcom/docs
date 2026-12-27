@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart TD
-    Input["Module scope, conversion policy and locked inputs"] --> Py["Python annotations, adjacent stubs and module evidence"]
+    Input["Module scope, conversion policy and locked inputs"] --> Py["Live Python signatures, annotations and adjacent or installed stubs"]
     Input --> Rs["Cargo library roots, public modules and named re-exports"]
     Py --> P["LinkedFrontend and OperationIR"]
     Rs --> P
@@ -16,7 +16,7 @@ flowchart TD
     Emit --> W["PythonExamples or RustExamples"]
     W --> Client["Compile with Runtime and Pit Core"]
     Emit --> X["Approved export table and native dispatch"]
-    X --> N["Prepared Python environment or Cargo-built Rust executable"]
+    X --> N["Shared preparation verifies interpreter and observer or Cargo units and binary"]
     W --> Seal["Explicit target sealing"]
     X --> Seal
     N --> Seal

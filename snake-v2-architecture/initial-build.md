@@ -4,6 +4,8 @@
 
 The smallest complete path runs real generated Rust and Python calls on local external guests. Use the same framed standard streams for both. A supported platform needs evidence from both languages on that platform. Qualify native Linux and Windows separately. Test alternative carriers only when claiming their capabilities.
 
+[Add a Python package or Rust crate](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/onboarding.md) walks through discovery, review, local preparation, repeat builds and the first call. Use the plan ID from the reviewed manifest. Changes to the observer, interpreter or dependency graph can require a new review.
+
 ## What has been exercised
 
 The source guides and returned host records report generated linked calls on x86-64 WSL Linux and native Windows, including persistent clients, scoped buffers, contention, blocked output, controller loss and cleanup. Full with `pool: false` uses Direct; an explicit two-member Pool is also exercised. Local Independent and older remote forward-route/Windows-loopback histories are documented. The five detached local consumer modes passed on both hosts before the latest example revisions. Fresh final-pin authenticated qualification, the reverse route, broader library coverage, automatic provisioning and remote BEAM authority remain separate. Public package-registry publication is outside current development scope. See [current source baseline](current-state.md#qualified-development-evidence) for exact pins, scoped results and limits.

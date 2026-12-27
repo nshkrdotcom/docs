@@ -4,8 +4,8 @@
 
 | Repository | Consumer source revision | Role |
 | --- | --- | --- |
-| SnakeBridge | `060cdc92cbec3f05957053caa77ca5ffee72a535` | Binding compiler, language semantics, launch preparation and generated client runtime |
-| Snakepit | `7e772120017bc26b61ea8f6331e6991eae872181` | Neutral execution contracts, serial Guest, optional scheduling and composition |
+| SnakeBridge | `b6f1c222522573310f54809f8db5616232828250` | Binding compiler, language semantics, launch preparation and generated client runtime |
+| Snakepit | `9b4d92ff8e15009e3337052165298693cb9d4f29` | Neutral execution contracts, serial Guest, optional scheduling and composition |
 | Sub | `26693f3508b508fc5a4ccce40e2c3c5db2421124` | Native process custody and bounded transport, selected by an adapter |
 
 Both development hosts use a detached sibling `sub_pinned` for Snake consumers. Active Sub development can advance independently. The [evidence ledger](#qualified-development-evidence) records checks by revision. Earlier runs describe their original inputs.
@@ -76,6 +76,10 @@ Paths below are relative to the named repository. These are source references, n
 | Consumer evidence | Bridge `examples/README.md`, `guides/direct.md`, `guides/contract_development.md`, `integration/contracts/{live,full,measure,independent,denials}.exs`; Pit `integration/contracts`, `guides/{architecture,direct,composition_and_packaging,custody_port}.md`. |
 
 ## Qualified development evidence
+
+27 December · Bridge b6f1c22 and Pit 9b4d92f with Sub 26693f3. Both WSL and development-signed Windows passed both project CI runs, native tests, 40 Bridge contract cases and 604 cross-language frame cases at seed 41. All six workloads passed on each of the four local routes. A string of 1,048,568 bytes plus a signed zero fits exactly. One additional byte yields rejection on input or a completed conversion failure on decode. Both guests remained usable. Both hosts ran pooled calls and recovered Independent guests after a controller halt following renewal 2. The recovered records reported cancelled roots under group containment on WSL and strong containment on Windows. These records do not establish provider termination.
+
+The [onboarding workflow](initial-build.md) was exercised on both hosts with html.unescape and statrs erf. A separate WSL compile used only generated modules, Bridge Runtime and Pit Core under Elixir 1.18.4 and OTP 28.5. Local source builds and a detached client compile leave independent package distribution, authorized remote execution and installation after revocation unqualified at these revisions.
 
 27 December · Bridge 060cdc9 and Pit 7e77212. Root runs passed on WSL and native Windows (Pit 142 including three properties, Bridge 52), along with native tests. Both hosts ran six cases over linked and local Independent custody, each with stdio and local relay. The media cases include a depth-32 map, full-size escaped input, signed JSON, crop coordinates and pixel checks. Windows also ran 36 linked and generation checks. Earlier remote evidence remains revision-specific. No new remote, crash or production installation guarantee follows from the local runs.
 

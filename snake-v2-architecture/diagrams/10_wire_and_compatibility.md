@@ -19,6 +19,8 @@ flowchart LR
 
 A generated invocation carries a sorted array of name and typed value pairs. Up to 64 slots share 1 MiB of logical content and 10,000 nodes. Keys count as nodes. Omission differs from a null root. Logical depth 32 can require 96 JSON levels for nested maps. The codecs allow 112 physical levels and a 2 MiB walk budget for nodes, keys and text. Escaped text can cost six times its UTF-8 length. Opaque bytes travel in the tail.
 
+Signed 64-bit integers and floats cost eight logical bytes each, booleans one, null zero. Strings and keys cost their UTF-8 length. Decimal wire spelling does not change the signed charge. Wider integers retain their decimal cost only where the portable control contract permits them. The copied JSON profile rejects them. Encoded frame size is a separate limit.
+
 A byte value such as `{"type":"bytes","value":{"offset":0,"length":3}}` selects the first three tail bytes. JSON object fields are visited in the codec's deterministic key order, arrays in order; every offset equals the bytes consumed so far. Empty slices share the cursor. No overlaps, gaps, or surplus bytes. Reject duplicate keys, unknown fields in closed shapes, invalid Unicode, malformed or noncanonical integers, out-of-range lengths, nonfinite floats and invalid identities. Neutral value constraints and actual frame byte/depth budgets are distinct; consult the codec and current schemas rather than extrapolating from a schema character count. Canonical semantic identities have their own encoding contract, not a claim of RFC 8785 canonical PG2 JSON.
 
 ```mermaid

@@ -9,6 +9,8 @@ Both products use the configuration ownership, resolution and lifetime rules in 
 
 [Architecture](README.md) · [D-03](decisions.md#d-03-centralized-explicit-configuration)
 
+Signed 64-bit integers and floats cost eight logical bytes each, booleans one, null zero. Strings and keys cost their UTF-8 length. Decimal wire spelling does not change the signed charge. Wider integers retain their decimal cost only where the portable control contract permits them. The copied JSON profile rejects them. Encoded frame size is a separate limit.
+
 ## Example configuration
 
 In the Bridge examples, pass `independent CONFIG` or `both CONFIG` to the runner. It sets `SNAKEBRIDGE_EXAMPLE_CUSTODY` for the child VM. Only `examples/config/runtime.exs` reads that path and supplies `:snakebridge_examples` with the selected settings. Linked execution needs no custody file. Keep local namespace and controller records private and preserve them across recovery. See [custody selection](initial-build.md#choose-custody).
