@@ -2,13 +2,14 @@
 
 [Architecture index](../README.md) · [Architecture contracts](../decisions.md)
 
-## Current source — selected unary semantic paths
+## Current source — selected linked semantic paths
 
 ```mermaid
 flowchart TD
     E["Worker.Guest resolves the installed definition"] --> I{"Input and admission valid?"}
     I -->|No| Reject["Rejected before dispatch"]
-    I -->|Yes| F{"PG2 invocation by language"}
+    I -->|Yes| S["Named slots and aggregate copy budget"]
+    S --> F{"PG2 invocation by language"}
     F --> PY["Python approved module function"]
     F --> RS["Rust typed dispatch"]
     PY -->|Return| V["Copied value or scoped buffer"]
@@ -17,16 +18,15 @@ flowchart TD
     RS -->|Err| Error
     V -->|Fits the envelope| T["Correlated terminal response"]
     PY -->|Declared copied result limit| Error
-    V -->|Unscoped Python copy exceeds frame| Abort["Abort staging before sending completed error"]
-    Abort --> Error
+    RS -->|Declared copied result limit| Error
     Error --> T
     T --> A["Authority assesses result and publication"]
     F -. Terminal evidence lost .-> U["Unknown after possible dispatch"]
 ```
 
-Python uses the observed gzip compressor and a binary reader over bytes. Generated Rust code passes a byte slice to a flate2 reader constructor. Both read up to 256 KiB plus one overflow byte. This caps output, without promising a CPU or peak memory limit. Bridge admits complete uncompressed 24-bit BMPs with a 54-byte header, padded rows and dimensions up to 4096 within the copy budget. Both libraries report dimensions without pixel conversion.
+Python uses the observed gzip compressor and a binary reader over bytes. Generated Rust code passes a byte slice to a flate2 reader constructor. Both read up to 256 KiB plus one overflow byte. This caps output, without promising a CPU or peak memory limit. Bridge admits complete uncompressed 24-bit BMPs with a 54-byte header, padded rows and dimensions up to 4096 within the copy budget. The dimension projections avoid pixel conversion. Separate receiver-backed projections decode RGB BMP or RGB/RGBA PNG, inspect pixels or crop a rectangle into a bounded PNG sink. Objects stay inside one call.
 
-Core counts 10,000 value nodes including root and keys within 1 MiB and depth 32. Encoded frames have separate limits. Bridge rejects out-of-range JSON integer arguments and reports declared result conversion limits as completed errors. The signed Python and Rust parser projections check integer tokens before rounding or duplicate-key collapse. The last duplicate wins. Decimal and exponent forms must produce finite floats. Pit only substitutes an envelope error for a validated unscoped, handle-free Python copy. Unknown outcomes stay fenced. A Direct stop after endpoint death may return unavailable. Only the actual custody receipt establishes cleanup.
+Core counts 10,000 value nodes including root and keys within 1 MiB and depth 32. Encoded frames have separate limits. Bridge rejects out-of-range JSON integer arguments and reports declared result conversion limits as completed errors. The signed Python and Rust parser projections check integer tokens before rounding or duplicate-key collapse. The last duplicate wins. Decimal and exponent forms must produce finite floats. The adapter handles conversion failures before publication. Malformed transport remains a protocol failure. Unknown outcomes stay fenced. A Direct stop after endpoint death may return unavailable. Only the actual custody receipt establishes cleanup.
 
 A malformed archive can complete with an error while a wrong input type can be rejected before execution. A missing terminal response never authorizes replay.
 

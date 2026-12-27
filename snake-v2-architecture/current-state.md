@@ -1,11 +1,11 @@
 # Current source baseline and design status
 
-**Source reconciliation · 26 December 2026, published integration and active workspace update.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
+**Source reconciliation · 27 December 2026, published integration and active workspace update.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
 
 | Repository | Consumer source revision | Role |
 | --- | --- | --- |
-| SnakeBridge | `be9c7606b3ba1064c0ff78802981173402accc03` | Binding compiler, language semantics, launch preparation and generated client runtime |
-| Snakepit | `4f64ce9fbe74cbd64e1a2c6d3c01f002666de3f0` | Neutral execution contracts, serial Guest, optional scheduling and composition |
+| SnakeBridge | `060cdc92cbec3f05957053caa77ca5ffee72a535` | Binding compiler, language semantics, launch preparation and generated client runtime |
+| Snakepit | `7e772120017bc26b61ea8f6331e6991eae872181` | Neutral execution contracts, serial Guest, optional scheduling and composition |
 | Sub | `26693f3508b508fc5a4ccce40e2c3c5db2421124` | Native process custody and bounded transport, selected by an adapter |
 
 Both development hosts use a detached sibling `sub_pinned` for Snake consumers. Active Sub development can advance independently. The [evidence ledger](#qualified-development-evidence) records checks by revision. Earlier runs describe their original inputs.
@@ -47,7 +47,7 @@ Future projects may retain and run their own standalone tests; active dependenci
 
 ## Generated example surface
 
-The [six scenarios](initial-build.md#run-the-generated-examples) exercise all 10 generated Python and 11 generated Rust operations including Markdown. Each language shares one prepared export table across its basic, concurrent and media cases. The [binding diagram](diagrams/06_configuration_environment_and_generation.md#current-source--reviewed-binding-and-target-release) traces preparation and the [guest diagram](diagrams/07_guest_semantics_and_trust.md#current-source--selected-unary-semantic-paths) traces dispatch.
+The [six scenarios](initial-build.md#run-the-generated-examples) exercise generated Python and Rust APIs for Markdown, JSON, compression and pixels. Each language shares one prepared export table across its basic, concurrent and media cases. The [binding diagram](diagrams/06_configuration_environment_and_generation.md#current-source--reviewed-binding-and-target-release) traces preparation and the [guest diagram](diagrams/07_guest_semantics_and_trust.md#current-source--selected-linked-semantic-paths) traces dispatch.
 
 | Host choice | Source composition | Evidence boundary |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Paths below are relative to the named repository. These are source references, n
 | Boundary | Source |
 | --- | --- |
 | Public pinned API / deployment verification | Bridge `apps/snakebridge/lib/snake_bridge.ex`, `snake_bridge/direct.ex`, `snake_bridge/launch.ex` |
-| Caller semantics | Bridge `core/snakebridge_runtime/lib/snake_bridge/{context,runtime,authority,python,rust,result}.ex`; `Context` defaults to `Request.default_budget_ms()` (5,000 ms, max 24 h). Generated unary wrappers project `{:ok, value}` / typed errors; `_outcome` exposes the receipt. |
+| Caller semantics | Bridge `core/snakebridge_runtime/lib/snake_bridge/{context,runtime,authority,python,rust,result}.ex`; `Context` defaults to `Request.default_budget_ms()` (5,000 ms, max 24 h). Generated linked wrappers project `{:ok, value}` / typed errors; `_outcome` exposes the receipt. |
 | Immutable binding build | Bridge `core/snakebridge_compiler/lib/snake_bridge/compiler/`; `tools/snakebridge_observer/lib/snake_bridge/{observer,build,cargo}.ex`; `tools/snakebridge_observer/lib/linked.ex`; `integration/contracts/{generate,prepare}.exs` |
 | Neutral data and decisions | Pit `core/snakepit_core/lib/snakepit/core/`; `snakepit/inbox.ex` is explicitly effectful bounded ETS/alias infrastructure in the same package, not a pure reducer. |
 | Actual serial execution | Pit `core/snakepit/lib/snakepit_direct.ex`, `snakepit/worker/guest.ex`, `snakepit/worker/guest/state.ex`, `snakepit/worker/publication.ex`, `snakepit/custody.ex`. Guest is the effectful Executor; State is the deterministic reducer. `Worker.Endpoint` is a separate attached/generic path. |
@@ -76,6 +76,8 @@ Paths below are relative to the named repository. These are source references, n
 | Consumer evidence | Bridge `examples/README.md`, `guides/direct.md`, `guides/contract_development.md`, `integration/contracts/{live,full,measure,independent,denials}.exs`; Pit `integration/contracts`, `guides/{architecture,direct,composition_and_packaging,custody_port}.md`. |
 
 ## Qualified development evidence
+
+27 December · Bridge 060cdc9 and Pit 7e77212. Root runs passed on WSL and native Windows (Pit 142 including three properties, Bridge 52), along with native tests. Both hosts ran six cases over linked and local Independent custody, each with stdio and local relay. The media cases include a depth-32 map, full-size escaped input, signed JSON, crop coordinates and pixel checks. Windows also ran 36 linked and generation checks. Earlier remote evidence remains revision-specific. No new remote, crash or production installation guarantee follows from the local runs.
 
 The returned records distinguish new execution from applicable earlier results. The inspected source has the following local development evidence; none of these rows is a claim of all-profile or public release qualification.
 

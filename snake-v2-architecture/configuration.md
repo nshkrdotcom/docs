@@ -109,7 +109,7 @@ This table retains the broader attached / managed design envelope. The source-sp
 | Pool queue | 128 | Bounded waiting; explicit queue policy may refuse work. |
 | gRPC readiness | 5,000 ms | 1–30,000 ms; separate from invocation and lease. |
 | Session lease | 30,000 ms | 300–300,000 ms; host and guest must agree on effective value. |
-| Serial PG2 frame | 8,388,608 body bytes | Total 8,388,612 including the first length word; 1 MiB metadata cap. |
+| Serial PG2 frame | 8,388,608 body bytes | Total 8,388,612 including the first length word; 7 MiB encoded JSON cap within the body. |
 | Attached gRPC frame | 8,388,608 | 4,096–8,388,608 including five-byte gRPC prefix and protobuf overhead. |
 | Host gRPC driver | Explicit host-wide setting | Driver supports frame minus prefix; no greater than 67,108,864 bytes in the selected profile. |
 | Guest RPC concurrency | 32 | 2–128; ingress capacity, not concurrent semantic admission. |

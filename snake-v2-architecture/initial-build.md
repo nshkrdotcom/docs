@@ -6,7 +6,7 @@ The smallest complete path runs real generated Rust and Python calls on local ex
 
 ## What has been exercised
 
-The source guides and returned host records report generated unary calls on x86-64 WSL Linux and native Windows, including persistent clients, scoped buffers, contention, blocked output, controller loss and cleanup. Full with `pool: false` uses Direct; an explicit two-member Pool is also exercised. Local Independent and older remote forward-route/Windows-loopback histories are documented. The five detached local consumer modes passed on both hosts before the latest example revisions. Fresh final-pin authenticated qualification, the reverse route, broader library coverage, automatic provisioning and remote BEAM authority remain separate. Public package-registry publication is outside current development scope. See [current source baseline](current-state.md#qualified-development-evidence) for exact pins, scoped results and limits.
+The source guides and returned host records report generated linked calls on x86-64 WSL Linux and native Windows, including persistent clients, scoped buffers, contention, blocked output, controller loss and cleanup. Full with `pool: false` uses Direct; an explicit two-member Pool is also exercised. Local Independent and older remote forward-route/Windows-loopback histories are documented. The five detached local consumer modes passed on both hosts before the latest example revisions. Fresh final-pin authenticated qualification, the reverse route, broader library coverage, automatic provisioning and remote BEAM authority remain separate. Public package-registry publication is outside current development scope. See [current source baseline](current-state.md#qualified-development-evidence) for exact pins, scoped results and limits.
 
 ## Run the generated examples
 
@@ -17,10 +17,11 @@ Each language runs a one-guest render, three concurrent clients rendering twice 
 | Generated function | Python | Rust | Reviewed behavior |
 | --- | --- | --- | --- |
 | `render/2` | Python-Markdown | pulldown-cmark | UTF-8 text to HTML. Check each renderer’s trailing newline behavior. |
-| JSON | orjson `loads/2`, `dumps/2` | serde_json `from_slice/2`, `from_str/2` | Python exchanges nested JSON values and bytes. Rust parses into Value and returns JSON text. |
-| Gzip | gzip `compress/2`, `decompress/2` | flate2 `gz_encoder_new/2`, `gz_decoder_new/2`, `multi_gz_decoder_new/2` | Check compressed output with zlib. Both languages drain readers with a 256 KiB output limit. |
+| JSON | orjson `loads/2`, `dumps/2,3` | serde_json `from_slice/2`, `from_str/2` | Python exchanges nested JSON values and bytes. Rust returns normalized text or typed data via from_slice_value and from_str_value. Serializers emit text or bytes. |
+| Gzip | gzip `compress/2,3`, `decompress/2` | flate2 `gz_encoder_new/2`, `gz_decoder_new/2`, `multi_gz_decoder_new/2` | Check compressed output with zlib. Both languages drain readers with a 256 KiB output limit. |
 | Deflate and zlib | — | flate2 `deflate_encoder_new/2`, `deflate_decoder_new/2`, `zlib_encoder_new/2`, `zlib_decoder_new/2` | The same reader conversion includes compatible constructors across `flate2::read`. |
-| Image metadata | Pillow `dimensions/2` and mode helpers | image `image_reader_into_dimensions/2`, `guess_format/2` | Read dimensions of complete 24-bit uncompressed BMPs, describe RGBA channels or detect a signature. No pixel transform is exposed. |
+| Image metadata | Pillow `dimensions/2` and mode helpers | image `image_reader_into_dimensions/2`, `guess_format/2` | Read dimensions of complete 24-bit uncompressed BMPs, describe RGBA channels or detect a signature. |
+| Image pixels | Pillow | image | Both expose `inspect_image/2` and `crop_image/6`. Supply BMP24 or non-interlaced RGB/RGBA PNG8 with only IHDR, IDAT and IEND. Coordinates start at top left. Output is PNG. Each axis is at most 4096, each surface at most 4,194,304 pixels and each encoded buffer at most 1 MiB. |
 
 Use the ready context for the selected release. The following calls reuse one Python guest.
 
@@ -104,7 +105,7 @@ The [example generator](https://github.com/nshkrdotcom/snakebridge/blob/main/exa
 2. Generate the Elixir API, operation references and typed schemas, semantic manifest, deployment intent, export table or typed Rust module, and vectors. The build process writes these outputs. Compiling a generated client never installs an interpreter, imports foreign code or builds a guest.
 3. Approve a release by exact implementation, handler and ABI digests. Resolve the Python interpreter and environment or Rust executable before startup. Verify the selected artifact and target at `Launch.resolve/1` before acquisition. The linked Python guest checks selected module identity after import; this is not proof of harmless import or every transitive dependency. The host supplies credentials and placement independently of the generated client.
 4. Bridge prepares a neutral launch description. Worker checks binding, ownership, limits and required capabilities before acquisition and again against actual evidence at handshake. Reject a remote Linked process, an invalid Independent record/route or automatic pool provisioning.
-5. Generated wrappers use `SnakeBridge.Runtime.generated/3`, `generated_python/4` or the reviewed positional path; the linked unary helper is `unary/4`. They submit a semantic reference and bounded input under the supplied Context. Context carries the trusted executor reference, target and semantic options such as budget, result policy, requirements, scope and trace. The selected authority resolves the definition and lowers the call. No path, network address or executable selector arrives in user arguments.
+5. Linked wrappers use `SnakeBridge.Runtime.call` with named arguments and optional keyword domains. They submit a semantic reference and bounded input under the supplied Context. Context carries the trusted executor reference, target and semantic options such as budget, result policy, requirements, scope and trace. The selected authority resolves the definition and lowers the call. No path, network address or executable selector arrives in user arguments.
 
 ## Language boundary
 
@@ -118,7 +119,7 @@ The consumer needs `snakebridge` and the selected `snakepit_sub` or `snakepit_su
 
 ## Broader language and release targets
 
-Beyond the linked unary subset, each language must deliver the entire lifecycle from locked inputs through observation, review, generated client, guest dispatch, deployment, failure handling and upgrade review. Coverage is measured against the declared public surface. Every omitted candidate needs a reason. An explicitly requested unsupported export blocks emission.
+Beyond the linked subset, each language must deliver the entire lifecycle from locked inputs through observation, review, generated client, guest dispatch, deployment, failure handling and upgrade review. Coverage is measured against the declared public surface. Every omitted candidate needs a reason. An explicitly requested unsupported export blocks emission.
 
 | Boundary | Rust | Python |
 |---|---|---|
