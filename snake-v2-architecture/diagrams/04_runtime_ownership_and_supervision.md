@@ -29,7 +29,11 @@ flowchart LR
     C --> G["Original native guardian / optional agent route"]
     G --> F["External guest"]
     N["Replacement controller"] -. reclaim original identity for cleanup .-> D
-    N -. authorized attach .-> G
+    N --> J{"Authorized inspection matches anchor and lease?"}
+    J -->|No| U["Keep intent unresolved"]
+    J -->|Live attachment| G
+    J -->|Settled and scope matches| T["Confirm and retire local intent"]
+    J -->|Never started| X["Discard only exact unconfirmed intent"]
 ```
 
 **Extended composition design.** Sections 1–5 cover the optional named Runtime / attached Endpoint and generic owned-provider model. They are not the supervision tree of the generated pinned Guest. Systemd-specific mechanisms are preserved as alternative provider requirements.

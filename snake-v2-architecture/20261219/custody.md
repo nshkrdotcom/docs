@@ -22,13 +22,20 @@ Choose the adapter at Mix composition and inject the provider and binding at hos
 
 ## Which guarantees can change?
 
-Worker.Custody.check compares requested lifetime, containment and recovery action with provider facts. An OS name or installed version is insufficient. A host requiring tree containment can accept a future stronger Linux deployment without changing Glim. A capability probe is provisional. Confirm the actual session and fail closed before admission if the host could not supply the requested scope. A failed check after launch still requires cleanup. Do not infer survival from a detached console, or resumability from survival. An independent profile is not an automatic upgrade for a privacy-sensitive observer.
+The selected adapter checks actual containment against the deployment requirement. Direct and Independent retain distinct lifetimes. Linux process groups and Windows Jobs have different scope guarantees. A failed admission check after acquisition leaves cleanup with the original owner.
 
 Keep the mapping from Sub capability names and cleanup receipts to policy inside the adapter. Provider probes, launch evidence, session handles, monitor references, OS identifiers and secrets are local effects. Never encode these in generated descriptors or portable target IDs. If Sub adds authenticated channels, descriptors or bulk buffers, implement optional binding or transfer adapters separately. A Sub-provided channel may eliminate a socket without changing the exported operation.
 
 ## Reclaim versus resume
 
-For generated Independent clients, Managed stores the exact portable anchor, sensitive START bytes and claim before preparation. Only the administrative owner of the private record may reclaim it. After fencing the lost controller, `SnakeBridge.Direct.reclaim/1` inspects the original host and namespace, checks the exact anchor, takes over with a new claim at the observed epoch and rebinds before reconciling START. Only confirmed physical cleanup and successful retirement release the record. Ambiguous or pre-attachment reservations require investigation by the original operator. Native settled records may remain charged through retention.
+Fence the previous controller before invoking `SnakeBridge.Direct.reclaim/1`. The private intent holds the portable anchor, lease, exact START bytes and claim. Sub validates the original catalog row. Snakepit compares the entire observed anchor and separate lease with the saved intent before acting.
+
+- A locked original with a live attachment requires takeover at its observed epoch, START reconciliation and actual cleanup.
+- An unlocked settled original requires matching acquired scope. Persist confirmation before retiring the local intent.
+- An unlocked never-started original permits discarding only the exact unconfirmed intent. No scope was acquired.
+- Missing, conflicting or unauthorized evidence leaves the obligation open.
+
+Operator reclaim and retirement of native catalog records are separate actions. No branch resumes an application call.
 
 For a surviving service, require a separate opt-in adoption path. Before reconciliation destroys anything, classify the recorded workload under its original declared policy. Acquire exclusive authority with a new epoch. Match immutable workload identity, approved release, actual containment and peer identity. Fence the old controller at the service, rotate launch credentials, negotiate fresh sessions, then publish a new endpoint and approved fence. If exclusive transfer cannot be proved, quarantine and resolve custody. Do not start a competing worker or turn an ambiguous call into a retry.
 
