@@ -4,8 +4,8 @@
 
 | Repository | Consumer revision | Role |
 | --- | --- | --- |
-| SnakeBridge | `fe450fab9b6bc775d4204fb7fd9f5cf75202e8be` | Binding compiler, language semantics, launch preparation and generated client runtime |
-| Snakepit | `97755a30d55a088138c801414f3999de393d6201` | Neutral execution contracts, serial Guest, optional scheduling and composition |
+| SnakeBridge | `5661cf41d238b9a5506e4aa207933787c9c6ce6d` | Binding compiler, language semantics, launch preparation and generated client runtime |
+| Snakepit | `6c1d91d7890e4b5012f3f0ba6c07334930d99677` | Neutral execution contracts, serial Guest, optional scheduling and composition |
 | Sub | `717a48162adf3e3a0a590d8e0f102fa707735ae0` | Native process custody and bounded transport, selected by an adapter |
 
 The table pins the sources used for local qualification on WSL and signed Windows. Sub is the isolated consumer checkout. [Qualification](qualification.md) distinguishes current checks from earlier custody, distribution and recovery evidence.

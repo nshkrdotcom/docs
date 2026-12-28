@@ -5,9 +5,13 @@
 
 ## Linked consumer evidence · 27 December
 
-At the [consumer revisions](current-state.md), both WSL and signed Windows passed Bridge CI, all 40 contract tests including slow and local, and the complete Direct examples. The seeded PG2 comparison agreed across Elixir, Python and Rust on 604 cases on each host. At Bridge 98ac992 and Pit 97755a3 the local Independent, mixed, relay, Independent relay, production integration and client-only checks also passed. The subsequent Bridge change concerns conditional Rust selection. It was checked with Direct and the combined contract suite.
+At the [consumer revisions](current-state.md), WSL and signed Windows passed both repositories’ CI and boundary checks, the 40 contract tests including local and slow, production pool and pool-disabled runs, Direct and Independent examples with local relay coverage, and the client-only compile. Seven generated files matched after regeneration on each host. The seeded PG2 comparison agreed across Elixir, Python and Rust on 604 cases on each host (seed 41).
 
-On WSL, a separate Cargo consumer exercised two aliases, statrs and an explicitly selected cfg declaration. Repeated generation was byte-identical. A feature change invalidated the approval. With a fresh plan, the compiler rejected the disabled target. Python math and mixed positional and keyword calls ran in the same consumer. Through the local relay, a 1 MiB NUL string reached each serializer and returned a completed output-limit error. One additional input byte was rejected before dispatch. Both guests then served a valid request.
+A generated Rust call combined an owned byte vector, a borrowed UTF-8 separator and a borrowed byte slice. It exercised separate ranges in one request, including empty ranges. Both hosts ran the JSON, gzip, image and Markdown workloads.
+
+A fresh WSL author project exercised a Python keyword-only operation with live nullable annotations and an imported Optional alias in its stub. Omitting the argument returned 21, passing nil returned −1 and passing zero returned zero. The invalid value 101 was rejected. The reviewed generation repeated with identical output. See the [author guide](https://github.com/nshkrdotcom/snakebridge/blob/5661cf41d238b9a5506e4aa207933787c9c6ce6d/guides/onboarding.md) for Python and Rust instructions.
+
+Earlier focused checks are separate from the final matrix. On WSL, a separate Cargo consumer exercised two aliases, statrs and an explicitly selected cfg declaration. Repeated generation was byte-identical. A feature change invalidated the approval. With a fresh plan, the compiler rejected the disabled target. Python math and mixed positional and keyword calls ran in the same consumer. Through the local relay, a 1 MiB NUL string reached each serializer and returned a completed output-limit error. One additional input byte was rejected before dispatch. Both guests then served a valid request.
 
 These runs do not qualify remote host directions, crash recovery after upgrade, arbitrary Python overloads, complete Rust public-item resolution or distribution.
 

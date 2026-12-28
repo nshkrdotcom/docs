@@ -19,6 +19,8 @@ flowchart LR
 
 A linked invocation carries a reviewed reference and a slots payload. It contains at most 64 strictly sorted, unique name/value pairs. The copied roots share 10,000 nodes, 1 MiB of content and depth 32. A single scoped borrow must be a root. Ordinary maps cannot grant slot semantics. The result receives a fresh allowance. Escaped strings can consume more metadata bytes than their decoded length.
 
+Frame validation accounts for the complete byte tail once. Each generated Rust argument reads only its checked range. An owned vector copies that range. A borrowed slice or UTF-8 view lasts through the call only. Empty ranges are valid, including at the end. Retained results still require complete coverage of the returned bytes.
+
 A byte value such as `{"type":"bytes","value":{"offset":0,"length":3}}` selects the first three tail bytes. JSON object fields are visited in the codec's deterministic key order, arrays in order; every offset equals the bytes consumed so far. Empty slices share the cursor. No overlaps, gaps, or surplus bytes. Reject duplicate keys, unknown fields in closed shapes, invalid Unicode, malformed or noncanonical integers, out-of-range lengths, nonfinite floats and invalid identities. Neutral value constraints and actual frame byte/depth budgets are distinct; consult the codec and current schemas rather than extrapolating from a schema character count. Canonical semantic identities have their own encoding contract, not a claim of RFC 8785 canonical PG2 JSON.
 
 ```mermaid
