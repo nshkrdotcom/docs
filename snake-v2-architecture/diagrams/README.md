@@ -1,6 +1,6 @@
 # Architecture diagram atlas
 
-**Reading convention:** the Current source panels and [source baseline](../current-state.md) describe the inspected published Round 010 source trees. Extended design sections preserve the broader architecture, including attached/gRPC, Systemd as an alternative provider, managed scheduling, jobs and distributed authority. They are not claims of implemented or qualified behavior. The [package graph](02_source_graph.md) records source dependencies; each repository root `mix.exs` is the authority for active QC scope. Future gRPC and Jobs projects are shown separately, not active runtime dependencies.
+**Reading convention:** the Current source panels and [source baseline](../current-state.md) describe the pinned development trees. Extended design sections preserve the broader architecture, including attached/gRPC, Systemd as an alternative provider, managed scheduling, jobs and distributed authority. They are not claims of implemented or qualified behavior. The [package graph](02_source_graph.md) records source dependencies; each repository root `mix.exs` is the authority for active QC scope. Future gRPC and Jobs projects are shown separately, not active runtime dependencies.
 
 
 Use the [current stdio path](../initial-build.md#choose-custody) to interpret these development diagrams. The linked stdio baseline has one `Worker.Guest` and one Sub session per client, plus one Port above the started-app baseline. Only Independent custody needs persistent intent and takeover.

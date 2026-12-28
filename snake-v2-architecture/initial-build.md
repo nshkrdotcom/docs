@@ -6,11 +6,11 @@ The smallest complete path runs real generated Rust and Python calls on local ex
 
 ## What has been exercised
 
-The source guides and returned host records report generated unary calls on x86-64 WSL Linux and native Windows, including persistent clients, scoped buffers, contention, blocked output, controller loss and cleanup. Full with `pool: false` uses Direct; an explicit two-member Pool is also exercised. Local Independent and older remote forward-route/Windows-loopback histories are documented. The five detached local consumer modes passed on both hosts. Fresh final-pin authenticated qualification, the reverse route, broader library coverage, automatic provisioning and remote BEAM authority remain separate. Public package-registry publication is outside current development scope. See [current source baseline](current-state.md#qualified-development-evidence) for exact pins, scoped results and limits. This reconciliation does not execute a fresh qualification run.
+The source guides and returned host records report generated calls on x86-64 WSL Linux and native Windows, including persistent clients, scoped buffers, contention, blocked output, controller loss and cleanup. Full with `pool: false` uses Direct; an explicit two-member Pool is also exercised. Local Independent and older remote forward-route/Windows-loopback histories are documented. The five detached local consumer modes passed on both hosts. Fresh final-pin authenticated qualification, the reverse route, broader library coverage, automatic provisioning and remote BEAM authority remain separate. Public package-registry publication is outside current development scope. See [current source baseline](current-state.md#qualified-development-evidence) for exact pins, scoped results and limits. See [qualification](qualification.md) for the recent local checks.
 
 ## Choose custody
 
-Start with [the four Markdown examples](https://github.com/nshkrdotcom/snakebridge/tree/main/examples). Run `elixir examples/run.exs` from SnakeBridge on Linux or from a signed Windows development session. Each language renders one document, then three explicit clients render two documents each. The runner verifies 14 HTML results and checks cleanup for every guest.
+Start with [the Python and Rust examples](https://github.com/nshkrdotcom/snakebridge/tree/main/examples). Run `elixir examples/run.exs` from SnakeBridge on Linux or from a signed Windows development session. Each language renders one document, then three explicit clients render two documents each. The runner verifies 14 HTML results, JSON values, bounded compression, image pixels and guest cleanup. The Rust Markdown entry remains an author-provided function.
 
 | Development configuration | What owns the process | What survives controller loss |
 |---|---|---|
@@ -37,7 +37,7 @@ cd integration/contracts
 ./run-prod.sh measure.exs >_build/results.jsonl
 ```
 
-The reviewed Python calls use math, zlib, builtins and a local fixture. The Rust executable links the numbers fixture and a hex facade. See [profiles and results](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/direct.md) for the supported unary types and scoped buffer limits. Each concurrent client has its own endpoint, Sub session, guardian and guest. The commands exercise linked stdio on Linux. Use the [native Windows instructions](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/contract_development.md#native-windows) for the equivalent run. Exercise each Independent route separately with the matching host profiles.
+The reviewed Python calls use math, zlib, builtins and a local fixture. The Rust executable links the numbers fixture and a hex facade. See [profiles and results](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/direct.md) for the supported types and scoped buffer limits. Each concurrent client has its own endpoint, Sub session, guardian and guest. The commands exercise linked stdio on Linux. Use the [native Windows instructions](https://github.com/nshkrdotcom/snakebridge/blob/main/guides/contract_development.md#native-windows) for the equivalent run. Exercise each Independent route separately with the matching host profiles.
 
 ## Start with one client
 
@@ -66,7 +66,7 @@ The [example generator](https://github.com/nshkrdotcom/snakebridge/blob/main/exa
 2. Generate the Elixir API, operation references and typed schemas, semantic manifest, deployment intent, export table or typed Rust module, and vectors. The build process writes these outputs. Compiling a generated client never installs an interpreter, imports foreign code or builds a guest.
 3. Approve a release by exact implementation, handler and ABI digests. Resolve the Python interpreter and environment or Rust executable before startup. Verify the selected artifact and target at `Launch.resolve/1` before acquisition. The linked Python guest checks selected module identity after import; this is not proof of harmless import or every transitive dependency. The host supplies credentials and placement independently of the generated client.
 4. Bridge prepares a neutral launch description. Worker checks binding, ownership, limits and required capabilities before acquisition and again against actual evidence at handshake. Reject a remote Linked process, an invalid Independent record/route or automatic pool provisioning.
-5. Generated wrappers use `SnakeBridge.Runtime.generated/3`, `generated_python/4` or the reviewed positional path; the linked unary helper is `unary/4`. They submit a semantic reference and bounded input under the supplied Context. Context carries the trusted executor reference, target and semantic options such as budget, result policy, requirements, scope and trace. The selected authority resolves the definition and lowers the call. No path, network address or executable selector arrives in user arguments.
+5. Generated wrappers submit a reference, fixed arguments and reviewed options via SnakeBridge.Runtime.call. The catalog validates the request, lowers it and validates the resulting operation. The linked guest uses only installed bindings. Use the outcome companion for the execution receipt.
 
 ## Language boundary
 
@@ -80,7 +80,7 @@ The consumer needs `snakebridge` and the selected `snakepit_sub` or `snakepit_su
 
 ## Broader language and release targets
 
-Beyond the linked unary subset, each language must deliver the entire lifecycle from locked inputs through observation, review, generated client, guest dispatch, deployment, failure handling and upgrade review. Coverage is measured against the declared public surface. Every omitted candidate needs a reason. An explicitly requested unsupported export blocks emission.
+Beyond the linked subset, each language must deliver the entire lifecycle from locked inputs through observation, review, generated client, guest dispatch, deployment, failure handling and upgrade review. Coverage is measured against the declared public surface. Every omitted candidate needs a reason. An explicitly requested unsupported export blocks emission.
 
 | Boundary | Rust | Python |
 |---|---|---|

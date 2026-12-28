@@ -3,6 +3,16 @@
 > **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
 
 
+## Linked consumer evidence · 27 December
+
+At the [consumer revisions](current-state.md), both WSL and signed Windows passed Bridge CI, all 40 contract tests including slow and local, and the complete Direct examples. The seeded PG2 comparison agreed across Elixir, Python and Rust on 604 cases on each host. At Bridge 98ac992 and Pit 97755a3 the local Independent, mixed, relay, Independent relay, production integration and client-only checks also passed. The subsequent Bridge change concerns conditional Rust selection. It was checked with Direct and the combined contract suite.
+
+On WSL, a separate Cargo consumer exercised two aliases, statrs and an explicitly selected cfg declaration. Repeated generation was byte-identical. A feature change invalidated the approval. With a fresh plan, the compiler rejected the disabled target. Python math and mixed positional and keyword calls ran in the same consumer. Through the local relay, a 1 MiB NUL string reached each serializer and returned a completed output-limit error. One additional input byte was rejected before dispatch. Both guests then served a valid request.
+
+These runs do not qualify remote host directions, crash recovery after upgrade, arbitrary Python overloads, complete Rust public-item resolution or distribution.
+
+## Further qualification
+
 Start with the [minimum direct gate](20261219/acceptance.md). The catalogue below also covers optional profiles.
 [Architecture](README.md) · [Requirements](requirements.md) · [Interfaces](interfaces.md)
 

@@ -7,7 +7,8 @@
 ```mermaid
 flowchart TD
     Input["Explicit library selection and locked toolchain"] --> O["Observer / recorded typed Rust or Python evidence"]
-    O --> P["Pure compiler selection and plan"]
+    O --> Review["Review declarations, unresolved routes and conversion permissions"]
+    Review --> P["Surface plan and checked slot placement"]
     P --> W["Generated Elixir wrapper"]
     P --> X["Approved export table and native dispatch"]
     X --> N["Prepared Python environment or Cargo-built Rust executable"]

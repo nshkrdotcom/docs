@@ -2,12 +2,13 @@
 
 [Architecture index](../README.md) · [Architecture contracts](../decisions.md)
 
-## Current source — selected unary semantic paths
+## Current source — selected semantic operations
 
 ```mermaid
 flowchart LR
     E["Worker.Guest resolves exact operation and interface"] --> F["PG2 invoke"]
-    F --> D{Approved guest dispatch}
+    F --> S["Ordered named roots and one shared copy budget"]
+    S --> D{Approved guest dispatch}
     D --> PY["Python handler / selected callable"]
     D --> RS["Rust typed dispatch / linked crate"]
     PY --> V["Bounded copied result or supported scoped buffer"]

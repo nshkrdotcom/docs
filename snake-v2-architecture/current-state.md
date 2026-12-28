@@ -1,14 +1,14 @@
 # Current source baseline and design status
 
-**Source reconciliation · 25 December 2026, published Round 010.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
+**Source reconciliation · 27 December 2026, linked calls.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
 
-| Repository | Inspected published HEAD | Role |
+| Repository | Consumer revision | Role |
 | --- | --- | --- |
-| SnakeBridge | `01bf5e3a354672d1fb6d962513adac90e3a55cc4` | Binding compiler, language semantics, launch preparation and generated client runtime |
-| Snakepit | `09ed7ae62ba5be32eed7f4081250befd397f852f` | Neutral execution contracts, serial Guest, optional scheduling and composition |
-| Sub | `fe2ea72d1516ff4a2c0a29176f38fe219c95819d` | Native process custody and bounded transport, selected by an adapter |
+| SnakeBridge | `fe450fab9b6bc775d4204fb7fd9f5cf75202e8be` | Binding compiler, language semantics, launch preparation and generated client runtime |
+| Snakepit | `97755a30d55a088138c801414f3999de393d6201` | Neutral execution contracts, serial Guest, optional scheduling and composition |
+| Sub | `717a48162adf3e3a0a590d8e0f102fa707735ae0` | Native process custody and bounded transport, selected by an adapter |
 
-The evidence base is the supplied repository snapshots plus the exact subsequent committed trees recovered from the returned Git bundles, through Round 010. The Windows and WSL publication receipts agree with these commits and their tree IDs. This revision inspects source and existing execution records; it does not rerun the suites or query current remotes. Sub is recorded only as the selected external custody dependency. No newer source or release certification is implied.
+The table pins the sources used for local qualification on WSL and signed Windows. Sub is the isolated consumer checkout. [Qualification](qualification.md) distinguishes current checks from earlier custody, distribution and recovery evidence.
 
 ## Status vocabulary
 
@@ -52,7 +52,7 @@ Paths below are relative to the named repository. These are source references, n
 | Boundary | Source |
 | --- | --- |
 | Public pinned API / deployment verification | Bridge `apps/snakebridge/lib/snake_bridge.ex`, `snake_bridge/direct.ex`, `snake_bridge/launch.ex` |
-| Caller semantics | Bridge `core/snakebridge_runtime/lib/snake_bridge/{context,runtime,authority,python,rust,result}.ex`; `Context` defaults to `Request.default_budget_ms()` (5,000 ms, max 24 h). Generated unary wrappers project `{:ok, value}` / typed errors; `_outcome` exposes the receipt. |
+| Caller semantics | Bridge `core/snakebridge_runtime/lib/snake_bridge/{context,runtime,authority,python,rust,result}.ex`; `Context` defaults to `Request.default_budget_ms()` (5,000 ms, max 24 h). Generated named-argument wrappers project `{:ok, value}` / typed errors; `_outcome` exposes the receipt. |
 | Immutable binding build | Bridge `core/snakebridge_compiler/lib/snake_bridge/compiler/`; `tools/snakebridge_observer/lib/snake_bridge/{observer,build,cargo}.ex`; `tools/snakebridge_observer/lib/linked.ex`; `integration/contracts/{generate,prepare}.exs` |
 | Neutral data and decisions | Pit `core/snakepit_core/lib/snakepit/core/`; `snakepit/inbox.ex` is explicitly effectful bounded ETS/alias infrastructure in the same package, not a pure reducer. |
 | Actual serial execution | Pit `core/snakepit/lib/snakepit_direct.ex`, `snakepit/worker/guest.ex`, `snakepit/worker/guest/state.ex`, `snakepit/worker/publication.ex`, `snakepit/custody.ex`. Guest is the effectful Executor; State is the deterministic reducer. `Worker.Endpoint` is a separate attached/generic path. |
