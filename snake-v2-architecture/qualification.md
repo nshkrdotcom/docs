@@ -3,17 +3,21 @@
 > **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
 
 
-## Linked consumer evidence · 27 December
+## Linked consumer evidence · 28 December
 
 At the [consumer revisions](current-state.md), WSL and signed Windows passed both repositories’ CI and boundary checks, the 40 contract tests including local and slow, production pool and pool-disabled runs, Direct and Independent examples with local relay coverage, and the client-only compile. Seven generated files matched after regeneration on each host. The seeded PG2 comparison agreed across Elixir, Python and Rust on 604 cases on each host (seed 41).
 
 A generated Rust call combined an owned byte vector, a borrowed UTF-8 separator and a borrowed byte slice. It exercised separate ranges in one request, including empty ranges. Both hosts ran the JSON, gzip, image and Markdown workloads.
 
-A fresh WSL author project exercised a Python keyword-only operation with live nullable annotations and an imported Optional alias in its stub. Omitting the argument returned 21, passing nil returned −1 and passing zero returned zero. The invalid value 101 was rejected. The reviewed generation repeated with identical output. See the [author guide](https://github.com/nshkrdotcom/snakebridge/blob/5661cf41d238b9a5506e4aa207933787c9c6ce6d/guides/onboarding.md) for Python and Rust instructions.
+A fresh WSL author project exercised a Python keyword-only operation with live nullable annotations and an imported Optional alias in its stub. Omitting the argument returned 21, passing nil returned −1 and passing zero returned zero. The invalid value 101 was rejected. The reviewed generation repeated with identical output. See the [author guide](https://github.com/nshkrdotcom/snakebridge/blob/a565742f3d5bf02fa7d2cafded8546d08bc99ddd/guides/onboarding.md) for Python and Rust instructions.
 
 Earlier focused checks are separate from the final matrix. On WSL, a separate Cargo consumer exercised two aliases, statrs and an explicitly selected cfg declaration. Repeated generation was byte-identical. A feature change invalidated the approval. With a fresh plan, the compiler rejected the disabled target. Python math and mixed positional and keyword calls ran in the same consumer. Through the local relay, a 1 MiB NUL string reached each serializer and returned a completed output-limit error. One additional input byte was rejected before dispatch. Both guests then served a valid request.
 
-These runs do not qualify remote host directions, crash recovery after upgrade, arbitrary Python overloads, complete Rust public-item resolution or distribution.
+Each guest completed 64 rounds on each host with 2 MiB of diagnostics per round, normal calls, expected failures, scoped resources, a stable process ID and confirmed cleanup. In separate VMs the Independent controller halted after lease renewal. Both languages recovered the original sealed attachment and reported cancelled root termination under the WSL group or Windows strong scope.
+
+Both hosts built all 11 active library archives. A temporary signed registry containing the coordinated WSL archives supplied two detached consumers on each host. The generated client pulled in only Runtime and Pit Core. The separate host added Bridge and Pit. Both loaded the generated digests. WSL used Elixir 1.18.4 and OTP 28.5 for these installs. No public publication occurred.
+
+These runs leave remote routes, recovery across upgrades, arbitrary overloads, complete Rust item enumeration and installed Sub providers unqualified. Earlier agent trials used a different Python command. Reapprove the exact target argv before repeating them.
 
 ## Further qualification
 

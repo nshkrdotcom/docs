@@ -111,11 +111,12 @@ flowchart LR
     SG["Bridge Python handler"] --> Deploy["Prepared environment"]
     CH["Neutral Pit guest SDK"] --> Deploy
     Workload["Approved library"] --> Deploy
-    Deploy --> Guest["Isolated interpreter"]
+    Deploy --> VerifySite["Verify all installed site files and interpreter"]
+    VerifySite --> Guest["Isolated interpreter with automatic site startup disabled"]
     Exports["Reviewed export table"] --> Guest
 ```
 
-Install the two SDKs and workload explicitly. Observer and Compiler stay outside the guest. Check [source ownership](02_source_graph.md) and [qualification](../qualification.md) separately for deployed packages.
+Install the two SDKs and workload into one private site directory. Local preparation records its relative path and all file digests. Resolve against a host-approved pin and keep loaded files protected through execution. Observer and Compiler stay outside the guest. Check [source ownership](02_source_graph.md) and [qualification](../qualification.md) separately for deployed packages.
 
 ## 6. Integration reuse feedback
 
