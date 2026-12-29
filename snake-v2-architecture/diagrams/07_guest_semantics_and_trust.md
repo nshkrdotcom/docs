@@ -8,16 +8,21 @@
 flowchart LR
     E["Worker.Guest resolves exact operation and interface"] --> F["PG2 invoke"]
     F --> S["Ordered named roots and one shared copy budget"]
-    S --> D{Approved guest dispatch}
+    S --> H["Validate all handles and reject conflicting exclusive uses"]
+    H --> D{Approved guest dispatch}
     D --> PY["Python handler / selected callable"]
     D --> RS["Rust typed dispatch / linked crate"]
-    PY --> V["Bounded copied result or supported scoped buffer"]
+    PY --> V["Bounded copy or staged scoped resource"]
     RS --> V
     V --> T["Matching terminal response"]
-    T --> A["BEAM authority validates and publishes"]
+    T --> A["Authority assesses result and resource safety"]
+    A --> P["Publish confirmed results and discharge consumed handles"]
+    A --> Q["Quarantine unresolved cleanup or invalid results"]
 ```
 
-Generated calls are contract-bound and use reviewed export tables. The Python guest loads selected modules; Rust compiles typed dispatch against the selected dependency. The exercised subset includes scalars, text, bytes, supported collections and scoped buffers, not general Python object/iterator/async coverage or arbitrary Rust layouts. The foreign guest owns native objects; the BEAM owner fences scope and publication. Arbitrary trusted reflection, named services, rich receiver methods, cursors, managed async and bulk/stream profiles have distinct contracts and qualification requirements.
+The Python guest resolves approved symbols and owns scoped objects. The Rust emitter compiles concrete typed calls and resource slots. The authority credits only distinct live consumed handles and checks aliasing before dispatch. A terminal error after consumption does not reverse a foreign effect. Uncertain delivery cannot authorize replay. A failed finalizer cannot produce a clean release. The authority retains cleanup obligations until it has sufficient evidence.
+
+The examples qualify JSON document admission, bounded readers, PNG encoding, Python methods and Rust receiver lifetimes. Review the supported language matrix in snakebridge/core/snakebridge_compiler/README.md before selecting a shape. Wire support alone cannot make an operation callable.
 
 **Extended semantic design.** Sections 1–6 retain the broader Python semantic and trust requirements. Do not infer that these activities or all result-policy modes are exposed by the current generated Guest.
 
