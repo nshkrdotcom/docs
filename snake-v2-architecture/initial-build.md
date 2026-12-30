@@ -10,7 +10,7 @@ The source guides and returned host records report generated calls on x86-64 WSL
 
 ## Choose custody
 
-Start with [the Python and Rust examples](https://github.com/nshkrdotcom/snakebridge/tree/main/examples). Run `elixir examples/run.exs` from SnakeBridge on Linux or from a signed Windows development session. Each language renders one document, then three explicit clients render two documents each. The runner verifies 14 HTML results, JSON values, bounded compression, image pixels and guest cleanup. The Rust Markdown entry remains an author-provided function.
+Start with [the Python and Rust examples](https://github.com/nshkrdotcom/snakebridge/tree/main/examples). Run `elixir examples/run.exs` from SnakeBridge on Linux or from a signed Windows development session. Each language renders one document, then three explicit clients render two documents each. The runner verifies 14 HTML results, 64 generated Python and Rust exports (`orjson`, `gzip`, `io.BytesIO`, `PIL.Image`, `httpx`; `serde_json`, `flate2`, `image`, `regex`), typed handle lifecycles, sentinel defaults, bounded compression, recursive codecs, and guest cleanup. The Rust Markdown entry remains an author-provided function.
 
 | Development configuration | What owns the process | What survives controller loss |
 |---|---|---|
