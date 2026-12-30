@@ -12,7 +12,7 @@ flowchart TD
     L --> V["Original VM witness and native Direct guardian"]
     A -->|Independent| I["snakepit_sub_ind / SubInd"]
     I --> D["Private persisted original intent"]
-    I -->|local| P["SubIndLocal and approved installation"]
+    I -->|local| P["SubInd.Local (sub_ind) and approved installation"]
     I -->|remote| A2["Agent via authenticated TLS"]
     P --> N["subd_ind on execution host"]
     A2 --> N

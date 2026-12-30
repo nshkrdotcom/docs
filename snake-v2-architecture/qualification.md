@@ -3,9 +3,9 @@
 > **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
 
 
-## Local provider cutover · 29 December
+## Four-product Sub pin cutover · 29 December
 
-On WSL and development-signed Windows the [current revisions](current-state.md) passed 40 contracts including local and slow. Both languages passed basic, concurrent and media examples over stdio and the local relay under both Direct and local Independent. The same-VM combined example exercised both providers. Controller halt followed by original-domain reclaim confirmed group cleanup on Linux and Job cleanup on Windows. The agent client loaded without Cargo and refused a missing local provider. Live remote execution, detached upgrades and the full pool and attached parity matrix remain separate gates.
+On WSL and development-signed Windows the [current revisions](current-state.md) (`Sub 4393df4`, `Pit 039ff56`, `Bridge ea93944`) passed workspace CI and boundaries (145 Pit, 56 Bridge), native Cargo Clippy and tests, 40 contracts including local and slow, production `full.exs` with `sub_host`, and basic, concurrent and media examples over stdio and the local relay under both Direct and local Independent (`sub_ind` / `SubInd.Local.client()`). The same-VM combined example exercised both providers. Controller halt followed by original-domain reclaim confirmed group cleanup on Linux and Job cleanup on Windows, substituted helper digests refused at `:artifact_integrity`, and the remote-only `MIX_ENV=agent` (`sub_ind_remote`) build and boot passed without Cargo or local providers. Live remote execution, detached upgrades and the full pool and attached parity matrix remain separate gates.
 
 ## Linked consumer evidence · 28 December
 

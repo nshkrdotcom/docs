@@ -34,7 +34,7 @@ flowchart TB
         G --> A["Selected custody adapter"]
     end
     A -->|Linked| L["Sub session / native guardian"]
-    A -->|Independent| I["SubInd via SubIndLocal or agent"]
+    A -->|Independent| I["SubInd via SubInd.Local or SubIndRemote"]
     L --> F["Python or Rust guest"]
     I --> F
     subgraph Tooling["Offline preparation"]
@@ -71,7 +71,7 @@ flowchart LR
     end
     L --> S["Local Sub session and guardian"]
     S --> G1["Local foreign workload"]
-    I --> C["SubInd connection via SubIndLocal"]
+    I --> C["SubInd connection via SubInd.Local"]
     C --> G2["Independent native guardian and workload"]
     R --> D["SubInd connection"]
     D -->|authenticated agent protocol| AG["Native agent on target"]
