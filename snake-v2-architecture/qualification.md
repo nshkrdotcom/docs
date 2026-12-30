@@ -5,12 +5,12 @@
 
 ## Four-product Sub pin cutover · 29 December
 
-On WSL and development-signed Windows the [current revisions](current-state.md) (`Sub 4393df4`, `Pit 039ff56`, `Bridge be90f89`) passed:
+On WSL and development-signed Windows the [current revisions](current-state.md) (`Sub cde80cd`, `Pit c8f50ac`, `Bridge 1690ad3`) passed:
 
 - Workspace CI (`mix ci`), formatting, and boundary checks across Snakepit and SnakeBridge (including 16 `snakebridge_runtime`, 20 `snakebridge_compiler` with `StructuralFFITest`, and 10 `snakebridge_observer` async ExUnit tests), plus 94/94 Python wire/runtime/guest/observer tests (including `static_analysis` and `"dynamic"` bounds) and Rust Cargo Clippy (`-D warnings`) + workspace tests (including observer AST and recursive guest codec round-trips) on both hosts.
 - All 40 sealed `integration/contracts` (including local IPC and slow) and production `full.exs` with `sub_host`.
-- Basic, concurrent, and media examples (64 generated Python and Rust exports; Python manual `"types"` reduced from 23 to 2) over stdio and the local relay under Direct, local Independent (`sub_ind` / `SubInd.Local.client()`), and same-VM Combined Direct+Independent.
-- Controller halt followed by original-domain reclaim confirming group cleanup on Linux and Job cleanup on Windows, substituted helper SHA-256 refusal at `:artifact_integrity`, client-only closure, and remote-only `MIX_ENV=agent` (`sub_ind_remote`) build and boot without Cargo or local providers.
+- Basic, concurrent, and media examples (64 generated Python and Rust exports; Python manual `"types"` reduced from 23 to 2) over stdio and the local relay under Direct, local Independent (`apps/sub` / `SubInd.Local.client()`), and same-VM Combined Direct+Independent.
+- Controller halt followed by original-domain reclaim confirming group cleanup on Linux and Job cleanup on Windows, substituted helper SHA-256 refusal at `:artifact_integrity`, client-only closure, and remote-only `MIX_ENV=agent` (`apps/sub` with `config :sub, native: false`) build and boot with Cargo/rustc/rustup stripped from PATH and zero `priv/native` binaries.
 - Disposable unseen-library differential qualification on WSL across 13 previously unseen libraries (33 live operations with confirmed containment cleanup): 6 Rust crates (`hex`, `crc32fast`, `shlex` returning `Option<Vec<String>>`, `memchr` returning `Option<usize>`, `semver` two-handle `VersionReq::matches(&self, &Version)`, `libm` tuple returns; `shlex::try_quote` honestly refused as `borrowed_return_lifetime`; `crc32fast::Hasher::finalize(self)` move-consume verified with `:stale_handle`) and 7 Python modules (`urllib.parse`, `base64`, `html`, `statistics`, `zlib`, `tomllib`, third-party `idna`) with zero manual `"types"` declarations (`urllib.parse.quote` and `urlsplit` honestly refused as `ambiguous_stub_overload`).
 
 Live remote execution, detached upgrades, streaming/callbacks/bulk transfer, and the full pool and attached parity matrix remain separate gates.

@@ -30,18 +30,14 @@ flowchart TD
     SB --> W
     SB --> CORE
     BRT --> CORE
-    subgraph Sub["External custody library (four products)"]
-        SUB["sub"] --> SH["sub_host"]
-        SUB --> SC["sub_core"]
+    subgraph Sub["External custody workspace (single apps/sub + core/*)"]
+        SUB["apps/sub (:sub)"] --> SH["core/sub_host"]
+        SUB --> SA["core/sub_agent"]
+        SUB --> SIC["core/sub_ind_core"]
+        SUB --> SC["core/sub_core"]
         SH --> SC
-        SIC["sub_ind_core"] --> SC
-        SI["sub_ind"] --> SIC
-        SI --> SH
-        SI --> SC
-        SA["sub_agent"] --> SC
-        SIR["sub_ind_remote"] --> SIC
-        SIR --> SA
-        SIR --> SC
+        SA --> SC
+        SIC --> SC
     end
     LINK --> SUB
     LINK --> SC
@@ -49,7 +45,7 @@ flowchart TD
     IND --> SC
 ```
 
-The host selects `snakebridge` plus `snakepit_sub` (Linked Direct) or `snakepit_sub_ind` (Independent), or both. For local Independent the application adds `sub_ind`; for remote-only Independent it adds `sub_ind_remote` (bringing `sub_agent` and OTP SSL with no Rust or local host helpers). Neither provider is implicitly imported by Worker or Bridge. Compiler and Observer stay out of the deployed client. Root Mix projects are development workspaces; their explicit `blitz_workspace` lists, not this package graph, are authoritative for routine QC. See the [active scope](../current-state.md#active-development-scope) for private consumer fixtures and preparation-dependent qualification. Future extensions depend on active contracts, never the reverse. `Snakepit.Direct`, `SnakeBridge.Direct`, `Snakepit.Worker.Guest`, `Snakepit.Worker.Endpoint` and `Snakepit.Managed.Intent` are modules, not additional packages.
+The host selects `snakebridge` plus `snakepit_sub` (Linked Direct) or `snakepit_sub_ind` (Independent), or both. For both local and remote Independent (as well as Direct), the application adds the single `apps/sub` (`:sub`) package; remote-only controllers set `config :sub, native: false` (or `SUB_NATIVE_MODE=none`) to run pure BEAM + OTP SSL with zero Rust or local native binaries. Neither provider is implicitly imported by Worker or Bridge. Compiler and Observer stay out of the deployed client. Root Mix projects are development workspaces; their explicit `blitz_workspace` lists, not this package graph, are authoritative for routine QC. See the [active scope](../current-state.md#active-development-scope) for private consumer fixtures and preparation-dependent qualification. Future extensions depend on active contracts, never the reverse. `Snakepit.Direct`, `SnakeBridge.Direct`, `Snakepit.Worker.Guest`, `Snakepit.Worker.Endpoint` and `Snakepit.Managed.Intent` are modules, not additional packages.
 
 ## Choose a dependency
 

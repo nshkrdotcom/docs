@@ -15,8 +15,8 @@ Start with [the Python and Rust examples](https://github.com/nshkrdotcom/snakebr
 | Development configuration | What owns the process | What survives controller loss |
 |---|---|---|
 | Linked on the original VM | One Sub session with one guardian Port, one native guardian and one guest per client | No recoverable session |
-| Local Independent | SubInd.Local.client() (`sub_ind`) with SubInd (`sub_ind_core`) and the local guardian | A private custody record and the original domain, subject to lease and retention |
-| Remote Independent | SubIndRemote.client/1 (`sub_ind_remote`) with SubInd (`sub_ind_core`) on the controller and an authenticated agent and guardian on the target | Recovery at the original host and namespace under a fresh attachment epoch |
+| Local Independent | `SubInd.Local.client()` (`apps/sub`) with `SubInd` (`core/sub_ind_core`) and the local `subd_ind` guardian | A private custody record and the original domain, subject to lease and retention |
+| Remote Independent | `SubIndRemote.client/1` (`apps/sub`, `config :sub, native: false`) with `SubInd` (`core/sub_ind_core`) on the controller and an authenticated agent and guardian on the target | Recovery at the original host and namespace under a fresh attachment epoch |
 
 Use `elixir examples/run.exs independent CONFIG` with the [deployment instructions](https://github.com/nshkrdotcom/snakebridge/tree/main/examples#independent-custody). Keep the execution authority on the controller. The agent runs only approved profiles and requires no BEAM on the execution host. Use the target's reviewed export digest and generated module together. Platform-specific binary hashes can differ while semantic identities stay the same.
 
@@ -76,7 +76,7 @@ External guests support strict copied values by default. Scoped objects require 
 
 Interoperability requires an actual generated call for each language. Check scalars, a binary spanning multiple reads, a foreign exception, scoped creation and release, and a distinct export from a second library. The generated call shape stays the same across [execution profiles](20261219/direct.md).
 
-The consumer needs `snakebridge` and the selected `snakepit_sub` or `snakepit_sub_ind` adapter. For local Independent add `sub_ind` and configure the namespace against its approved helper under `:sub_ind`. A remote-only controller adds `sub_ind_remote` with SSL and an explicit `SubIndRemote.client/1` route, needing no local guardian or Rust. Build tools run explicitly outside application startup. For a borrowed executor select `snakebridge_runtime` and provide the trusted Core executor. See [package ownership](diagrams/02_source_graph.md).
+The consumer needs `snakebridge` and the selected `snakepit_sub` or `snakepit_sub_ind` adapter. Add `apps/sub` (`:sub`): for local Independent, configure the namespace against its approved `subd_ind` helper under `:sub` (`priv/installed-subd_ind.json`); for a remote-only controller, set `config :sub, native: false` (or `SUB_NATIVE_MODE=none`) with SSL and an explicit `SubIndRemote.client/1` route, needing no local guardian or Rust. Build tools run explicitly outside application startup. For a borrowed executor select `snakebridge_runtime` and provide the trusted Core executor. See [package ownership](diagrams/02_source_graph.md).
 
 ## Broader language and release targets
 
