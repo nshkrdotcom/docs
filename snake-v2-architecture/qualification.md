@@ -3,9 +3,13 @@
 > **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
 
 
+## Local provider cutover · 29 December
+
+On WSL and development-signed Windows the [current revisions](current-state.md) passed 40 contracts including local and slow. Both languages passed basic, concurrent and media examples over stdio and the local relay under both Direct and local Independent. The same-VM combined example exercised both providers. Controller halt followed by original-domain reclaim confirmed group cleanup on Linux and Job cleanup on Windows. The agent client loaded without Cargo and refused a missing local provider. Live remote execution, detached upgrades and the full pool and attached parity matrix remain separate gates.
+
 ## Linked consumer evidence · 28 December
 
-At the [consumer revisions](current-state.md), WSL and signed Windows passed both repositories’ CI and boundary checks, the 40 contract tests including local and slow, production pool and pool-disabled runs, Direct and Independent examples with local relay coverage, and the client-only compile. Seven generated files matched after regeneration on each host. The seeded PG2 comparison agreed across Elixir, Python and Rust on 604 cases on each host (seed 41).
+At Bridge a565742, Pit 0aa3369 and Sub 717a481, WSL and signed Windows passed both repositories’ CI and boundary checks, the 40 contract tests including local and slow, production pool and pool-disabled runs, Direct and Independent examples with local relay coverage, and the client-only compile. Seven generated files matched after regeneration on each host. The seeded PG2 comparison agreed across Elixir, Python and Rust on 604 cases on each host (seed 41).
 
 A generated Rust call combined an owned byte vector, a borrowed UTF-8 separator and a borrowed byte slice. It exercised separate ranges in one request, including empty ranges. Both hosts ran the JSON, gzip, image and Markdown workloads.
 

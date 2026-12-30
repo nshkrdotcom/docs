@@ -33,6 +33,8 @@ flowchart TD
     subgraph Sub["External custody library"]
         SUB["sub"] --> SC["sub_core"]
         SI["sub_ind"] --> SC
+        SIL["sub_ind_local"] --> SI
+        SIL --> SC
     end
     LINK --> SUB
     LINK --> SC
@@ -40,7 +42,7 @@ flowchart TD
     IND --> SC
 ```
 
-The host selects `snakebridge` plus `snakepit_sub` (Linked) or `snakepit_sub_ind` (Independent), or both. Neither provider is implicitly imported by Worker or Bridge. Compiler and Observer stay out of the deployed client. Root Mix projects are development workspaces; their explicit `blitz_workspace` lists, not this package graph, are authoritative for routine QC. See the [active scope](../current-state.md#active-development-scope) for private consumer fixtures and preparation-dependent qualification. Future extensions depend on active contracts, never the reverse. `Snakepit.Direct`, `SnakeBridge.Direct`, `Snakepit.Worker.Guest`, `Snakepit.Worker.Endpoint` and `Snakepit.Managed.Intent` are modules, not additional packages.
+The host selects `snakebridge` plus `snakepit_sub` (Linked) or `snakepit_sub_ind` (Independent), or both. The application adds `sub_ind_local` for local Independent. Remote-only clients use `sub_ind` with SSL. Neither provider is implicitly imported by Worker or Bridge. Compiler and Observer stay out of the deployed client. Root Mix projects are development workspaces; their explicit `blitz_workspace` lists, not this package graph, are authoritative for routine QC. See the [active scope](../current-state.md#active-development-scope) for private consumer fixtures and preparation-dependent qualification. Future extensions depend on active contracts, never the reverse. `Snakepit.Direct`, `SnakeBridge.Direct`, `Snakepit.Worker.Guest`, `Snakepit.Worker.Endpoint` and `Snakepit.Managed.Intent` are modules, not additional packages.
 
 ## Choose a dependency
 

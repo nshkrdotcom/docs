@@ -25,7 +25,8 @@ The Linked stdio consumer asserts two additional persistent BEAM processes (Gues
 flowchart LR
     A["Worker.Guest"] --> I["Independent adapter"]
     I --> D["Exclusive private original intent"]
-    I --> C["SubInd connection owner"]
+    I --> S["SubInd session"]
+    S --> C["Connection owner, local IPC or agent TLS"]
     C --> G["Original native guardian / optional agent route"]
     G --> F["External guest"]
     N["Replacement controller"] -. reclaim original identity for cleanup .-> D

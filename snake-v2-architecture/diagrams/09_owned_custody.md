@@ -12,12 +12,17 @@ flowchart TD
     L --> V["Original VM witness and native Direct guardian"]
     A -->|Independent| I["snakepit_sub_ind / SubInd"]
     I --> D["Private persisted original intent"]
-    I --> N["Local guardian or remote native agent route"]
+    I -->|local| P["SubIndLocal and approved installation"]
+    I -->|remote| A2["Agent via authenticated TLS"]
+    P --> N["subd_ind on execution host"]
+    A2 --> N
     V --> F["Foreign workload"]
     N --> G["Original independent workload"]
     F --> Q["Original-domain cleanup evidence"]
     G --> Q
 ```
+
+The deployment selects placement and lifetime. Stdio carries guest frames through the guardian. Local IPC retains managed pipes for launch and diagnostics. After the PID-bound credential exchange and stdin close receipt, serial calls use the relay. A broken relay terminates that client. Only matching custody evidence discharges physical debt.
 
 Linked has no durable launch record, no Independent lease or reattachment. The guardian follows the original VM and proves the requested containment within platform limits. Snakepit requires group containment on Linux and Job containment on Windows for this linked adapter; escaped Linux processes remain outside the process-group guarantee. Generic Sub can also offer root-only ownership, which is not equivalent. The selected adapter translates evidence, not foreign semantics.
 
