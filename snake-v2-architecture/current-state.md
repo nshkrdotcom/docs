@@ -1,12 +1,12 @@
 # Current source baseline and design status
 
-**Source reconciliation · 29 December 2026, Phase 3.875 structural FFI cutover and four-product local custody.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
+**Source reconciliation · 30 December 2026, structural FFI review and one Sub application with four modes.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
 
 | Repository | Consumer revision | Role |
 | --- | --- | --- |
-| SnakeBridge | `1690ad3ccb32815a61796cc2016342b8775994e7` | Binding compiler (`DiscoveryIR`/`SemanticIR`/`LoweringPlan`, `RustType`), language semantics, launch preparation and generated client runtime |
-| Snakepit | `c8f50ac13e01cc42d9ded24f482fe2e833fb7b87` | Neutral execution contracts, serial Guest, optional scheduling and composition |
-| Sub | `cde80cda724a4778209df22e921ca4637747ba03` | Native process custody and bounded transport, selected by an adapter |
+| SnakeBridge | `32574bea094c37229656272c1f86d47d63d6ce97` | Binding compiler (`DiscoveryIR`/`SemanticIR`/`LoweringPlan`, `RustType`), language semantics, launch preparation and generated client runtime |
+| Snakepit | `cae5f360c802277f0be44b171ceae839d4a025ad` | Neutral execution contracts, serial Guest, optional scheduling and composition |
+| Sub | `741bcfb75e3ecea2c9123eb74440445cea1d0cdf` | Native process custody and bounded transport, selected by an adapter |
 
 The table pins the sources used for local qualification on WSL and signed Windows. Sub is the isolated consumer checkout. [Qualification](qualification.md) distinguishes current checks from earlier custody, distribution and recovery evidence.
 
@@ -78,10 +78,9 @@ Detached local source/release consumers (runtime-only, Direct, Independent, both
 
 ## Compiler IR, structural FFI, and closed wire type system
 
-The compiler follows a three-stage IR (`DiscoveryIR` -> `SemanticIR` -> `LoweringPlan`) with zero per-library compiler branches:
+The compiler follows a three-stage IR (`DiscoveryIR` -> `SemanticIR` -> `LoweringPlan`).
 
-- **Rust observer (`native/crates/observer`)**: Uses real `rustdoc` JSON and `trustfall_rustdoc` to resolve canonical `PackageId`, `DefPath`, `rmeta_hash`, chained aliases, macros, globs, hidden items, cross-crate re-exports, standard traits (`std::io::Write`), Crubit-style bounded trait auto-monomorphization (`AsRef<str>`, `AsRef<[u8]>`, `Into<String>`, `Into<Vec<u8>>`), and structured JSON type ASTs (`arg_types_ast`, `result_ast`, `owner_canon`) end-to-end.
-- **Rust structural lowering & recursive codecs (`SnakeBridge.Compiler.RustType` + `snakebridge_guest::linked`)**: Canonical crate/module-path/generic-argument resource matching (refusing cross-crate collisions, sibling-module collisions such as `flate2::gz::read::GzEncoder` vs `flate2::write::GzEncoder`, and bare non-`serde_json` `Value`), structural AST generic substitution without regexes or comma splitting, WIT return-position borrow ban (`&'static str` sole permitted borrow), typed `ResourceSlot` enum + `Context` transactional handle ownership (`borrow`, `borrow_mut`, `take`, `check_args` preflight) + panic isolation, and a single recursive compositional codec table (`read_list_with`/`write_list_with`, `read_option_with`/`write_option_with`, `read_map_with`/`read_hash_map_with`/`write_map_with`, `read_tuple_items`, `write_tuple`) supporting arbitrary nestings of `Option`, `Vec`, `&[T]`, `HashMap`/`BTreeMap`, tuples, `Result`, `isize`/`usize`, and handles.
+- **Rust discovery and lowering.** The observer supplies structured argument, result and owner evidence from `rustdoc`. `RustType` matches public paths and observed canonical paths with structural generic arguments. An intervening module alone cannot establish a re-export. This evidence does not resolve arbitrary Cargo package aliases. Recursive codecs support selected list, map, tuple and option combinations. Nested options and lifetime-dependent return borrows are refused. Resource slots retain transactional borrow and consume checks.
 - **Python static analysis & dynamic-by-default fallback (`static_analysis.py` + `LinkedFrontend` + `snakebridge_guest.linked`)**: Uses `griffe`, `mypy` oracle, and `stubtest` alongside live inspection to tighten closed wire types (including constructors via `__init__` and properties/attributes) while falling back cleanly to the bounded `"dynamic"` wire primitive (copyable scalars, lists, tuples/namedtuples, string-keyed maps, and nested `bytes` under `MAX_NODES=10_000`, `MAX_BYTES=1_048_576`, `depth<=32`) for untyped/`Any`/broad copyable unions. Hard fences remain enforced: `Callable`, `Coroutine`/`Awaitable`/`AsyncIterator`/`Generator`, `stub_runtime_drift`, `ambiguous_stub_overload`, `catchall_overload_fallback`, and `conflicting_type_policy`. In `examples/libraries.json`, manual Python `"types"` declarations dropped from 23 to 2 (only the polymorphic `PIL.Image.open` / `save` handle-overload selections).
 - **Lifted Pit `Slots` & quarantine (`Snakepit 039ff56`)**: `Operation.Slots` carries bounded handles, extensions, `u64`, and exclusive handle consumes with pre-consumption validation, unresolved-cleanup quarantine, kernel peer-PID mismatch verification, and preserved native stream truncation.
 

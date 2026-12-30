@@ -13,8 +13,8 @@ flowchart LR
         E --> A["Custody adapter"]
     end
     A -->|Linked| L["Local Sub session and guardian"]
-    A -->|Local Independent| I["SubInd.Local (sub_ind) IPC and guardian"]
-    A -->|Remote Independent| R["SubIndRemote (sub_ind_remote) with SSL"]
+    A -->|Local Independent| I["SubInd.Local (apps/sub) IPC and guardian"]
+    A -->|Remote Independent| R["SubIndRemote (apps/sub) with SSL"]
     R -->|authenticated custody protocol| AG["Native agent on target host"]
     AG --> G3["Target guardian and guest"]
     L --> G1["Local guest"]

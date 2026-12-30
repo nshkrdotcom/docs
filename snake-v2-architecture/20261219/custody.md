@@ -14,11 +14,11 @@ A borrowed executor needs no process custody. For a managed guest the word direc
 | Borrowed backend | Core and the supplied executor | Invoke directly. No acquisition or shutdown protocol |
 | Existing guest | Worker and selected binding | Authenticate, attach and pin |
 | VM-bound child | `extensions/snakepit_sub` plus sibling `sub/apps/sub` | Guest owns adapter state; Sub owns session/native custody; verify matching running evidence before hello |
-| Recoverable launch with reclaim | `extensions/snakepit_sub_ind` plus `sub/apps/sub_ind` | Private intent, prepare/connect/start once; inspect and reclaim original domain under exclusive authority before replacement |
+| Recoverable launch with reclaim | `extensions/snakepit_sub_ind` plus `sub/apps/sub` | Private intent, prepare/connect/start once; inspect and reclaim original domain under exclusive authority before replacement |
 | Surviving service with adoption | Future adoption coordinator plus capable binding | Prove exclusive transfer, rotate credentials and re-establish service readiness before issuing new contexts |
 | Embedded Rust | Explicit local executor and generated native target | No process dependency. Require separate fault-domain approval |
 
-Choose the adapter at Mix composition and inject the provider and binding at host startup. Keep transport dependencies out of custody packages and Sub dependencies out of Worker and Core. The present source adapter requires Elixir 1.20 because Sub does. No need to raise the baseline for unrelated deployments. Independent explicitly selects `snakepit_sub_ind` and `sub_ind`; there is no `snakepit_managed` Mix app. A remote controller also declares OTP SSL. Keep those additions out of the linked baseline.
+Choose the adapter at Mix composition and inject the provider and binding at host startup. Worker and Core stay independent of Sub. The Independent adapter uses `sub_ind_core`. The host supplies `apps/sub`, which includes OTP SSL and both providers. Remote-only hosts can disable both local helpers with `config :sub, native: false`.
 
 ## Which guarantees can change?
 

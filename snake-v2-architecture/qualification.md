@@ -3,17 +3,22 @@
 > **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
 
 
-## Four-product Sub pin cutover · 29 December
+## Single Sub application and binding review · 30 December
 
-On WSL and development-signed Windows the [current revisions](current-state.md) (`Sub cde80cd`, `Pit c8f50ac`, `Bridge 1690ad3`) passed:
+On WSL and development-signed Windows, the [reviewed stack](current-state.md) uses Sub `741bcfb`, Pit `cae5f36` and Bridge `32574be`. The full Snake run used Pit `c8d1a39` and Bridge `bdc1919`. After guide edits and a final compiler restriction on unqualified resource names, we repeated Bridge workspace CI, generation, sealed contracts, production execution and Direct stdio examples.
 
 - Workspace CI (`mix ci`), formatting, and boundary checks across Snakepit and SnakeBridge (including 16 `snakebridge_runtime`, 20 `snakebridge_compiler` with `StructuralFFITest`, and 10 `snakebridge_observer` async ExUnit tests), plus 94/94 Python wire/runtime/guest/observer tests (including `static_analysis` and `"dynamic"` bounds) and Rust Cargo Clippy (`-D warnings`) + workspace tests (including observer AST and recursive guest codec round-trips) on both hosts.
 - All 40 sealed `integration/contracts` (including local IPC and slow) and production `full.exs` with `sub_host`.
 - Basic, concurrent, and media examples (64 generated Python and Rust exports; Python manual `"types"` reduced from 23 to 2) over stdio and the local relay under Direct, local Independent (`apps/sub` / `SubInd.Local.client()`), and same-VM Combined Direct+Independent.
 - Controller halt followed by original-domain reclaim confirming group cleanup on Linux and Job cleanup on Windows, substituted helper SHA-256 refusal at `:artifact_integrity`, client-only closure, and remote-only `MIX_ENV=agent` (`apps/sub` with `config :sub, native: false`) build and boot with Cargo/rustc/rustup stripped from PATH and zero `priv/native` binaries.
-- Disposable unseen-library differential qualification on WSL across 13 previously unseen libraries (33 live operations with confirmed containment cleanup): 6 Rust crates (`hex`, `crc32fast`, `shlex` returning `Option<Vec<String>>`, `memchr` returning `Option<usize>`, `semver` two-handle `VersionReq::matches(&self, &Version)`, `libm` tuple returns; `shlex::try_quote` honestly refused as `borrowed_return_lifetime`; `crc32fast::Hasher::finalize(self)` move-consume verified with `:stale_handle`) and 7 Python modules (`urllib.parse`, `base64`, `html`, `statistics`, `zlib`, `tomllib`, third-party `idna`) with zero manual `"types"` declarations (`urllib.parse.quote` and `urlsplit` honestly refused as `ambiguous_stub_overload`).
 
-Live remote execution, detached upgrades, streaming/callbacks/bulk transfer, and the full pool and attached parity matrix remain separate gates.
+The Windows cleanup wrapper initially returned a failure after the application checks. The fixture waits 12 seconds and the adapter permits 30 seconds of retention. A separate signed retirement check succeeded for both namespaces before removal.
+
+### Earlier exploratory evidence
+
+At Bridge `be90f89`, selections changed after overload refusals. This was a development trial. Blind generalization remains unmeasured. The WSL trial ran across 13 previously unseen libraries (33 live operations with confirmed containment cleanup): 6 Rust crates (`hex`, `crc32fast`, `shlex` returning `Option<Vec<String>>`, `memchr` returning `Option<usize>`, `semver` two-handle `VersionReq::matches(&self, &Version)`, `libm` tuple returns; `shlex::try_quote` honestly refused as `borrowed_return_lifetime`; `crc32fast::Hasher::finalize(self)` move-consume verified with `:stale_handle`) and 7 Python modules (`urllib.parse`, `base64`, `html`, `statistics`, `zlib`, `tomllib`, third-party `idna`) with zero manual `"types"` declarations (`urllib.parse.quote` and `urlsplit` honestly refused as `ambiguous_stub_overload`).
+
+Live remote Snake execution, detached upgrades, streaming/callbacks/bulk transfer, and the full pool and attached parity matrix remain separate gates.
 
 ## Linked consumer evidence · 28 December
 
@@ -269,4 +274,4 @@ The following are future public contract scenarios, not executed tests or eviden
 
 Negative cases include startup and reconnect warmup under a revoked policy, stale admission during scope creation, a frontend dropping the operation pair, a result validator receiving a rejected call, an emitter changing arity, and two implementations claiming one exact pair in a single dispatch table. Reject conflicting origins. Use independent deployment facts in all admission fixtures. A dynamic receiver exercise cannot qualify generated receiver support.
 
-The [current source build](initial-build.md) exercises `DiscoveryIR`/`SemanticIR`/`LoweringPlan`, canonical `rustdoc` AST + `RustType` recursive compositional codecs, typed `ResourceSlot` receiver constructors/methods/attributes, Python `griffe`/`mypy`/`stubtest` tightening with bounded `"dynamic"` fallback, and scoped handle lifecycles across both examples and 13 unseen libraries. Native-local resource execution, additional language frontends, public release packaging, streaming, bulk transfer, durable contract admission, and capacity reservation remain separate gates. See [foundations](20261219/foundations.md).
+The [current source build](initial-build.md) exercises `DiscoveryIR`/`SemanticIR`/`LoweringPlan`, canonical `rustdoc` AST + `RustType` recursive compositional codecs, typed `ResourceSlot` receiver constructors/methods/attributes, Python `griffe`/`mypy`/`stubtest` tightening with bounded `"dynamic"` fallback, and scoped handle lifecycles across the maintained examples. Native-local resource execution, additional language frontends, public release packaging, streaming, bulk transfer, durable contract admission, and capacity reservation remain separate gates. See [foundations](20261219/foundations.md).
