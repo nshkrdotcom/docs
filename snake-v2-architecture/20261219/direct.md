@@ -13,7 +13,7 @@ A linked Direct client owns one pinned Worker.Guest endpoint, one local Sub sess
 
 Create N explicit clients for N independent serial lanes. Select the desired context at the caller. Each client has one ordinary slot and reserved capacity for progress and stop. Reject excess calls with `busy`. Never accumulate a hidden queue. Full configured with `pool: false` and the same pinned profile has the same runtime inventory. Idle linked clients perform no guest polling or lease renewal.
 
-Independent stdio uses the same endpoint with a SubInd binding. The Independent adapter (`Snakepit.Managed.Intent`) reserves one private record before prepare. The endpoint renews custody with the native guardian, then renews the guest session through PG2. The earlier send time bounds local admission. No endpoint or session can authorize replay. See [custody](custody.md).
+Independent stdio uses the same endpoint with a SubInd binding. The Independent adapter (`Snakepit.Managed.Intent`) reserves one private record before prepare. The endpoint renews custody with the native guardian, then renews the guest session through PG3. The earlier send time bounds local admission. No endpoint or session can authorize replay. See [custody](custody.md).
 
 ## Executor contract
 
@@ -39,7 +39,7 @@ Only `invoke/3` is required. Offer the three resource callbacks together and the
 
 ## Startup and invocation
 
-1. Prepare an immutable catalog, release, engine, binding and capability intersection once. Acquire asynchronously and check the actual workload identity and containment. Complete PG2 Hello with the expected release, deployment, worker, guest incarnation, session and domain. Expose readiness only after all checks succeed. A call during startup is rejected.
+1. Prepare an immutable catalog, release, engine, binding and capability intersection once. Acquire asynchronously and check the actual workload identity and containment. Complete PG3 Hello with the expected release, deployment, worker, guest incarnation, session and domain. Expose readiness only after all checks succeed. A call during startup is rejected.
 2. At entry, create a request ID, a distinct attempt ID and trace. Set one monotonic deadline. Pit and Bridge default to 5 seconds. The maximum is 24 hours. Each queue, connect, write and wait consumes the same budget.
 3. Resolve the semantic `Invocation` against the selected approved Definition. Check authorization, live ownership, exact argument structure, capabilities, limits and capacity. Lower to the selected `Operation` only at the authority. Cache immutable validation work and keep dynamic checks per attempt. A dynamic export requires an explicit trusted policy.
 4. Reserve the slot and transition to possibly dispatched **before** a handoff can have effects. Encode once. Submit bounded chunks and drain output on credit. Track exact completions, retain partial frame state and release acknowledged bytes once. Keep diagnostics separate from the protocol stream. Never block the endpoint while waiting for guest bytes.

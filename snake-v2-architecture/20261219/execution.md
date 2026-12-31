@@ -40,7 +40,7 @@ The host can compose different execution profiles in one application without a c
 | One-shot command | Explicit launch, bounded drain and wait | Explicit argv and exit parser. Dispatch may begin at spawn. No synthetic handshake. |
 | Signal or termination | Custody operation on a live session | OS acceptance cannot settle a semantic call. |
 | Framed stdio or OTP Port | Binding if peer supports the session protocol | Framing alone proves neither readiness nor descendant control. Bound output, reserve diagnostics separately. |
-| Local Rust or Python guest | Pinned framed stdio | Bind the session to the actual acquired workload and verify PG2 before readiness. |
+| Local Rust or Python guest | Pinned framed stdio | Bind the session to the actual acquired workload and verify PG3 before readiness. |
 | Python gRPC or independently operated service | Existing Binding, attached or managed | Preserve lease, peer authentication and scope guarantees. No local launch for a remote service. |
 | WebSocket or HTTP | Optional adapter | Require explicit peer, request correlation, flow control and loss rules. Webpack is build tooling. |
 | Rustler NIF | Explicit local executor | No Sub, fake peer or transport. Admit only reviewed bounded functions with an explicit scheduler, memory and crash policy. |
@@ -53,7 +53,7 @@ One operation can be lowered to multiple backends only if each meets its require
 Sub Direct is VM-bound. Windows uses a Job. The generated Linux stdio profile requests a process group and verifies the actual scope. The existing Lifecycle.Provider requires persistent intent, inventory, reconciliation and proof of absence after failure. Keep those obligations intact. A direct owner uses a separate volatile session. No durable receipt, no survival promise and no Linux tree guarantee.
 
 1. The endpoint prepares the binding and acquires the selected workload asynchronously under one finite startup deadline. Retain acquisition evidence and drain diagnostics while waiting.
-2. Bind the inherited streams to verified local ownership and negotiate linked PG2 with null TTL. A network profile separately authenticates both directions and negotiates a guest lease.
+2. Bind the inherited streams to verified local ownership and negotiate linked PG3 with null TTL. A network profile separately authenticates both directions and negotiates a guest lease.
 3. The endpoint owns binding state and advances it on bounded process-provider events. Pin the approved worker, incarnation, catalog, domain and principal. See [Direct](direct.md).
 4. Revoke admission immediately on owner loss, lock or pause. Fence late events before draining. Bound disconnect and cancellation, then terminate via Sub and observe actual status and drain. A cancel acknowledgement, TCP close or missing monitor does not prove cessation. Quarantine uncertain capacity until resolved. Never silently replace a lost owner with a new generation.
 5. No persistent recovery claim on VM death. Require an independently enforced peer lease or EOF shutdown for loss of the authorizing owner while the VM lives. Qualify host crash, stuck native calls, partial bootstrap, output saturation and cleanup on each OS.

@@ -15,7 +15,7 @@ flowchart LR
     S -->|next state and bounded effects| G
     G --> C["Selected custody adapter"]
     C -->|asynchronous receipts| G
-    G --> F["Encode / decode PG2 and assess authority"]
+    G --> F["Encode / decode PG3 and assess authority"]
     G -->|owner-bound publication / outcome| Caller
     P["Optional Pool / pure Model"] -. reservation on same gate .-> G
 ```

@@ -10,7 +10,7 @@
 
 [Architecture](README.md) · [Architecture contracts](decisions.md) · [Diagram atlas](diagrams/README.md)
 
-This specification defines the data, effect and compatibility boundaries of Snakepit and SnakeBridge. The current generated Python and Rust profile uses a pinned serial Worker.Guest, PG2 over stdio or selected local IPC, and explicit Sub custody. The future standalone attached gRPC profile requires an independently supplied compatible service; remote BEAM authority is future design. Guest placement is independent of BEAM authority placement. The same neutral contracts serve direct invocation and optional pooled selection.
+This specification defines the data, effect and compatibility boundaries of Snakepit and SnakeBridge. The current generated Python and Rust profile uses a pinned serial Worker.Guest, PG3 over stdio or selected local IPC, and explicit Sub custody. The future standalone attached gRPC profile requires an independently supplied compatible service; remote BEAM authority is future design. Guest placement is independent of BEAM authority placement. The same neutral contracts serve direct invocation and optional pooled selection.
 
 The [multilingual planner](20261219/generation.md) owns selection, operation contracts and coverage. Python ABI 2 specifics below apply to Python only. The Rust copied-value ABI uses typed dispatch.
 
@@ -38,8 +38,8 @@ Snakepit owns the neutral wire SDKs and binding contracts. Bridge supplies the P
 | Contract | Identifier | Interpretation |
 | --- | --- | --- |
 | Authority (future) | `PA1` | Proposed authenticated remote-BEAM authority exchange, control and observations |
-| Attached gRPC | protocol `1`, `snakepit.body/3` | Separate attached JSON/protobuf channel; not serial PG2 |
-| Serial guest | `PG2` | Framed metadata and raw bytes, binding fences and negotiated session lifetime |
+| Attached gRPC | protocol `1`, `snakepit.body/3` | Separate attached JSON/protobuf channel; not serial PG3 |
+| Serial guest | `PG3` | Typed compact binary with inline bytes, binding fences and negotiated session lifetime |
 | Future capability namespace | `snakepit.future/1` | Capability description and required guarantees |
 | Python operation namespace | `snakebridge.python/2` | Python semantic operations advertised by the guest |
 | Native Python descriptor | integer `abi: 2` | Authority lowering and explicit reflection |
@@ -189,7 +189,7 @@ The [owned containment and custody specification](diagrams/09_owned_custody.md) 
 
 ## 7. Wire and Python semantic ABI
 
-The future standalone attached gRPC extension, outside active QC and dependencies, uses protocol 1 and `snakepit.body/3` JSON in its protobuf Frame, with tagged base64 bytes. It is distinct from serial PG2. The proposed unified PG2/PA1 gRPC profiles authenticate every RPC and carry complete corresponding frames with carrier overhead accounted separately. Check authority and session identity, trace and remaining budget. See the [wire specification](diagrams/10_wire_and_compatibility.md).
+The future standalone attached gRPC extension, outside active QC and dependencies, uses protocol 1 and `snakepit.body/3` JSON in its protobuf Frame, with tagged base64 bytes. It is distinct from serial PG3. The proposed unified PG3/PA1 gRPC profiles authenticate every RPC and carry complete corresponding frames with carrier overhead accounted separately. Check authority and session identity, trace and remaining budget. See the [wire specification](diagrams/10_wire_and_compatibility.md).
 
 Python ABI 2 uses the `snakebridge.python/2` operation namespace and explicit descriptor ABI. Python values are layered over neutral tagged values; Core does not interpret Python extensions.
 

@@ -19,7 +19,7 @@ sequenceDiagram
     else Admitted
         B->>E: Post admitted request
         E->>E: Resolve installed catalog, validate and lower
-        E->>S: Bounded async writes and reads (PG2)
+        E->>S: Bounded async writes and reads (PG3)
         S->>F: Complete framed invocation
         F-->>S: Correlated terminal bytes
         S-->>E: Read/receipt evidence

@@ -75,7 +75,7 @@ The IR is not a universal source AST. Python descriptors, omissions, ordered kwa
 
 For Python contract-bound module dispatch, the guest must have the explicitly supplied trusted export table and verify the pair and actual route before reflective work. Missing tables, generated receiver calls and unsupported custom dispatch with a ref refuse. The development consumer stages the reviewed Python table explicitly. For agent execution, pin the target executable and argument list in the approved profile and supply the matching table and generated module to the controller. Automatic distribution remains future work. A local executor must enforce the same admission responsibilities according to its own authority. A host-side exact grant alone is not proof of guest code integrity. The trusted BEAM VM is not a hostile-code sandbox.
 
-In PG2 the selected operation contains an explicit `ref` (null or exact two-string map); scope/handle resource-domain fields replace worker fields in these resource shapes only. Transport session fences still use real worker/incarnation IDs. Python descriptor ABI 2 and Rust ABI 1 remain separate; old body/identity versions are intentionally unsupported in the source build. Compatibility claims require qualification, not version labels.
+In PG3 the selected operation contains an explicit `ref` (null or exact two-string map); scope/handle resource-domain fields replace worker fields in these resource shapes only. Transport session fences still use real worker/incarnation IDs. Python descriptor ABI 2 and Rust ABI 1 remain separate; old body/identity versions are intentionally unsupported in the source build. Compatibility claims require qualification, not version labels.
 
 ## 3. Resources and representation
 

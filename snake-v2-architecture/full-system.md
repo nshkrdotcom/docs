@@ -32,7 +32,7 @@ The [development consumer](initial-build.md#choose-custody) implements a local c
 
 ## Routing and admission
 
-Use a fixed owner and static placement by default. Resolve a selector to candidates, authenticate the chosen peer, then verify its authority identity and epoch. PA1 carries authority operations. PG2 carries selected guest operations. Each hop has its own identity and authorization. An address, route hint or successful connection alone cannot authorize work.
+Use a fixed owner and static placement by default. Resolve a selector to candidates, authenticate the chosen peer, then verify its authority identity and epoch. PA1 carries authority operations. PG3 carries selected guest operations. Each hop has its own identity and authorization. An address, route hint or successful connection alone cannot authorize work.
 
 Forward only the remaining duration. Each receiver takes the minimum of the supplied budget, local cap and carrier deadline, then starts its own monotonic clock. Subtract elapsed time before forwarding again. A caller deadline freezes the local observation even if a distant effect can still finish. No comparison of monotonic timestamps across machines is valid.
 
@@ -42,7 +42,7 @@ Recheck the principal, release, capabilities, scope, domain, capacity and deadli
 
 Copied calls can use an authenticated principal without opening a remote owner session. For retained resources, bind the principal and original owner to an owner ID, session ID, authority epoch, generation and fence. Deduplicate the open nonce only for that principal on the live authority. The local proxy monitors the original caller. A remote observation uses bounded revisioned snapshots with at most one outstanding poll per subscription. Signal gaps when coalescing.
 
-Owner leases default to 30 seconds with renewal at one third of the term. Guest leases have a separate sequence and clock. Only verified linked local standard streams can use PG2 without a lease. Retained independent custody still requires a guest lease. Expiry fences new operations and initiates cleanup. It cannot settle earlier work.
+Owner leases default to 30 seconds with renewal at one third of the term. Guest leases have a separate sequence and clock. Only verified linked local standard streams can use PG3 without a lease. Retained independent custody still requires a guest lease. Expiry fences new operations and initiates cleanup. It cannot settle earlier work.
 
 Managed startup records intent before acquisition. After restart, reconcile that intent against the same external owner before allocating another workload. Restoring access to a survivor does not restore a lost execution authority, retired resource domain or expired owner grant. Continuity requires explicit support, the same authenticated owner, a live session and an atomic fence advance.
 

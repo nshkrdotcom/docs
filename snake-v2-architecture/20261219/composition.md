@@ -26,8 +26,8 @@ SnakeBridge owns observation, language semantics and launch preparation. Snakepi
 
 | Route | Default custody and semantics |
 |---|---|
-| Local framed stdio | Default for both languages. Reserve stdout for PG2 and drain bounded diagnostics separately. |
-| gRPC (future) | Standalone attached client needs a compatible service; its protocol 1 is distinct from PG2. A unified managed guest profile requires separate qualification. |
+| Local framed stdio | Default for both languages. Reserve stdout for PG3 and drain bounded diagnostics separately. |
+| gRPC (future) | Standalone attached client needs a compatible service; its protocol 1 is distinct from PG3. A unified managed guest profile requires separate qualification. |
 | Authenticated socket | Explicit carrier with peer and session checks. |
 | CLI | One Sub session per attempt, declared argv codec, independent output bounds and exit mapping. Dispatch may occur at spawn. No live objects |
 | Embedded | Pythonx requires explicit trusted selection. A Rust NIF requires separate qualification. |

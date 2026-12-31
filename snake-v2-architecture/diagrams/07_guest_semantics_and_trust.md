@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart LR
-    E["Worker.Guest resolves exact operation and interface"] --> F["PG2 invoke"]
+    E["Worker.Guest resolves exact operation and interface"] --> F["PG3 invoke"]
     F --> S["Ordered named roots and one shared copy budget"]
     S --> H["Validate all handles and reject conflicting exclusive uses"]
     H --> D{Approved guest dispatch}

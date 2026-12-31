@@ -12,7 +12,7 @@ See [current source baseline and status](current-state.md) for exact source iden
 | --- | --- |
 | Linked Direct and Full with `pool: false` | Main generated Python and typed Rust path; one persistent guest per client and one serial lane. |
 | Local Independent | Separate opt-in adapter, private intent, renewable custody and reclaim for cleanup. |
-| Remote Independent | Agent stdio with controller-side authority. Both directions exercised at earlier pins. See [qualification](qualification.md) for limits. |
+| Remote Independent | Agent stdio with controller-side authority. Both directions exercised at the current PG3 pins. See [qualification](qualification.md) for limits. |
 | Explicit fixed-member Pool | Ready endpoints supplied by the host; concrete source consumer for both languages. Automatic provisioning and wider managed scheduling are not established. |
 | Local IPC | Optional native Linux socket or explicit relay on Linux and Windows. |
 

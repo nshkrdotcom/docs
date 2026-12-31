@@ -8,7 +8,7 @@
 flowchart TD
     H["Host approves exact target and provider"] --> E["Snakepit Worker.Guest"]
     E --> A{Custody policy}
-    E --> C{PG2 channel}
+    E --> C{PG3 channel}
     C -->|default or agent| S["Managed stdio"]
     C -->|local only| U["Linux BEAM socket or explicit relay"]
     A -->|Linked| L["snakepit_sub / Sub"]
@@ -41,7 +41,7 @@ sequenceDiagram
     E->>S: Connect with original claim
     E->>S: START once
     S->>G: Launch approved target
-    E->>S: Observe custody, establish PG2 session and renew
+    E->>S: Observe custody, establish PG3 session and renew
     Note over E,S: After controller loss, inspect and reclaim original identity without another START
     E->>S: Terminate / reconcile original domain
     S-->>E: Matching confirmed cleanup or unresolved evidence

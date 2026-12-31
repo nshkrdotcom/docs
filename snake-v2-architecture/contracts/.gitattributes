@@ -1,0 +1,3 @@
+# Preserve the upstream PG3 contract bytes on both hosts.
+frame-vectors.json -text whitespace=cr-at-eol
+pit-guest.schema.json -text whitespace=cr-at-eol
