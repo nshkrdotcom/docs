@@ -12,9 +12,9 @@ See [current source baseline and status](current-state.md) for exact source iden
 | --- | --- |
 | Linked Direct and Full with `pool: false` | Main generated Python and typed Rust path; one persistent guest per client and one serial lane. |
 | Local Independent | Separate opt-in adapter, private intent, renewable custody and reclaim for cleanup. |
-| Remote Independent | Authenticated agent on the execution host; BEAM execution authority remains on the controller. Qualify every direction separately; reverse cross-host evidence remains a gate. |
+| Remote Independent | Agent stdio with controller-side authority. Both directions exercised at earlier pins. See [qualification](qualification.md) for limits. |
 | Explicit fixed-member Pool | Ready endpoints supplied by the host; concrete source consumer for both languages. Automatic provisioning and wider managed scheduling are not established. |
-| Local IPC | Optional local carrier with a separate helper and fault qualification. |
+| Local IPC | Optional native Linux socket or explicit relay on Linux and Windows. |
 
 Moving execution authority to another BEAM node, qualifying broader pooled/attached workloads, expanding language and execution profiles and publishing reproducible packages remain further work. The diagrams separate current source from retained design targets.
 

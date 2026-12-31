@@ -3,9 +3,19 @@
 > **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
 
 
+## Carrier and binding review · 30 December
+
+The [current stack](current-state.md) pairs Pit `5afd7d7` and Bridge `af03996` with Sub `741bcfb`. On x86-64 WSL and development-signed Windows the workspace runs covered 153 and 148 Pit checks respectively, including three properties per host, and 65 Bridge tests per host. Both ran boundary checks, native Clippy and tests, 95 Python tests, 40 sealed contracts including explicit relay faults, and the production consumer. The final generated Rust import change was also checked through fresh Linux generation, compiler tests, sealed contracts and production execution.
+
+The local examples exercise Direct and Independent through stdio and IPC, plus both custody modes together. Linux uses a BEAM socket owner for local IPC and Windows uses the named-pipe helper. AArch64 availability is guarded in source and remains untested here. Client-only startup, controller crash and reclaim, substituted helper digest refusal and the agent-only build without Rust have separate checks.
+
+Earlier tests with Pit `cae5f36`, Bridge `32574be` and the same Sub ran Python and Rust over authenticated agent stdio in both directions between WSL and Windows, with local forwarding or an interop relay. Reclaim confirmed group cleanup on Linux and Job cleanup on Windows. The timeout experiment did not count invocations or independently establish lease expiry. The local regression suite does not renew cross-host evidence.
+
+Library coverage remains experimental. A follow-up batch at Bridge `e24ce8c` yielded 10/20 Python and 11/20 Rust positives per host. Some negative cases stopped at generic selection errors. The complete unseen-library gate remains open.
+
 ## Single Sub application and binding review · 30 December
 
-On WSL and development-signed Windows, the [reviewed stack](current-state.md) uses Sub `741bcfb`, Pit `cae5f36` and Bridge `32574be`. The full Snake run used Pit `c8d1a39` and Bridge `bdc1919`. After guide edits and a final compiler restriction on unqualified resource names, we repeated Bridge workspace CI, generation, sealed contracts, production execution and Direct stdio examples.
+The preceding review on WSL and development-signed Windows used Sub `741bcfb`, Pit `cae5f36` and Bridge `32574be`. The full Snake run used Pit `c8d1a39` and Bridge `bdc1919`. After guide edits and a final compiler restriction on unqualified resource names, we repeated Bridge workspace CI, generation, sealed contracts, production execution and Direct stdio examples.
 
 - Workspace CI (`mix ci`), formatting, and boundary checks across Snakepit and SnakeBridge (including 16 `snakebridge_runtime`, 20 `snakebridge_compiler` with `StructuralFFITest`, and 10 `snakebridge_observer` async ExUnit tests), plus 94/94 Python wire/runtime/guest/observer tests (including `static_analysis` and `"dynamic"` bounds) and Rust Cargo Clippy (`-D warnings`) + workspace tests (including observer AST and recursive guest codec round-trips) on both hosts.
 - All 40 sealed `integration/contracts` (including local IPC and slow) and production `full.exs` with `sub_host`.
@@ -18,7 +28,7 @@ The Windows cleanup wrapper initially returned a failure after the application c
 
 At Bridge `be90f89`, selections changed after overload refusals. This was a development trial. Blind generalization remains unmeasured. The WSL trial ran across 13 previously unseen libraries (33 live operations with confirmed containment cleanup): 6 Rust crates (`hex`, `crc32fast`, `shlex` returning `Option<Vec<String>>`, `memchr` returning `Option<usize>`, `semver` two-handle `VersionReq::matches(&self, &Version)`, `libm` tuple returns; `shlex::try_quote` honestly refused as `borrowed_return_lifetime`; `crc32fast::Hasher::finalize(self)` move-consume verified with `:stale_handle`) and 7 Python modules (`urllib.parse`, `base64`, `html`, `statistics`, `zlib`, `tomllib`, third-party `idna`) with zero manual `"types"` declarations (`urllib.parse.quote` and `urlsplit` honestly refused as `ambiguous_stub_overload`).
 
-Live remote Snake execution, detached upgrades, streaming/callbacks/bulk transfer, and the full pool and attached parity matrix remain separate gates.
+Current-pin remote Snake qualification, detached upgrades, streaming/callbacks/bulk transfer, and the full pool and attached parity matrix remain separate gates.
 
 ## Linked consumer evidence · 28 December
 

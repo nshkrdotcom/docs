@@ -6,7 +6,9 @@ The smallest complete path runs real generated Rust and Python calls on local ex
 
 ## What has been exercised
 
-The source guides and returned host records report generated calls on x86-64 WSL Linux and native Windows, including persistent clients, scoped buffers, contention, blocked output, controller loss and cleanup. Full with `pool: false` uses Direct; an explicit two-member Pool is also exercised. Local Independent and older remote forward-route/Windows-loopback histories are documented. The five detached local consumer modes passed on both hosts. Fresh final-pin authenticated qualification, the reverse route, broader library coverage, automatic provisioning and remote BEAM authority remain separate. Public package-registry publication is outside current development scope. See [current source baseline](current-state.md#qualified-development-evidence) for exact pins, scoped results and limits. See [qualification](qualification.md) for the recent local checks.
+The source guides and returned host records report generated calls on x86-64 WSL Linux and native Windows, including persistent clients, scoped buffers, contention, blocked output, controller loss and cleanup. Full with `pool: false` uses Direct; an explicit two-member Pool is also exercised. Local Independent and earlier bidirectional remote stdio histories are documented. The five detached local consumer modes passed on both hosts. Fresh final-pin authenticated qualification, broader library coverage, automatic provisioning and remote BEAM authority remain separate. Public package-registry publication is outside current development scope. See [current source baseline](current-state.md#qualified-development-evidence) for exact pins, scoped results and limits. See [qualification](qualification.md) for the recent local checks.
+
+In the Bridge examples, `elixir run.exs local` selects the native Linux socket or Windows named-pipe relay. Plain `elixir run.exs` uses stdio.
 
 ## Choose custody
 

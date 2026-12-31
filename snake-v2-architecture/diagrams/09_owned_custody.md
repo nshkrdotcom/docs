@@ -8,6 +8,9 @@
 flowchart TD
     H["Host approves exact target and provider"] --> E["Snakepit Worker.Guest"]
     E --> A{Custody policy}
+    E --> C{PG2 channel}
+    C -->|default or agent| S["Managed stdio"]
+    C -->|local only| U["Linux BEAM socket or explicit relay"]
     A -->|Linked| L["snakepit_sub / Sub"]
     L --> V["Original VM witness and native Direct guardian"]
     A -->|Independent| I["snakepit_sub_ind / SubInd"]
@@ -22,7 +25,7 @@ flowchart TD
     G --> Q
 ```
 
-The deployment selects placement and lifetime. Stdio carries guest frames through the guardian. Local IPC retains managed pipes for launch and diagnostics. After the PID-bound credential exchange and stdin close receipt, serial calls use the relay. A broken relay terminates that client. Only matching custody evidence discharges physical debt.
+The deployment selects placement and lifetime. Stdio carries guest frames through the guardian. Local IPC retains managed pipes for launch and diagnostics. After the PID-bound credential exchange and stdin close receipt, serial calls use the selected IPC channel. A broken channel terminates that client. Only matching custody evidence discharges physical debt.
 
 Linked has no durable launch record, no Independent lease or reattachment. The guardian follows the original VM and proves the requested containment within platform limits. Snakepit requires group containment on Linux and Job containment on Windows for this linked adapter; escaped Linux processes remain outside the process-group guarantee. Generic Sub can also offer root-only ownership, which is not equivalent. The selected adapter translates evidence, not foreign semantics.
 
@@ -33,13 +36,13 @@ sequenceDiagram
     participant S as SubInd / native authority
     participant G as Original workload
     E->>S: Plan exact identity and START bytes
-    E->>R: Exclusively persist anchor, raw bytes and claim; sync
+    E->>R: Exclusively persist anchor, raw bytes and claim and sync
     E->>S: Prepare original reservation
     E->>S: Connect with original claim
     E->>S: START once
     S->>G: Launch approved target
-    E->>S: Observe custody; establish PG2 session and renew
-    Note over E,S: After controller loss, inspect and reclaim original identity; no new START
+    E->>S: Observe custody, establish PG2 session and renew
+    Note over E,S: After controller loss, inspect and reclaim original identity without another START
     E->>S: Terminate / reconcile original domain
     S-->>E: Matching confirmed cleanup or unresolved evidence
     alt Confirmed
@@ -47,7 +50,7 @@ sequenceDiagram
         E->>S: Forget local handle / registration
         E->>R: Retire local intent
     else Unresolved
-        E->>R: Retain intent; refuse replacement
+        E->>R: Retain intent and refuse replacement
     end
 ```
 

@@ -22,7 +22,7 @@ sequenceDiagram
         E-->>C: Correlated outcome
     end
     opt Publication or session unresolved
-        E->>E: Withdraw admission; invalidate routes
+        E->>E: Withdraw admission and invalidate routes
         E->>S: Stop and observe original custody
         S-->>E: Confirmed or unresolved cleanup evidence
     end
