@@ -83,7 +83,7 @@ The owning definitions and conformance cases establish this contract without an 
 | --- | --- |
 | Bridge Context and Core Request | 5,000 ms duration; 1–86,400,000 ms; `result_policy: :copy`; explicit executor. |
 | Bridge Direct | Explicit profile and custody; `channel: :stdio` default, optional verified local helper; Full requires `pool: false`. |
-| Launch | Exact six-field profile and schema-1 manifest pin; local trusted installation binding or approved remote profile. |
+| Launch | Exact six-field profile and schema-2 (`"protocol": "pg3"`) manifest pin; stale schema-1 manifests fail closed; local trusted installation binding or approved remote profile. |
 | Guest | One serial ordinary slot, 10 s startup deadline; linked null TTL, no renewals. |
 | Independent adapter | Private record and namespace, explicit target containment; `lease_ms` defaults to 30,000 (3,000–300,000), `reserve_ms` defaults to 500 and must be positive and smaller than the TTL. Local or approved agent route; one invocation budget plus reserve must fit strictly within one conservative joint grant. |
 | Fixed-member Pool | Explicit ready members; one coordinator and bounded queue/reservations. |
@@ -105,7 +105,7 @@ This table retains the broader attached / managed design envelope. The source-sp
 | Pool queue | 128 | Bounded waiting; explicit queue policy may refuse work. |
 | gRPC readiness | 5,000 ms | 1–30,000 ms; separate from invocation and lease. |
 | Session lease | 30,000 ms | 300–300,000 ms; host and guest must agree on effective value. |
-| Serial PG2 frame | 8,388,608 body bytes | Total 8,388,612 including the first length word; 7 MiB encoded metadata cap within that body. The separate semantic copy allowance is 1 MiB. |
+| Serial PG3 frame | 8,388,608 body bytes | Total 8,388,612 including the first length word and 4-byte `PG3\0` magic; O(1) pre-allocation container bounds before materialization; 1 MiB per binary slice and semantic copy allowance. |
 | Attached gRPC frame | 8,388,608 | 4,096–8,388,608 including five-byte gRPC prefix and protobuf overhead. |
 | Host gRPC driver | Explicit host-wide setting | Driver supports frame minus prefix; no greater than 67,108,864 bytes in the selected profile. |
 | Guest RPC concurrency | 32 | 2–128; ingress capacity, not concurrent semantic admission. |

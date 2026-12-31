@@ -1,11 +1,11 @@
 # Current source baseline and design status
 
-**Source reconciliation · 30 December 2026, structural FFI review and one Sub application with four modes.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
+**Source reconciliation · 30 December 2026, Slice 3 PG3 binary codec cutover and Slice 4 discovery quality + blind holdout.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
 
 | Repository | Consumer revision | Role |
 | --- | --- | --- |
-| SnakeBridge | `af039961f74560ca04c8eae4404f12e897ea800b` | Binding compiler (`DiscoveryIR`/`SemanticIR`/`LoweringPlan`, `RustType`), language semantics, launch preparation and generated client runtime |
-| Snakepit | `5afd7d737752fadf6908de5614ac25f7635858fe` | Neutral execution contracts, serial Guest, optional scheduling and composition |
+| SnakeBridge | `334045fc4c63daf73656e5506e99057edc9698e7` (product `6c4b65b` + README ordering) | Binding compiler (`DiscoveryIR`/`SemanticIR`/`LoweringPlan`, `RustType`), `schema: 2` / `pg3` sealing, language semantics, launch preparation and generated client runtime |
+| Snakepit | `e121dfbc5bbe5807309aa568c6799047448b424f` (product `7f59543` + README ordering) | Neutral execution contracts, serial Guest with PG3 (`PG3\0`, `protocol=3`) compact binary framing, `Carrier` abstraction, optional scheduling and composition |
 | Sub | `741bcfb75e3ecea2c9123eb74440445cea1d0cdf` | Native process custody and bounded transport, selected by an adapter |
 
 The table pins the sources used for local qualification on WSL and signed Windows. Sub is the isolated consumer checkout. [Qualification](qualification.md) distinguishes current checks from earlier custody, distribution and recovery evidence.

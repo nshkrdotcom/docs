@@ -2,26 +2,24 @@
 
 [Architecture index](../README.md) · [Interface identities](../interfaces.md#2-independent-contract-identities) · [Current source](../current-state.md)
 
-## Current source — serial guest PG2 frame
+## Current source — serial guest PG3 frame
 
 ```text
-u32be body_len | u32be meta_len | meta_len bytes of UTF-8 JSON | raw tail
+u32be body_len | "PG3\0" (4 B magic) | compact binary envelope + typed values + inline bytes
 ```
 
 ```mermaid
 flowchart LR
-    A["4 bytes body length"] --> B["4 bytes metadata length"]
-    B --> C["Strict JSON envelope and tagged values"]
-    C --> D["Contiguous raw byte slices"]
+    A["4 bytes body length"] --> B["4 bytes PG3 magic"]
+    B --> C["Compact binary envelope tag"]
+    C --> D["Typed values and inline byte slices"]
 ```
 
-`body_len` excludes its own four bytes and includes the metadata length word, JSON and raw tail. In the inspected serial codec `5 <= body_len <= 8,388,608` and `1 <= meta_len <= 7,340,032`, with metadata fitting in the body. The complete frame may be 8,388,612 bytes. Do not conflate that cap with the five-byte gRPC overhead. Incremental reads check the length before parsing and reject partial frames at EOF; an OTP packet-4 wrapper that already applied framing must not double-frame its own payload. The local IPC helper carries the complete PG2 frame, including the initial length word.
+`body_len` excludes its own four bytes and includes the 4-byte `PG3\0` magic and compact binary payload (`5 <= body_len <= 8,388,608`; complete frame up to `8,388,612` bytes). There is no PG2 fallback: non-`PG3\0` frames and stale `schema: 1` (PG2) sealed manifests are rejected fail-closed (`:invalid_manifest` before launch; protocol error on wire). Incremental reads check the length before parsing and reject partial frames at EOF; an OTP packet-4 wrapper that already applied framing must not double-frame its own payload. Local IPC (native Linux abstract `AF_UNIX` `:socket` or Windows/explicit relay) carries the complete PG3 frame including the initial length word.
 
-A linked invocation carries a reviewed reference and a lifted `Slots` payload (at most 64 strictly sorted, unique name/value pairs supporting bounded handles, extensions, `u64`, and exclusive handle consumes). The copied roots share 10,000 nodes, 1 MiB of content and depth 32. Closed wire types span `unit`, `boolean`, `i8..i64`, `u8..u64` (including `isize`/`usize` lowering), `f32`, `f64`, `string`, `bytes`, `json`, `dynamic` (bounded copyable values including nested `bytes`), `option`, `list`, `map`, `tuple`, `record`, `enum`, `flags`, `variant`, `handle`, and `json_document`. Recursive containers shift byte-tail offsets cleanly across nested lists, maps, options, and tuples. Ordinary maps cannot grant slot semantics. The result receives a fresh allowance. Escaped strings can consume more metadata bytes than their decoded length.
+PG3 enforces O(1) pre-allocation bounds *during* decoding across Elixir (`Snakepit.Core.Frame`), Rust (`snakepit-wire`), and Python (`snakepit_guest`): every container count is validated against remaining bytes and node/depth budgets before allocating memory, preventing adversarial amplification (7 MiB adversarial frames reject in microseconds with `< 64 KiB` peak RAM in Python).
 
-Frame validation accounts for the complete byte tail once. Each generated Rust argument reads only its checked range. An owned vector copies that range. A borrowed slice or UTF-8 view lasts through the call only. Empty ranges are valid, including at the end. Retained results still require complete coverage of the returned bytes.
-
-A byte value such as `{"type":"bytes","value":{"offset":0,"length":3}}` selects the first three tail bytes. JSON object fields are visited in the codec's deterministic key order, arrays in order; every offset equals the bytes consumed so far. Empty slices share the cursor. No overlaps, gaps, or surplus bytes. Reject duplicate keys, unknown fields in closed shapes, invalid Unicode, malformed or noncanonical integers, out-of-range lengths, nonfinite floats and invalid identities. Neutral value constraints and actual frame byte/depth budgets are distinct; consult the codec and current schemas rather than extrapolating from a schema character count. Canonical semantic identities have their own encoding contract, not a claim of RFC 8785 canonical PG2 JSON.
+A linked invocation carries a reviewed reference and a lifted `Slots` payload (at most 64 strictly sorted, unique name/value pairs supporting bounded handles, extensions, `u64`, and exclusive handle consumes). The copied roots share 10,000 nodes, 1 MiB of content and depth 32. Closed wire types span `unit`, `boolean`, `i8..i64`, `u8..u64` (including `isize`/`usize` lowering), `f32`, `f64`, `string`, `bytes`, `json`, `dynamic` (bounded copyable values including nested `bytes`), `option`, `list`, `map`, `tuple`, `record`, `enum`, `flags`, `variant`, `handle`, and `json_document`. Binary payloads are stored inline in PG3 frames (`0x16` bytes tag + `u32be len` + raw bytes), eliminating JSON string-escaping bloat; on Rust guests `snakepit-wire` records zero-copy frame slice offsets so direct `&[u8]` / `&str` arguments borrow directly into the received frame buffer for the duration of the call. Reject duplicate keys, unknown tags or fields in closed shapes, invalid UTF-8, out-of-range lengths, trailing garbage, nonfinite floats and invalid identities.
 
 ```mermaid
 sequenceDiagram
@@ -42,7 +40,7 @@ sequenceDiagram
     E->>T: Stop and observe physical cleanup separately
 ```
 
-`protocol=2` carries the serial PG2 exchange; Hello binds actual worker, deployment, release, incarnation, session, capabilities and lifetime. Linked uses null TTL and no renewals. Independent uses separate native and guest renewal; preserve the original deadline and sequence rules. Methods and exact shapes (including `cancel` and `settlement` schema entries) are defined by the checked-in codec and schema; schema presence is not evidence that every guest supports every method. Rejected and unknown outcomes carry bounded typed error evidence, not a speculative value. A general error without a correlated valid terminal cannot establish completion. Request, attempt, session, scope, owner, domain and trace identities have different meanings. Nonzero random 128-bit IDs and 64-bit spans are allocated at effect boundaries; trace is not authentication or deduplication.
+`protocol=3` carries the serial PG3 exchange (replacing PG2 via atomic Slice 3 cutover; sealed release manifests bind `schema: 2`, `"protocol": "pg3"`); Hello binds actual worker, deployment, release, incarnation, session, capabilities and lifetime. Linked uses null TTL and no renewals. Independent uses separate native and guest renewal; preserve the original deadline and sequence rules. Methods and exact shapes (including `cancel` and `settlement` schema entries) are defined by the checked-in codec and schema; schema presence is not evidence that every guest supports every method. Rejected and unknown outcomes carry bounded typed error evidence, not a speculative value. A general error without a correlated valid terminal cannot establish completion. Request, attempt, session, scope, owner, domain and trace identities have different meanings. Nonzero random 128-bit IDs and 64-bit spans are allocated at effect boundaries; trace is not authentication or deduplication.
 
 ## Future attached gRPC channel (standalone source extension)
 
