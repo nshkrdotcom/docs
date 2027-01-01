@@ -3,17 +3,32 @@
 > **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
 
 
-## Foundation checks · 31 December
+## Development checks through 1 January 2027
 
-The [source pins](current-state.md) use PG3 encoding and guest protocol 4. The x86-64 WSL run used OTP 29.1.2, Elixir 1.20.5, Rust 1.98 and Python 3.13.
+The [current sources](current-state.md) use PG3 encoding and guest protocol 4.
+The final check used the Independent agent over mutual TLS with separate
+control and data connections. Each controller made generated Rust and Python
+calls, observed both lease renewals and halted. A new controller inspected
+each original record, took over the sealed session and confirmed cleanup.
 
-| Owner | Observed on WSL |
-| --- | --- |
-| Sub | `mix qualify --routine` passed, including the four-mode example. Separate original-child checks exercised the bootstrap reader and lean and managed Direct and Independent workloads. |
-| Snakepit | Workspace checks, native and Python SDK suites passed. The read acknowledgement can precede caller publication. A subsequent call must not see a busy slot from the prior frame. |
-| SnakeBridge | Generated and sealed both guests. All 58 contract cases passed with slow and local cases selected, entirely async. Both example carriers and production clients at 1, 2 and 8 concurrent clients passed. |
+| Controller | Execution host | Route | Cleanup observed for both guests |
+| --- | --- | --- | --- |
+| Windows | Linux under WSL | Localhost forwarding | Process group |
+| Linux under WSL | Windows | Temporary loopback relay | Windows Job |
 
-Windows signing, cross-host authority, extended native checks, detached distribution and fresh discovery scores require separate observations. A local example establishes only its own path.
+The guardian reports the transport for the reserved principal. Recovery
+restores the handle mode from the pinned profile. The test used the existing
+`integration/contracts/independent.exs` crash and recover steps. It did not
+exercise an old application socket kept open through takeover.
+
+Earlier checks on the same development hosts included Sub platform
+qualification at `e78e79d`, the three ordinary workspaces, 58 sealed Bridge
+cases per host, and generated clients over stdio and local IPC. Focused
+checks covered lease refusal, Windows relay exit before cleanup and signed
+example preparation. The broader suites were not repeated at the final pins.
+
+Release signing, other architectures, the full detached distribution matrix
+and independent blind discovery remain separate.
 
 ## Historical carrier and binding review · 30 December
 

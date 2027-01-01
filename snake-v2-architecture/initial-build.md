@@ -78,7 +78,7 @@ External guests support strict copied values by default. Scoped objects require 
 
 Interoperability requires an actual generated call for each language. Check scalars, a binary spanning multiple reads, a foreign exception, scoped creation and release, and a distinct export from a second library. The generated call shape stays the same across [execution profiles](20261219/direct.md).
 
-The consumer needs `snakebridge` and the selected `snakepit_sub` or `snakepit_sub_ind` adapter. Add `apps/sub` (`:sub`): for local Independent, configure the namespace against its approved `subd_ind` helper under `:sub` (`priv/installed-subd_ind.json`); for a remote-only controller, set `config :sub, native: :none` (or `SUB_NATIVE_MODE=none`) with SSL and an explicit `SubIndRemote.client/1` route, needing no local guardian or Rust. Build tools run explicitly outside application startup. For a borrowed executor select `snakebridge_runtime` and provide the trusted Core executor. See [package ownership](diagrams/02_source_graph.md).
+The consumer needs `snakebridge` and the selected `snakepit_sub` or `snakepit_sub_ind` adapter. Add `apps/sub` (`:sub`): for local Independent, configure the namespace against its approved `subd_ind` helper under `:sub` (`priv/installed-subd_ind.json`); for a remote-only controller, set `config :sub, native: :none` with SSL and an explicit `SubIndRemote.client/1` route, needing no local guardian or Rust. Build tools run explicitly outside application startup. For a borrowed executor select `snakebridge_runtime` and provide the trusted Core executor. See [package ownership](diagrams/02_source_graph.md).
 
 ## Broader language and release targets
 

@@ -1,12 +1,12 @@
 # Current source baseline and design status
 
-**31 December 2026.** These are the checked-out sources used for the WSL compilation and async consumer checks. The [qualification record](qualification.md) separates results at these revisions from older host runs and design targets.
+**1 January 2027.** These commits are synchronized on x86-64 Linux under WSL and native Windows. The [qualification record](qualification.md) distinguishes the final cross-host check from earlier suite runs.
 
 | Repository | Consumer revision | Role |
 | --- | --- | --- |
-| SnakeBridge | `520e148a6645a87cf81945e40fdbd7a6be57eb8b` | Binding compiler (`DiscoveryIR`/`SemanticIR`/`LoweringPlan`, `RustType`), schema 3 sealing with guest message 4 and value encoding `pg3/1`, language semantics, launch preparation and generated client runtime |
-| Snakepit | `5f12bd26ec6c0960a7141cf7d944402c82e796e6` | Neutral execution contracts, serial Guest with PG3 (`PG3\0`, `protocol=4`) compact binary framing, `Carrier` abstraction, optional scheduling and composition |
-| Sub | `44257729c10437b4c12a3485c83b3b88d44ce49b` | Native process custody and bounded transport, selected by an adapter |
+| SnakeBridge | `19b3e4f4ed13a889a9c21f8d296b7d6c4444b283` | Binding compiler (`DiscoveryIR`/`SemanticIR`/`LoweringPlan`, `RustType`), schema 3 sealing with guest message 4 and value encoding `pg3/1`, language semantics, launch preparation and generated client runtime |
+| Snakepit | `a64ffc78907ca569c8d61d86f2573b561e683f1d` | Neutral execution contracts, serial Guest with PG3 (`PG3\0`, `protocol=4`) compact binary framing, `Carrier` abstraction, optional scheduling and composition |
+| Sub | `bbcb37588323b5c004ee2953a240c0e0f84797ab` | Native process custody and bounded transport, selected by an adapter |
 
 Use sibling checkouts. A remote controller can omit local Sub binaries with `config :sub, native: :none`. No checkout of a second Sub tree is needed.
 
@@ -75,7 +75,7 @@ Python discovery accepts explicitly selected public names outside `__all__`. Var
 
 ## Qualified development evidence
 
-The current WSL check included Sub lean and managed native builds, both guest SDKs, 58 sealed consumer cases and generated Rust and Python clients using stdio and local IPC. See [qualification](qualification.md).
+Both controllers ran generated Rust and Python calls on the opposite host and recovered the original guests after a hard controller halt. See [qualification](qualification.md) for the tested routes, earlier suites and remaining limits.
 
 ### Historical results before protocol 4
 

@@ -6,7 +6,7 @@ SnakeBridge generates Elixir calls for reviewed Python and Rust exports. Snakepi
 
 ## Current scope
 
-The 31 December development build uses sibling Sub, Snakepit and SnakeBridge checkouts. PG3 is the binary encoding. The guest conversation requires protocol 4. Rebuild and seal both guests before use. See [observed checks](qualification.md) for platform coverage.
+The 1 January development build uses sibling Sub, Snakepit and SnakeBridge checkouts. PG3 is the binary encoding. The guest conversation requires protocol 4. Rebuild and seal both guests before use. See [observed checks](qualification.md) for platform coverage.
 
 See [current source baseline and status](current-state.md) for exact source identities, implemented/partial/future distinctions and source landmarks. This is a development architecture, not a released compatibility claim. The root `mix.exs` (`blitz_workspace`) in each repository is authoritative for active Mix projects; its comments identify active qualification-only fixtures. Snakepit gRPC/Protobuf and Jobs are future standalone projects, excluded from active dependencies and routine/shared QC. See [active scope](current-state.md#active-development-scope).
 
@@ -14,7 +14,7 @@ See [current source baseline and status](current-state.md) for exact source iden
 | --- | --- |
 | Linked Direct and Full with `pool: false` | Main generated Python and typed Rust path; one persistent guest per client and one serial lane. |
 | Local Independent | Separate opt-in adapter, private intent, renewable custody and reclaim for cleanup. |
-| Remote Independent | Agent stdio with controller-side authority. Recheck both directions for guest protocol 4. See [qualification](qualification.md) for limits. |
+| Remote Independent | Agent stdio with controller-side authority. Both controller directions passed the guest protocol 4 recovery check. See [qualification](qualification.md) for limits. |
 | Explicit fixed-member Pool | Ready endpoints supplied by the host; concrete source consumer for both languages. Automatic provisioning and wider managed scheduling are not established. |
 | Local IPC | Optional native Linux socket or explicit relay on Linux and Windows. |
 
