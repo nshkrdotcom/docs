@@ -1,12 +1,12 @@
 # Current source baseline and design status
 
-**1 January 2027.** These commits are synchronized on x86-64 Linux under WSL and native Windows. The [qualification record](qualification.md) distinguishes the final cross-host check from earlier suite runs.
+**1 January 2027.** These commits are synchronized on x86-64 Linux under WSL and native Windows. The [qualification record](qualification.md) records which checks ran at each revision.
 
 | Repository | Consumer revision | Role |
 | --- | --- | --- |
 | SnakeBridge | `19b3e4f4ed13a889a9c21f8d296b7d6c4444b283` | Binding compiler (`DiscoveryIR`/`SemanticIR`/`LoweringPlan`, `RustType`), schema 3 sealing with guest message 4 and value encoding `pg3/1`, language semantics, launch preparation and generated client runtime |
-| Snakepit | `a64ffc78907ca569c8d61d86f2573b561e683f1d` | Neutral execution contracts, serial Guest with PG3 (`PG3\0`, `protocol=4`) compact binary framing, `Carrier` abstraction, optional scheduling and composition |
-| Sub | `bbcb37588323b5c004ee2953a240c0e0f84797ab` | Native process custody and bounded transport, selected by an adapter |
+| Snakepit | `8e853b83c23f45273941a629de7c287673c90afc` | Neutral execution contracts, serial Guest with PG3 (`PG3\0`, `protocol=4`) compact binary framing, `Carrier` abstraction, optional scheduling and composition |
+| Sub | `0a793663ee7ed53a16c75d44b6fa3ecf58cc2601` | Native process custody and bounded transport, selected by an adapter |
 
 Use sibling checkouts. A remote controller can omit local Sub binaries with `config :sub, native: :none`. No checkout of a second Sub tree is needed.
 
@@ -75,7 +75,9 @@ Python discovery accepts explicitly selected public names outside `__all__`. Var
 
 ## Qualified development evidence
 
-Both controllers ran generated Rust and Python calls on the opposite host and recovered the original guests after a hard controller halt. See [qualification](qualification.md) for the tested routes, earlier suites and remaining limits.
+Both hosts ran generated Rust and Python calls across twelve custody and interaction configurations. A new controller recovered each original guest after a hard halt. A separate check kept the old application socket open through controller death and verified stale handle rejection. See [qualification](qualification.md) for the routes and evidence.
+
+Launched and attached guests share the protocol 4 trace check. Trace IDs use 32 lowercase hexadecimal characters. Span IDs and optional parent span IDs use 16. All must be nonzero. An invalid guest trace is rejected before dispatch, leaving the session available for the next call.
 
 ### Historical results before protocol 4
 

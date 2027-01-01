@@ -6,29 +6,51 @@
 ## Development checks through 1 January 2027
 
 The [current sources](current-state.md) use PG3 encoding and guest protocol 4.
-The final check used the Independent agent over mutual TLS with separate
-control and data connections. Each controller made generated Rust and Python
-calls, observed both lease renewals and halted. A new controller inspected
-each original record, took over the sealed session and confirmed cleanup.
+Both x86-64 hosts ran Python and Rust with Direct and Independent custody,
+locally and through an agent. Each combination ran with managed stdio,
+application mTLS alone and application mTLS with diagnostics. All 48 cases
+checked the actual guest, selected native resources, call result and cleanup.
+The application carrier uses TLS 1.3 with mutual authentication and disables
+session resumption tickets.
 
-| Controller | Execution host | Route | Cleanup observed for both guests |
-| --- | --- | --- | --- |
-| Windows | Linux under WSL | Localhost forwarding | Process group |
-| Linux under WSL | Windows | Temporary loopback relay | Windows Job |
+| Execution host | Network path into the host during the matrix | Confirmed cleanup |
+| --- | --- | --- |
+| Linux under WSL | Direct from Windows | Process group |
+| Windows | Temporary interop relay on loopback from WSL | Windows Job |
 
-The guardian reports the transport for the reserved principal. Recovery
-restores the handle mode from the pinned profile. The test used the existing
-`integration/contracts/independent.exs` crash and recover steps. It did not
-exercise an old application socket kept open through takeover.
+The relay also carried incoming application connections when the controller
+listened on Windows. Direct ingress into Windows remains unverified.
 
-Earlier checks on the same development hosts included Sub platform
-qualification at `e78e79d`, the three ordinary workspaces, 58 sealed Bridge
-cases per host, and generated clients over stdio and local IPC. Focused
-checks covered lease refusal, Windows relay exit before cleanup and signed
-example preparation. The broader suites were not repeated at the final pins.
+### Failure checks
 
-Release signing, other architectures, the full detached distribution matrix
-and independent blind discovery remain separate.
+- With a full 1,024-byte output window, both controllers observed a fresh
+  native challenge and matching pong before cancelling the original process.
+  The held-reader regression also resumed and delivered all 8 MiB on both hosts.
+- A lost application reply after a recorded effect produced an unknown
+  outcome. A replacement completed a new call without repeating the effect.
+  A separate diagnostics cut left the original record available for cleanup.
+  Both hosts observed fixed guest grant expiry.
+- The Independent crash and recover steps exercised whole-controller halt
+  and takeover in both directions. A separate check held the TLS socket open
+  across controller process death. The old client could neither use its
+  existing scoped handle nor publish another. Reclaim confirmed the original
+  session ID, incarnation and containment.
+- Python and Rust SDK services ran over mTLS without Sub on each host.
+  After a malformed span was refused, valid calls still completed on the
+  same session. A failed finalizer preserved the copied result and quarantined
+  the endpoint. The external owner observed and completed process retirement.
+
+### Evidence boundary
+
+The deployment matrix used Bridge `19b3e4f` with repairs through Sub
+`0a79366` and Pit `5dcb2d4`. The attached-service checks used the
+development SDKs and Pit `8e853b8`. They cover source consumers.
+A direct comparison used Python `math.sqrt` and Rust `hex::encode`.
+Earlier runs included 58 sealed Bridge cases per host and Sub platform
+checks at `e78e79d`, including local installation, immutable artifact
+checks and detached source consumers. The original placement skip was
+exercised separately under a restrictive Windows Job. The broad suites
+were not repeated at the final pins.
 
 ## Historical carrier and binding review · 30 December
 
