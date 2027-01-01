@@ -15,7 +15,7 @@ flowchart LR
     C --> D["Typed values and inline byte slices"]
 ```
 
-`body_len` excludes its own four bytes and includes the 4-byte `PG3\0` magic and compact binary payload (`5 <= body_len <= 8,388,608`; complete frame up to `8,388,612` bytes). There is no PG2 fallback: non-`PG3\0` frames and stale `schema: 1` (PG2) sealed manifests are rejected fail-closed (`:invalid_manifest` before launch; protocol error on wire). Incremental reads check the length before parsing and reject partial frames at EOF; an OTP packet-4 wrapper that already applied framing must not double-frame its own payload. Local IPC (native Linux abstract `AF_UNIX` `:socket` or Windows/explicit relay) carries the complete PG3 frame including the initial length word.
+`body_len` excludes its own four bytes and includes the 4-byte `PG3\0` magic and compact binary payload (`5 <= body_len <= 8,388,608`; complete frame up to `8,388,612` bytes). There is no PG2 fallback: non-`PG3\0` frames and sealed manifests outside schema 3 are rejected fail-closed (`:invalid_manifest` before launch; protocol error on wire). Incremental reads check the length before parsing and reject partial frames at EOF; an OTP packet-4 wrapper that already applied framing must not double-frame its own payload. Local IPC (native Linux abstract `AF_UNIX` `:socket` or Windows/explicit relay) carries the complete PG3 frame including the initial length word.
 
 Elixir, Rust and Python check declared container sizes before materializing their elements. Frame size, copied-value budgets and decoder working memory are separate limits. The earlier Python rejection sample measured less than 64 KiB peak allocation on one 7 MiB input. This is no general heap bound.
 
@@ -40,7 +40,9 @@ sequenceDiagram
     E->>T: Stop and observe physical cleanup separately
 ```
 
-`protocol=3` carries the serial PG3 exchange (replacing PG2 via atomic Slice 3 cutover; sealed release manifests bind `schema: 2`, `"protocol": "pg3"`); Hello binds actual worker, deployment, release, incarnation, session, capabilities and lifetime. Linked uses null TTL and no renewals. Independent uses separate native and guest renewal; preserve the original deadline and sequence rules. Methods and exact shapes (including `cancel` and `settlement` schema entries) are defined by the checked-in codec and schema; schema presence is not evidence that every guest supports every method. Rejected and unknown outcomes carry bounded typed error evidence, not a speculative value. A general error without a correlated valid terminal cannot establish completion. Request, attempt, session, scope, owner, domain and trace identities have different meanings. Nonzero random 128-bit IDs and 64-bit spans are allocated at effect boundaries; trace is not authentication or deduplication.
+The envelope requires guest protocol 4. The launcher requires manifest schema 3 with `guest_message = 4`, `value_encoding = "pg3/1"`, `handler_abi = "snakepit.handler/2"` and the selected binding ABI. Rebuild stale guests. The PG3 magic identifies only the encoding.
+
+A serial session uses hello, invoke, renew and close. Correlate the call and the decimal delivery sequence before accepting a terminal. Recheck authority at dispatch and preserve the original deadline. A response can confirm the effect while cleanup remains unresolved. After an ambiguous loss, quarantine the old session. A trace ID never authorizes replay.
 
 ## Future attached gRPC channel (standalone source extension)
 
@@ -52,7 +54,7 @@ JSON Schema Draft 2020-12. Current serial copies below match the inspected Snake
 
 - [Core values and invocations](../contracts/pit-core.schema.json) — current source.
 - [PG3 serial guest exchange](../contracts/pit-guest.schema.json) — current source.
-- [Exact serial frame vectors](../contracts/frame-vectors.json) — current source (64 vectors).
+- [Exact serial frame vectors](../contracts/frame-vectors.json) — current source (72 vectors).
 - [PA1 authority exchange](../contracts/pit-authority.schema.json) — retained design, not an implemented remote BEAM transport.
 - [Jobs methods](../contracts/pit-jobs.schema.json) — retained schema-5 design, not the source SQLite schema.
 

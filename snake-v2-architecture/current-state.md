@@ -1,14 +1,14 @@
 # Current source baseline and design status
 
-**Source reconciliation · 30 December 2026, Slice 3 PG3 binary codec cutover and Slice 4 discovery quality + blind holdout.** This page and the **Current source** panels in the [diagram atlas](diagrams/README.md) identify the actual source composition. The remaining specifications are normative design contracts, not a claim that all profiles are implemented or qualified. Where a broader or older profile is described, its scope is identified. Do not use a proposed diagram as a deployment recipe.
+**31 December 2026.** These are the checked-out sources used for the WSL compilation and async consumer checks. The [qualification record](qualification.md) separates results at these revisions from older host runs and design targets.
 
 | Repository | Consumer revision | Role |
 | --- | --- | --- |
-| SnakeBridge | `af6f224528904ca443e40bafdef24f5ddd522217` | Binding compiler (`DiscoveryIR`/`SemanticIR`/`LoweringPlan`, `RustType`), `schema: 2` / `pg3` sealing, language semantics, launch preparation and generated client runtime |
-| Snakepit | `44b62e58442f6665330ded0e17f746c59cc0ff9b` | Neutral execution contracts, serial Guest with PG3 (`PG3\0`, `protocol=3`) compact binary framing, `Carrier` abstraction, optional scheduling and composition |
-| Sub | `741bcfb75e3ecea2c9123eb74440445cea1d0cdf` | Native process custody and bounded transport, selected by an adapter |
+| SnakeBridge | `520e148a6645a87cf81945e40fdbd7a6be57eb8b` | Binding compiler (`DiscoveryIR`/`SemanticIR`/`LoweringPlan`, `RustType`), schema 3 sealing with guest message 4 and value encoding `pg3/1`, language semantics, launch preparation and generated client runtime |
+| Snakepit | `5f12bd26ec6c0960a7141cf7d944402c82e796e6` | Neutral execution contracts, serial Guest with PG3 (`PG3\0`, `protocol=4`) compact binary framing, `Carrier` abstraction, optional scheduling and composition |
+| Sub | `44257729c10437b4c12a3485c83b3b88d44ce49b` | Native process custody and bounded transport, selected by an adapter |
 
-The table pins the sources used for local qualification on WSL and signed Windows. Sub is the isolated consumer checkout. [Qualification](qualification.md) distinguishes current checks from earlier custody, distribution and recovery evidence.
+Use sibling checkouts. A remote controller can omit local Sub binaries with `config :sub, native: :none`. No checkout of a second Sub tree is needed.
 
 ## Status vocabulary
 
@@ -37,13 +37,19 @@ Future projects may retain and run their own standalone tests; active dependenci
 | Linked serial stdio | Main source path. `SnakeBridge.Direct` resolves a pinned deployment; `Snakepit.Direct.start_link/2` calls `Snakepit.Sub.Binding.launch/2`; `Worker.Guest` owns one serial gate and an asynchronous Sub session. Null guest TTL, no lease renewal. Source consumer asserts two additional BEAM processes and one Port per client, above the started-app baseline. Native guardian and guest are additional OS processes. No Pit Runtime Registry or Pool is required. |
 | Local IPC | Local Direct and Independent can select `channel: :local` on supported x86-64 and AArch64 Linux. A BEAM owner uses an abstract Unix socket and checks peer PID and effective UID. Explicit `{:local, helper_path}` uses the Rust relay on Linux or Windows named pipes. Both use mutual proofs, managed bootstrap and the same serial PG3 messages. Failure terminates the session without fallback. |
 | Local Independent | `snakepit_sub_ind` (`sub_ind_core`) with `SubInd.Local.client()` from consolidated `apps/sub` (`:sub`, `priv/installed-subd_ind.json`) plus a private intent record and renewable custody. Same `Worker.Guest` and generated API. Reported development evidence includes controller loss/reclaim. Reclaim is management cleanup, not resumption, old-handle revival or automatic call replay. |
-| Remote Independent | Authenticated native agent, approved target profile, same serial PG3 guest protocol. `SubIndRemote` from consolidated `apps/sub` (`config :sub, native: false` for zero-Rust controllers) and `sub_ind_core` handle the network custody route; no BEAM or Pit execution authority on the target is required. Both directions passed the bounded PG3 agent-stdio scenarios in [qualification](qualification.md). |
+| Remote Independent | Authenticated native agent, approved target profile, same serial PG3 guest protocol. `SubIndRemote` from consolidated `apps/sub` (`config :sub, native: :none` for zero-Rust controllers) and `sub_ind_core` handle the network custody route; no BEAM or Pit execution authority on the target is required. See [qualification](qualification.md) for the separate cross-host gate. |
 | Full facade, `pool: false` | `SnakeBridge.start_link/1` explicitly delegates to Direct; it adds no scheduler or runtime registry. The API rejects `pool: true` and does not implicitly select `pool: false`. |
 | Fixed-member pool | Current explicit composition: start ready endpoints independently, obtain `member/1` descriptors, start `Snakepit.Pool` with `members:`, use its context with Bridge. `integration/contracts/full.exs` covers two members, calls, scoped resources, and pinned reuse after stopping the pool. One coordinator, the same endpoint gate, caller executes selected route. No automatic provisioning; wider scheduling/managed pool qualification remains open. |
 | Named Runtime / attached Endpoint | Active `snakepit_runtime` composition and `Worker.Endpoint` contracts and owning tests. Registry, service resolution, and lifecycle-provider seams are present. They are not the generated Direct Guest tree. End-to-end attached gRPC is future work, not an active transport. Owned generic Runtime providers and full attached qualification are distinct from Direct. |
 | Attached gRPC (future) | `extensions/snakepit_grpc` is a separate client Mix project with standalone tests and Protobuf projections; it is not selected by Blitz, used by active cross-project tests, or shipped with a compatible Python/Rust server. |
 | Durable jobs (future) | `extensions/snakepit_jobs` has a private SQLite copied-value implementation (`jobs_v2`) and standalone tests; it is excluded from active QC and dependencies. Principal-bound `DurableIntent` submission explicitly defers. Schema-5 job design, runner and network authority guarantees are not an active product profile. |
 | Remote BEAM authority, concurrent/streaming/embedded profiles | Contract seams and design work, not the exercised generated baseline. No distributed scheduler, live-handle migration, transparent recovery or generic exactly-once execution. |
+
+## Ownership at failure
+
+Sub keeps custody and stop traffic separate from managed I/O. Direct and Independent listeners share the session and data implementation. The native owner retains the original child through bootstrap failure. A final result and proof of cleanup are distinct.
+
+Pit admits the conversation. The stable host prepares an attached guest and retains its admission through endpoint replacement. Creating a fresh owner cannot clear earlier debt. The caller confirms publication independently of the read acknowledgement. Bridge stages conversion and handle publication under one cumulative operand budget. A lost reply after dispatch cannot authorize replay.
 
 ## Actual authority and source landmarks
 
@@ -60,7 +66,7 @@ Paths below are relative to the named repository. These are source references, n
 | Custody adapters | Pit `extensions/snakepit_sub/lib/snakepit/sub/binding.ex` and `extensions/snakepit_sub_ind/lib/snakepit/{sub/independent,intent}.ex`; `guides/custody_port.md`. `Snakepit.Managed.Intent` is a module in the Independent adapter, not a separate Mix package. |
 | Optional active composition | Pit `core/snakepit_pool/lib/snakepit/pool.ex`, `pool/model.ex`; `core/snakepit_runtime/lib/snakepit/{runtime,executor}.ex`. |
 | Future extensions | Pit `extensions/snakepit_grpc/priv/proto/` and `extensions/snakepit_jobs/lib/snakepit/jobs.ex`; independent development projects, not live-stack dependencies. |
-| Native custody | Sub `apps/sub` (single consolidated app with `config :sub, native: false` opt-out and per-binary `installed-subd.json` / `installed-subd_ind.json`), `core/{sub_core,sub_host,sub_agent,sub_ind_core}`, `native/direct`, `native/independent`, `README.md` and `docs/maintenance.md`. Direct follows the original VM; Independent uses private namespace, original identity, and renewable custody. Linux root-only is Sub's generic default, but the Snakepit linked adapter requires supported process-group containment on Linux, Windows Job on Windows. Escaped descendants are outside the group guarantee. |
+| Native custody | Sub `apps/sub` (single consolidated app with `config :sub, native: :none` opt-out and per-binary `installed-subd.json` / `installed-subd_ind.json`), `core/{sub_core,sub_host,sub_agent,sub_ind_core}`, `native/direct`, `native/independent`, `README.md` and `docs/maintenance.md`. Direct follows the original VM; Independent uses private namespace, original identity, and renewable custody. Linux root-only is Sub's generic default, but the Snakepit linked adapter requires supported process-group containment on Linux, Windows Job on Windows. Escaped descendants are outside the group guarantee. |
 | Consumer evidence | Bridge `examples/README.md`, `guides/direct.md`, `guides/contract_development.md`, `integration/contracts/{live,full,measure,independent,denials}.exs`; Pit `integration/contracts`, `guides/{architecture,direct,composition_and_packaging,custody_port}.md`. |
 
 ### Binding and channel review
@@ -69,7 +75,11 @@ Python discovery accepts explicitly selected public names outside `__all__`. Var
 
 ## Qualified development evidence
 
-The returned records distinguish new execution from applicable earlier results. The inspected source has the following local development evidence; none of these rows is a claim of all-profile or public release qualification.
+The current WSL check included Sub lean and managed native builds, both guest SDKs, 58 sealed consumer cases and generated Rust and Python clients using stdio and local IPC. See [qualification](qualification.md).
+
+### Historical results before protocol 4
+
+These rows record evidence for the revisions that produced them. Repeat each affected scenario on the current stack.
 
 | Return | Observed scope and disposition |
 | --- | --- |
@@ -96,7 +106,7 @@ Operation and interface identities are independent of the public wrapper name, g
 
 ## Current validation and lease details
 
-`Core.Value.decode/2` returns the value from its bounded wire traversal; it no longer walks successfully decoded data a second time. Independent outgoing and semantic validation remain at their own trust boundaries. Current PG3 (`pit-guest.schema.json`), Core (`pit-core.schema.json`, including lifted `Slots` handles/extensions/`u64`/consumes), and the 64-vector `frame-vectors.json` corpus match Snakepit `44b62e5` byte-for-byte in this docset.
+`Core.Value.decode/2` returns the value from its bounded wire traversal; it no longer walks successfully decoded data a second time. Independent outgoing and semantic validation remain at their own trust boundaries. Current PG3 (`pit-guest.schema.json`), Core (`pit-core.schema.json`, including lifted `Slots` handles/extensions/`u64`/consumes), and the 72-vector `frame-vectors.json` corpus match Snakepit `5f12bd2` byte-for-byte in this docset.
 
 Independent serial admission requires the remaining budget plus a positive reserve to fit strictly within one conservative joint native/guest grant. Lease defaults to 30,000 ms (3,000–300,000); reserve defaults to 500 ms and must be smaller than the TTL. Refresh can occupy the same lane and must recheck suitability against the original hard lifetime. A due timer is not processed expiry, and a guest's pre-commit lease check does not guarantee atomic completion by the deadline or roll back foreign effects. Native termination, settlement and cleanup remain independent evidence.
 

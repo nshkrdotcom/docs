@@ -6,7 +6,7 @@ The smallest complete path runs real generated Rust and Python calls on local ex
 
 ## What has been exercised
 
-The source guides and returned host records report generated calls on x86-64 WSL Linux and native Windows, including persistent clients, scoped buffers, contention, blocked output, controller loss and cleanup. Full with `pool: false` uses Direct; an explicit two-member Pool is also exercised. Local Independent and current bidirectional PG3 agent-stdio histories are documented. The five detached local consumer modes passed on both hosts. Broader library coverage, automatic provisioning and remote BEAM authority remain separate. Public package-registry publication is outside current development scope. See [current source baseline](current-state.md#qualified-development-evidence) for exact pins, scoped results and limits. See [qualification](qualification.md) for the recent local checks.
+The WSL run exercised both generated languages over stdio and local IPC, including scoped values, contention and failure cases. Production clients ran at concurrency 1, 2 and 8. Consult [qualification](qualification.md) before relying on a platform, remote placement or detached package. Older host results predate protocol 4.
 
 In the Bridge examples, `elixir run.exs local` selects the native Linux socket or Windows named-pipe relay. Plain `elixir run.exs` uses stdio.
 
@@ -18,7 +18,7 @@ Start with [the Python and Rust examples](https://github.com/nshkrdotcom/snakebr
 |---|---|---|
 | Linked on the original VM | One Sub session with one guardian Port, one native guardian and one guest per client | No recoverable session |
 | Local Independent | `SubInd.Local.client()` (`apps/sub`) with `SubInd` (`core/sub_ind_core`) and the local `subd_ind` guardian | A private custody record and the original domain, subject to lease and retention |
-| Remote Independent | `SubIndRemote.client/1` (`apps/sub`, `config :sub, native: false`) with `SubInd` (`core/sub_ind_core`) on the controller and an authenticated agent and guardian on the target | Recovery at the original host and namespace under a fresh attachment epoch |
+| Remote Independent | `SubIndRemote.client/1` (`apps/sub`, `config :sub, native: :none`) with `SubInd` (`core/sub_ind_core`) on the controller and an authenticated agent and guardian on the target | Recovery at the original host and namespace under a fresh attachment epoch |
 
 Use `elixir examples/run.exs independent CONFIG` with the [deployment instructions](https://github.com/nshkrdotcom/snakebridge/tree/main/examples#independent-custody). Keep the execution authority on the controller. The agent runs only approved profiles and requires no BEAM on the execution host. Use the target's reviewed export digest and generated module together. Platform-specific binary hashes can differ while semantic identities stay the same.
 
@@ -78,7 +78,7 @@ External guests support strict copied values by default. Scoped objects require 
 
 Interoperability requires an actual generated call for each language. Check scalars, a binary spanning multiple reads, a foreign exception, scoped creation and release, and a distinct export from a second library. The generated call shape stays the same across [execution profiles](20261219/direct.md).
 
-The consumer needs `snakebridge` and the selected `snakepit_sub` or `snakepit_sub_ind` adapter. Add `apps/sub` (`:sub`): for local Independent, configure the namespace against its approved `subd_ind` helper under `:sub` (`priv/installed-subd_ind.json`); for a remote-only controller, set `config :sub, native: false` (or `SUB_NATIVE_MODE=none`) with SSL and an explicit `SubIndRemote.client/1` route, needing no local guardian or Rust. Build tools run explicitly outside application startup. For a borrowed executor select `snakebridge_runtime` and provide the trusted Core executor. See [package ownership](diagrams/02_source_graph.md).
+The consumer needs `snakebridge` and the selected `snakepit_sub` or `snakepit_sub_ind` adapter. Add `apps/sub` (`:sub`): for local Independent, configure the namespace against its approved `subd_ind` helper under `:sub` (`priv/installed-subd_ind.json`); for a remote-only controller, set `config :sub, native: :none` (or `SUB_NATIVE_MODE=none`) with SSL and an explicit `SubIndRemote.client/1` route, needing no local guardian or Rust. Build tools run explicitly outside application startup. For a borrowed executor select `snakebridge_runtime` and provide the trusted Core executor. See [package ownership](diagrams/02_source_graph.md).
 
 ## Broader language and release targets
 

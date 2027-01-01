@@ -83,7 +83,7 @@ The owning definitions and conformance cases establish this contract without an 
 | --- | --- |
 | Bridge Context and Core Request | 5,000 ms duration; 1–86,400,000 ms; `result_policy: :copy`; explicit executor. |
 | Bridge Direct | Explicit profile and custody; `channel: :stdio` default, optional verified local helper; Full requires `pool: false`. |
-| Launch | Exact six-field profile and schema-2 (`"protocol": "pg3"`) manifest pin; stale schema-1 manifests fail closed; local trusted installation binding or approved remote profile. |
+| Launch | Pin the approved schema 3 manifest. Match guest message 4, value encoding `pg3/1`, handler ABI and binding ABI. Validate the local installation or approved remote profile before launch. |
 | Guest | One serial ordinary slot, 10 s startup deadline; linked null TTL, no renewals. |
 | Independent adapter | Private record and namespace, explicit target containment; `lease_ms` defaults to 30,000 (3,000–300,000), `reserve_ms` defaults to 500 and must be positive and smaller than the TTL. Local or approved agent route; one invocation budget plus reserve must fit strictly within one conservative joint grant. |
 | Fixed-member Pool | Explicit ready members; one coordinator and bounded queue/reservations. |

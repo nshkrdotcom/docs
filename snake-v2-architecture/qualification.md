@@ -3,9 +3,21 @@
 > **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
 
 
-## Carrier and binding review · 30 December
+## Foundation checks · 31 December
 
-The [current stack](current-state.md) pairs Pit `44b62e5` and Bridge `af6f224` with Sub `741bcfb`.
+The [source pins](current-state.md) use PG3 encoding and guest protocol 4. The x86-64 WSL run used OTP 29.1.2, Elixir 1.20.5, Rust 1.98 and Python 3.13.
+
+| Owner | Observed on WSL |
+| --- | --- |
+| Sub | `mix qualify --routine` passed, including the four-mode example. Separate original-child checks exercised the bootstrap reader and lean and managed Direct and Independent workloads. |
+| Snakepit | Workspace checks, native and Python SDK suites passed. The read acknowledgement can precede caller publication. A subsequent call must not see a busy slot from the prior frame. |
+| SnakeBridge | Generated and sealed both guests. All 58 contract cases passed with slow and local cases selected, entirely async. Both example carriers and production clients at 1, 2 and 8 concurrent clients passed. |
+
+Windows signing, cross-host authority, extended native checks, detached distribution and fresh discovery scores require separate observations. A local example establishes only its own path.
+
+## Historical carrier and binding review · 30 December
+
+The previous stack paired Pit `44b62e5` and Bridge `af6f224` with Sub `741bcfb`.
 
 ### Review verification
 
