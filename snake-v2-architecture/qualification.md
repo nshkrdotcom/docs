@@ -2,7 +2,6 @@
 
 > **Status:** normative design and extension contracts, reconciled against the [current source baseline](current-state.md). Current implementation and reported development evidence are distinguished there; unqualified capabilities are requirements, not availability claims.
 
-
 ## Development checks through 1 January 2027
 
 The [current sources](current-state.md) use PG3 encoding and guest protocol 4.
@@ -19,7 +18,24 @@ session resumption tickets.
 | Windows | Temporary interop relay on loopback from WSL | Windows Job |
 
 The relay also carried incoming application connections when the controller
-listened on Windows. Direct ingress into Windows remains unverified.
+listened on Windows. A focused follow-up exercised all 20 affected cases directly.
+
+### Direct WSL and Windows follow-up
+
+With WSL in NAT mode, the controller used the Windows address on the WSL
+adapter. The signed agent listened there and advertised a reachable data
+endpoint. All twelve Windows-target combinations passed directly. The eight
+hybrid and custody-only combinations in the opposite direction connected
+from the guest to the Windows controller directly. Both groups checked
+the guest identity, generated calls, stream resources and confirmed cleanup.
+
+A packet trace and Windows Filtering Platform events identified separate
+blocks for the agent and the Erlang controller. The operator allowed the
+signed agent. The callbacks used a temporary inbound exception restricted
+to the WSL peer, Windows adapter, controller executable and test TCP ports.
+The original controller block was restored. A new installation needs its
+own network policy. For a local reproduction, select fresh listener ports
+and keep the Linux namespace path short enough for the session socket.
 
 ### Failure checks
 
@@ -40,11 +56,40 @@ listened on Windows. Direct ingress into Windows remains unverified.
   same session. A failed finalizer preserved the copied result and quarantined
   the endpoint. The external owner observed and completed process retirement.
 
+### Checkout fixtures and build paths
+
+At Sub `2eeba54`, Pit `e7f43c8` and Bridge `ed48bdb`, each host passed
+11 focused async ExUnit cases and two Python frame tests. Both hosts
+also verified the native certificate chains and DER output. All 72
+decoded vectors matched the previous corpus. Only JSON formatting changed.
+
+Pit generates the workspace and Python source-package copies from
+`contracts/frame-source.json`. From `snakepit/integration/contracts`,
+run `mix snakepit.frames --check` to compare both. The guest schema is
+reviewed directly. An async test checks how it narrows the core trace.
+
+ExUnit issues case-local credentials and records each external effect
+before replying. A held finalizer waits for explicit release after the
+sibling has completed. The Python SDK and installed application still run
+in real interpreters. The two opt-in commands run from each repository's
+`integration/contracts` directory with its development prerequisites.
+
+| Repository | Command |
+| --- | --- |
+| Snakepit | `mix test --include slow test/python_tls_test.exs` |
+| SnakeBridge | `mix test --include slow test/python_application_test.exs` |
+
+Sub normalizes external cache paths before checking containment. The
+Windows default cache passed the source check and Cargo compiled the
+helper. Installation on that host requires the approved development
+signing session. The signed consumer completed all five application cases.
+
 ### Evidence boundary
 
 The deployment matrix used Bridge `19b3e4f` with repairs through Sub
 `0a79366` and Pit `5dcb2d4`. The attached-service checks used the
-development SDKs and Pit `8e853b8`. They cover source consumers.
+development SDKs and Pit `8e853b8`. The 20 direct cases used this same
+Bridge and Sub pair with Pit `8e853b8`. They cover source consumers.
 A direct comparison used Python `math.sqrt` and Rust `hex::encode`.
 Earlier runs included 58 sealed Bridge cases per host and Sub platform
 checks at `e78e79d`, including local installation, immutable artifact

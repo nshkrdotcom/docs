@@ -4,9 +4,9 @@
 
 | Repository | Consumer revision | Role |
 | --- | --- | --- |
-| SnakeBridge | `19b3e4f4ed13a889a9c21f8d296b7d6c4444b283` | Binding compiler (`DiscoveryIR`/`SemanticIR`/`LoweringPlan`, `RustType`), schema 3 sealing with guest message 4 and value encoding `pg3/1`, language semantics, launch preparation and generated client runtime |
-| Snakepit | `8e853b83c23f45273941a629de7c287673c90afc` | Neutral execution contracts, serial Guest with PG3 (`PG3\0`, `protocol=4`) compact binary framing, `Carrier` abstraction, optional scheduling and composition |
-| Sub | `0a793663ee7ed53a16c75d44b6fa3ecf58cc2601` | Native process custody and bounded transport, selected by an adapter |
+| SnakeBridge | `ed48bdbfa80fbab926e8be6cf37f9c2694a54537` | Binding compiler (`DiscoveryIR`/`SemanticIR`/`LoweringPlan`, `RustType`), schema 3 sealing with guest message 4 and value encoding `pg3/1`, language semantics, launch preparation and generated client runtime |
+| Snakepit | `e7f43c80f021c92fa65e2a2d8239e76ac5b74ec8` | Neutral execution contracts, serial Guest with PG3 (`PG3\0`, `protocol=4`) compact binary framing, `Carrier` abstraction, optional scheduling and composition |
+| Sub | `2eeba54e1ff6df8704198221c1171c0e4e77e342` | Native process custody and bounded transport, selected by an adapter |
 
 Use sibling checkouts. A remote controller can omit local Sub binaries with `config :sub, native: :none`. No checkout of a second Sub tree is needed.
 
@@ -108,7 +108,7 @@ Operation and interface identities are independent of the public wrapper name, g
 
 ## Current validation and lease details
 
-`Core.Value.decode/2` returns the value from its bounded wire traversal; it no longer walks successfully decoded data a second time. Independent outgoing and semantic validation remain at their own trust boundaries. Current PG3 (`pit-guest.schema.json`), Core (`pit-core.schema.json`, including lifted `Slots` handles/extensions/`u64`/consumes), and the 72-vector `frame-vectors.json` corpus match Snakepit `5f12bd2` byte-for-byte in this docset.
+`Core.Value.decode/2` returns the value from its bounded wire traversal; it no longer walks successfully decoded data a second time. Independent outgoing and semantic validation remain at their own trust boundaries. Current PG3 (`pit-guest.schema.json`), Core (`pit-core.schema.json`, including lifted `Slots` handles/extensions/`u64`/consumes), and the 72-vector `frame-vectors.json` corpus match Snakepit `e7f43c8` byte-for-byte in this docset.
 
 Independent serial admission requires the remaining budget plus a positive reserve to fit strictly within one conservative joint native/guest grant. Lease defaults to 30,000 ms (3,000–300,000); reserve defaults to 500 ms and must be smaller than the TTL. Refresh can occupy the same lane and must recheck suitability against the original hard lifetime. A due timer is not processed expiry, and a guest's pre-commit lease check does not guarantee atomic completion by the deadline or roll back foreign effects. Native termination, settlement and cleanup remain independent evidence.
 
