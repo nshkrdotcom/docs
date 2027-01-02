@@ -84,6 +84,19 @@ Windows default cache passed the source check and Cargo compiled the
 helper. Installation on that host requires the approved development
 signing session. The signed consumer completed all five application cases.
 
+### Direct deadline regression
+
+On Sub 4382d2f the async reducer test waits for the input producer and
+stdout reducer to enter user code in the same session. Its test clock
+then supplies the original deadline at the first collection step. Both
+x86-64 hosts observed a run timeout, both workers exiting, confirmed
+cleanup for the original session and removal from lookup. The ordinary
+Run timeout case also passed. The product budget still includes startup.
+
+The earlier 1,500 ms test could expire during the local spawn wait.
+That outcome gives no evidence about callback cancellation or which
+startup step took the time.
+
 ### Evidence boundary
 
 The deployment matrix used Bridge `19b3e4f` with repairs through Sub

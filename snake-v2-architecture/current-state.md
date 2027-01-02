@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | SnakeBridge | `ed48bdbfa80fbab926e8be6cf37f9c2694a54537` | Binding compiler (`DiscoveryIR`/`SemanticIR`/`LoweringPlan`, `RustType`), schema 3 sealing with guest message 4 and value encoding `pg3/1`, language semantics, launch preparation and generated client runtime |
 | Snakepit | `e7f43c80f021c92fa65e2a2d8239e76ac5b74ec8` | Neutral execution contracts, serial Guest with PG3 (`PG3\0`, `protocol=4`) compact binary framing, `Carrier` abstraction, optional scheduling and composition |
-| Sub | `2eeba54e1ff6df8704198221c1171c0e4e77e342` | Native process custody and bounded transport, selected by an adapter |
+| Sub | `4382d2fc7d937ab6f2e66e8f2fd3d696ed3fe5aa` | Native process custody and bounded transport, selected by an adapter |
 
 Use sibling checkouts. A remote controller can omit local Sub binaries with `config :sub, native: :none`. No checkout of a second Sub tree is needed.
 
